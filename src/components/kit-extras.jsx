@@ -149,3 +149,17 @@ export function PhotoCard({ image, eyebrow, title, text }) {
   );
 }
 
+
+// Progress ring with content in the middle.
+export function Ring({ value, total = 100, color = 'var(--primary)', size = 120, stroke = 11, children }) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, part = total ? Math.max(0, Math.min(1, value / total)) : 0;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-muted" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" stroke={color} strokeDasharray={c} strokeDashoffset={c * (1 - part)} style={{ transition: 'stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)' }} />
+      </svg>
+      <div className="absolute inset-0 grid place-content-center text-center">{children}</div>
+    </div>
+  );
+}
