@@ -56,7 +56,7 @@ export const api = {
     team: () => request('/staff/team'),
     tickets: () => request('/staff/tickets'),
     ticket: (id) => request(`/staff/tickets/${id}`),
-    sales: () => request('/staff/sales'),
+    sales: (year) => request(`/staff/sales${year ? `?year=${year}` : ''}`),
     clients: () => request('/staff/clients'),
     client: (id) => request(`/staff/clients/${id}`),
     billing: () => request('/staff/billing'),

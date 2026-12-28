@@ -29,7 +29,7 @@ const ICONS = {
   '/staff/hr/employees': IdCard, '/staff/hr/payroll': Banknote, '/staff/announcements': Horn, '/staff/assets': Boxes,
 };
 const TITLES = {
-  '/staff/ops': 'Overview', '/staff/tickets': 'Support desk', '/staff/sales': 'Sales pipeline',
+  '/staff/ops': 'Overview', '/staff/tickets': 'Support desk', '/staff/sales': 'Sales',
   '/staff/clients': 'Clients', '/staff/billing': 'Billing operations', '/staff/marketing': 'Marketing',
   '/staff/network': 'Network status', '/staff/team': 'Team', '/staff/profile': 'Profile',
   '/staff/projects': 'Projects', '/staff/knowledge': 'Knowledge base', '/staff/datacentre': 'Datacentre', '/staff/procurement': 'Procurement',

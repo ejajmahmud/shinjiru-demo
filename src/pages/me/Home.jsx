@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/kit/card';
 import { Button } from '@/components/kit/button';
 import { Badge } from '@/components/kit/badge';
 import { Skeleton } from '@/components/kit/skeleton';
+import MapView from '../../components/MapView.jsx';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/kit/drawer';
 
 const PLACE_ICON = { Office: Building2, 'Work from home': House, 'Client site': Briefcase };
@@ -76,6 +77,12 @@ export default function MeHome() {
         ))}
       </div>
 
+      <div className="grid gap-2">
+        <p className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{d.office.name}</p>
+        <MapView office={d.office} height={220}
+          points={[d.today.in && { lat: d.today.in.lat, lng: d.today.in.lng, label: 'In', tone: 'me', title: `Clocked in ${d.today.in.time}` }, d.today.out && { lat: d.today.out.lat, lng: d.today.out.lng, label: 'Out', tone: 'idle', title: `Clocked out ${d.today.out.time}` }].filter(Boolean)} />
+      </div>
+
       <Card className="py-4"><CardContent className="flex items-center gap-3 px-4">
         <span className="flex size-10 items-center justify-center rounded-xl bg-muted"><Smartphone className="size-5" /></span>
         <div className="min-w-0 flex-1"><p className="text-sm font-medium">This phone is linked to your account</p><p className="text-xs text-muted-foreground">Clock-ins are accepted from one phone only.</p></div>
@@ -105,4 +112,5 @@ export default function MeHome() {
     </>
   );
 }
+
 

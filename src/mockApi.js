@@ -6,6 +6,7 @@ import * as staff from '../server/demoStaff.js';
 import * as reseller from '../server/demoReseller.js';
 import * as hr from '../server/demoHr.js';
 import * as biz from '../server/demoBiz.js';
+import { salesFor } from '../server/demoSales.js';
 
 const KIND = { client: 'portal', reseller: 'portal', employee: 'portal' };
 const STAFF = ['support', 'sales', 'marketing', 'billing', 'hr', 'admin', 'clevel'];
@@ -32,7 +33,9 @@ function distanceM(lat1, lng1, lat2, lng2) {
 }
 const myAttendance = {};
 
-export async function mockRequest(path, options = {}, token) {
+export async function mockRequest(fullPath, options = {}, token) {
+  const [path, qs = ''] = fullPath.split('?');
+  const query = Object.fromEntries(new URLSearchParams(qs));
   await new Promise((r) => setTimeout(r, 120)); // a beat, so loading states show
   const method = (options.method || 'GET').toUpperCase();
   const body = options.body ? JSON.parse(options.body) : {};
@@ -71,7 +74,7 @@ export async function mockRequest(path, options = {}, token) {
     if (path === '/staff/team') return staff.staffOnline;
     if (path === '/staff/tickets') return { stats: staff.ticketStats, tickets: staff.ticketQueue.map(({ messages, ...t }) => t) };
     if ((x = m(/^\/staff\/tickets\/(.+)$/))) { const t = staff.ticketQueue.find((v) => String(v.id) === x[1]); if (!t) fail(404, 'Not found'); return t; }
-    if (path === '/staff/sales') return staff.salesPipeline;
+    if (path === '/staff/sales') return salesFor(query.year);
     if (path === '/staff/clients') return staff.clientsDirectory.map(({ services, invoices, tickets, timeline, ...c }) => ({ ...c, serviceCount: services.length, openTickets: tickets.filter((t) => t.status !== 'Closed').length, unpaid: invoices.filter((i) => i.status === 'Unpaid' || i.status === 'Overdue').length }));
     if ((x = m(/^\/staff\/clients\/(.+)$/))) { const c = staff.clientsDirectory.find((v) => String(v.id) === x[1]); if (!c) fail(404, 'Not found'); return c; }
     if (path === '/staff/billing') return staff.billingOps;

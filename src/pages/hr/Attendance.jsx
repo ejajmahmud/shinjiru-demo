@@ -10,6 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/components/kit/button';
 import { Badge } from '@/components/kit/badge';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/kit/chart';
+import MapView from '../../components/MapView.jsx';
+import { initials } from '../../components/kit-extras.jsx';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -62,6 +64,10 @@ export default function Attendance() {
   }
 
   const present = d.log.filter((r) => r.in).length;
+  const points = [
+    ...d.log.filter((r) => r.lat).map((r) => ({ lat: r.lat, lng: r.lng, label: initials(r.name), tone: r.status === 'Late' ? 'warn' : 'ok', title: `${r.name} · in ${r.in} · ${r.where}` })),
+    ...(d.me.in ? [{ lat: d.me.in.lat, lng: d.me.in.lng, label: 'You', tone: 'me', title: `You · in ${d.me.in.time}` }] : []),
+  ];
   const series = d.trend.map((v, i) => ({ day: DAYS[i], rate: v }));
 
   return (
@@ -97,6 +103,11 @@ export default function Attendance() {
         </Card>
       </div>
 
+      <Card>
+        <CardHeader><CardTitle>Where the team clocked in</CardTitle><CardDescription>The red circle is the {d.office.radiusM} m office geofence. Green is on time, amber is late, red is you.</CardDescription></CardHeader>
+        <CardContent><MapView office={d.office} points={points} height={380} /></CardContent>
+      </Card>
+
       <StatGrid>
         <StatCard tone="primary" icon={Users} label="Present today" value={`${present} / ${d.log.length}`} />
         <StatCard icon={Clock} label="Late" value={d.log.filter((r) => r.status === 'Late').length} />
@@ -130,4 +141,5 @@ export default function Attendance() {
     </div>
   );
 }
+
 

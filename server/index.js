@@ -8,6 +8,7 @@ import * as staff from './demoStaff.js';
 import * as reseller from './demoReseller.js';
 import * as hr from './demoHr.js';
 import * as biz from './demoBiz.js';
+import { salesFor } from './demoSales.js';
 import * as tickets from './tickets.js';
 import * as wadmin from './whmcsAdmin.js';
 
@@ -273,7 +274,7 @@ app.get('/api/staff/tickets/:id', auth, staffOnly, async (req, res) => {
 
 // Sales pipeline.
 app.get('/api/staff/sales', auth, staffOnly, (req, res) => {
-  res.json(staff.salesPipeline);
+  res.json(salesFor(req.query.year));
 });
 
 // Clients 360 — directory (summaries) + full per-client profile.

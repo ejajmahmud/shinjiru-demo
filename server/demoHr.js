@@ -20,11 +20,11 @@ export const employees = [
 
 // Today's attendance log (in-memory; clock-ins made in the app are appended).
 export const attendanceLog = [
-  { name: 'Aisyah Rahman', dept: 'Support', in: '08:54', out: null, where: 'Office', distanceM: 32, status: 'On time' },
-  { name: 'Daniel Tan', dept: 'Support', in: '09:12', out: null, where: 'Office', distanceM: 18, status: 'Late' },
-  { name: 'Priya Nair', dept: 'Sales', in: '08:47', out: null, where: 'Remote', distanceM: 8400, status: 'On time' },
-  { name: 'Faiz Musa', dept: 'Finance', in: '08:58', out: null, where: 'Office', distanceM: 51, status: 'On time' },
-  { name: 'Wei Jie Ong', dept: 'Infrastructure', in: '06:01', out: '14:03', where: 'Office', distanceM: 12, status: 'On time' },
+  { lat: 3.13918, lng: 101.68712, name: 'Aisyah Rahman', dept: 'Support', in: '08:54', out: null, where: 'Office', distanceM: 32, status: 'On time' },
+  { lat: 3.13889, lng: 101.68681, name: 'Daniel Tan', dept: 'Support', in: '09:12', out: null, where: 'Office', distanceM: 18, status: 'Late' },
+  { lat: 3.1771, lng: 101.7402, name: 'Priya Nair', dept: 'Sales', in: '08:47', out: null, where: 'Remote', distanceM: 8400, status: 'On time' },
+  { lat: 3.13941, lng: 101.68665, name: 'Faiz Musa', dept: 'Finance', in: '08:58', out: null, where: 'Office', distanceM: 51, status: 'On time' },
+  { lat: 3.13904, lng: 101.68698, name: 'Wei Jie Ong', dept: 'Infrastructure', in: '06:01', out: '14:03', where: 'Office', distanceM: 12, status: 'On time' },
   { name: 'Nur Izzati', dept: 'People', in: null, out: null, where: '—', distanceM: null, status: 'On leave' },
   { name: 'Ravi Kumar', dept: 'Infrastructure', in: null, out: null, where: '—', distanceM: null, status: 'Absent' },
 ];
