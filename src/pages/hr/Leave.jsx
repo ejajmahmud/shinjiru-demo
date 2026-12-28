@@ -4,7 +4,7 @@ import { api } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import { Spinner } from '../../components/ui.jsx';
 import { useToast } from '../../components/toast.jsx';
-import { PageHeader, StatusBadge } from '../../components/kit-extras.jsx';
+import { PageHeader, StatusBadge, Ring } from '../../components/kit-extras.jsx';
 import TeamLeave from '../../components/TeamLeave.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/kit/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/kit/table';
@@ -46,14 +46,29 @@ export default function Leave() {
     <div className="flex flex-col gap-6">
       <PageHeader title="Leave" description="Balances, requests and approvals" action="Request leave" onAction={() => setOpen(true)} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {d.balances.map((b) => (
-          <Card key={b.type}>
-            <CardHeader><CardDescription>{b.type}</CardDescription><CardTitle className="text-3xl font-semibold tabular-nums">{b.total - b.used}<span className="text-base font-medium text-muted-foreground"> / {b.total} days left</span></CardTitle></CardHeader>
-            <CardContent><Progress value={(b.used / b.total) * 100} className="h-2" /><p className="mt-2 text-xs text-muted-foreground">{b.used} used</p></CardContent>
-          </Card>
-        ))}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {d.balances.map((b, i) => {
+          const c = ['#e62025', '#059669', '#7c3aed', '#0284c7', '#a16207'][i % 5];
+          return (
+            <Card key={b.type} className="py-5"><CardContent className="flex items-center gap-3 px-4">
+              <Ring value={b.total - b.used} total={b.total} color={c} size={64} stroke={7}><p className="text-lg leading-none font-semibold tabular-nums">{b.total - b.used}</p></Ring>
+              <div className="min-w-0"><p className="text-sm leading-tight font-semibold">{b.type}</p><p className="text-xs text-muted-foreground">days left of {b.total}</p><p className="mt-1 text-xs text-muted-foreground tabular-nums">{b.used} used</p></div>
+            </CardContent></Card>
+          );
+        })}
       </div>
+
+      <Card>
+        <CardHeader><CardTitle>Requests at a glance</CardTitle><CardDescription>{d.requests.length} requests, {d.requests.reduce((t, r) => t + r.days, 0)} days in total</CardDescription></CardHeader>
+        <CardContent className="grid gap-3">
+          <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Requests by status">
+            {[['Applied', '#d97706'], ['Approved', '#059669'], ['Rejected', '#dc2626'], ['Cancelled', '#a3a3a3']].map(([st, c]) => { const n = d.requests.filter((r) => r.status === st).length; return n ? <span key={st} style={{ flex: n, background: c }} /> : null; })}
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            {[['Applied', '#d97706'], ['Approved', '#059669'], ['Rejected', '#dc2626'], ['Cancelled', '#a3a3a3']].map(([st, c]) => <span key={st} className="flex items-center gap-2 text-muted-foreground"><i className="size-2.5 rounded-full" style={{ background: c }} />{st}<b className="font-semibold text-foreground tabular-nums">{d.requests.filter((r) => r.status === st).length}</b></span>)}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader><CardTitle>Team leave calendar</CardTitle><CardDescription>Who is off, day by day. Check it before approving a request.</CardDescription></CardHeader>
