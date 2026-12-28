@@ -20,15 +20,15 @@ export const demoClient = {
 };
 
 export const demoDomains = [
-  { id: 501, domain: 'demo-store.my', status: 'Active', registrationdate: '2023-02-11', nextduedate: '2026-02-11', registrar: 'Shinjiru', autorenew: true },
-  { id: 502, domain: 'demobrand.com', status: 'Active', registrationdate: '2021-08-03', nextduedate: '2026-08-03', registrar: 'Shinjiru', autorenew: true },
-  { id: 503, domain: 'legacy-demo.net', status: 'Expired', registrationdate: '2019-05-20', nextduedate: '2025-05-20', registrar: 'Shinjiru', autorenew: false },
+  { id: 501, domain: 'demo-store.my', status: 'Active', registrationdate: '2023-02-11', nextduedate: '2027-02-11', registrar: 'Shinjiru', autorenew: true },
+  { id: 502, domain: 'demobrand.com', status: 'Active', registrationdate: '2021-08-03', nextduedate: '2027-08-03', registrar: 'Shinjiru', autorenew: true },
+  { id: 503, domain: 'legacy-demo.net', status: 'Expired', registrationdate: '2019-05-20', nextduedate: '2026-05-20', registrar: 'Shinjiru', autorenew: false },
 ];
 
 export const demoServices = [
-  { id: 901, name: 'Business Web Hosting', domain: 'demo-store.my', status: 'Active', nextduedate: '2026-02-11', amount: '180.00', billingcycle: 'Annually' },
-  { id: 902, name: 'Cloud VPS — 4GB', domain: 'app.demobrand.com', status: 'Active', nextduedate: '2026-01-15', amount: '95.00', billingcycle: 'Monthly' },
-  { id: 903, name: 'Microsoft 365 Business', domain: 'demobrand.com', status: 'Suspended', nextduedate: '2025-12-01', amount: '32.00', billingcycle: 'Monthly' },
+  { id: 901, name: 'Business Web Hosting', domain: 'demo-store.my', status: 'Active', nextduedate: '2027-02-11', amount: '180.00', billingcycle: 'Annually' },
+  { id: 902, name: 'Cloud VPS — 4GB', domain: 'app.demobrand.com', status: 'Active', nextduedate: '2027-01-15', amount: '95.00', billingcycle: 'Monthly' },
+  { id: 903, name: 'Microsoft 365 Business', domain: 'demobrand.com', status: 'Suspended', nextduedate: '2026-12-01', amount: '32.00', billingcycle: 'Monthly' },
 ];
 
 export const demoInvoices = [

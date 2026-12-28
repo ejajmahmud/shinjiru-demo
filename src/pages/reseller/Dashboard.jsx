@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { Plus, Server, Wallet, LifeBuoy, Users, ReceiptText, TrendingUp } from 'lucide-react';
 import { api } from '../../api.js';
-import { BalanceCard, QuickActions, SectionTitle, ListCard, ListRow, StatusBadge, PhotoCard, money } from '../../components/kit-extras.jsx';
+import { BalanceCard, QuickActions, SectionTitle, ListCard, ListRow, StatusBadge, PhotoCard, Ring, money } from '../../components/kit-extras.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/kit/card';
-import { Progress } from '@/components/kit/progress';
 import { Skeleton } from '@/components/kit/skeleton';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/kit/chart';
 
@@ -40,22 +39,41 @@ export default function ResellerDashboard() {
         ))}
       </div>
       <Card>
-        <CardHeader><CardTitle>Resource usage</CardTitle></CardHeader>
-        <CardContent className="grid gap-5">
-          {usage.map(([l, used, total, unit]) => (
-            <div key={l} className="grid gap-2">
-              <div className="flex justify-between text-sm"><span className="text-muted-foreground">{l}</span><span className="font-semibold tabular-nums">{used}{unit} / {total}{unit}</span></div>
-              <Progress value={Math.min(100, (used / total) * 100)} className="h-2" />
-            </div>
-          ))}
+        <CardHeader><CardTitle>Where your revenue goes</CardTitle><CardDescription>Each month, of {money(o.mrr, o.currency)} billed to your clients</CardDescription></CardHeader>
+        <CardContent className="grid gap-3">
+          <div className="flex h-9 overflow-hidden rounded-xl text-xs font-semibold text-white" role="img" aria-label="Cost and margin share of monthly revenue">
+            <span className="grid place-content-center bg-neutral-500" style={{ width: `${(o.cost / o.mrr) * 100}%` }}>{Math.round((o.cost / o.mrr) * 100)}%</span>
+            <span className="grid flex-1 place-content-center bg-emerald-600">{Math.round((o.margin / o.mrr) * 100)}%</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div><p className="flex items-center gap-2 text-xs text-muted-foreground"><i className="size-2.5 rounded-[2px] bg-neutral-500" />Shinjiru cost</p><p className="font-semibold whitespace-nowrap tabular-nums">{money(o.cost, o.currency)}</p></div>
+            <div className="text-right"><p className="flex items-center justify-end gap-2 text-xs text-muted-foreground"><i className="size-2.5 rounded-[2px] bg-emerald-600" />You keep</p><p className="font-semibold whitespace-nowrap tabular-nums">{money(o.margin, o.currency)}</p></div>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle>Resource usage</CardTitle><CardDescription>Against your {o.plan} limits</CardDescription></CardHeader>
+        <CardContent className="grid grid-cols-2 gap-3">
+          {usage.map(([l, used, total, unit]) => {
+            const pct = Math.round((used / total) * 100), c = pct >= 85 ? '#dc2626' : pct >= 60 ? '#d97706' : '#059669';
+            return (
+              <div key={l} className="grid justify-items-center gap-2 rounded-xl border p-3 text-center">
+                <Ring value={used} total={total} color={c} size={92} stroke={9}><p className="text-xl leading-none font-semibold tabular-nums">{pct}%</p></Ring>
+                <div><p className="text-sm font-semibold">{l}</p><p className="text-xs text-muted-foreground tabular-nums">{used}{unit} of {total}{unit}</p></div>
+              </div>
+            );
+          })}
         </CardContent>
       </Card>
       <Card>
         <CardHeader><CardTitle>Revenue</CardTitle><CardDescription>Last 14 days</CardDescription></CardHeader>
         <CardContent>
           <ChartContainer config={{ revenue: { label: 'Revenue', color: 'var(--chart-1)' } }} className="aspect-auto h-40 w-full">
-            <BarChart data={series}><CartesianGrid vertical={false} /><XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={6} />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} /><Bar dataKey="revenue" fill="var(--color-revenue)" radius={4} /></BarChart>
+            <AreaChart data={series} margin={{ left: 4, right: 4 }}>
+              <defs><linearGradient id="rsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--color-revenue)" stopOpacity={0.6} /><stop offset="95%" stopColor="var(--color-revenue)" stopOpacity={0.05} /></linearGradient></defs>
+              <CartesianGrid vertical={false} /><XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={6} />
+              <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} /><Area dataKey="revenue" type="natural" stroke="var(--color-revenue)" strokeWidth={2} fill="url(#rsFill)" />
+            </AreaChart>
           </ChartContainer>
         </CardContent>
       </Card>

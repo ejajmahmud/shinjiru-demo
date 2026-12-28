@@ -4,6 +4,7 @@ import { api } from '../../api.js';
 import { useToast } from '../../components/toast.jsx';
 import { SectionTitle, ListCard, ListRow, StatusBadge, money } from '../../components/kit-extras.jsx';
 import { Button } from '@/components/kit/button';
+import { Card, CardContent } from '@/components/kit/card';
 import { Input } from '@/components/kit/input';
 import { Skeleton } from '@/components/kit/skeleton';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/kit/drawer';
@@ -23,6 +24,20 @@ export default function SubClients() {
   return (
     <>
       <Button size="lg" onClick={() => toast('New sub-client provisioning started', { type: 'success' })}><Plus /> Add sub-client</Button>
+      {(() => {
+        const TINT = { Starter: '#0284c7', Business: '#e62025', Pro: '#7c3aed' };
+        const mrr = rows.reduce((t, c) => t + c.mrr, 0) || 1;
+        const plans = [...new Set(rows.map((c) => c.plan))].map((name) => ({ name, n: rows.filter((c) => c.plan === name).length, v: rows.filter((c) => c.plan === name).reduce((t, c) => t + c.mrr, 0) })).sort((a, b) => b.v - a.v);
+        const top = rows.slice().sort((a, b) => b.mrr - a.mrr)[0];
+        return (
+          <Card><CardContent className="grid gap-3">
+            <div className="flex items-end justify-between"><div><p className="text-sm text-muted-foreground">Monthly from these clients</p><p className="text-2xl font-semibold tabular-nums">{money(mrr)}</p></div><p className="text-right text-xs text-muted-foreground">{rows.filter((c) => c.status === 'Active').length} active<br />{rows.filter((c) => c.status !== 'Active').length} suspended</p></div>
+            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Monthly revenue by plan">{plans.map((p) => <span key={p.name} style={{ width: `${(p.v / mrr) * 100}%`, background: TINT[p.name] || '#737373' }} />)}</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">{plans.map((p) => <span key={p.name} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: TINT[p.name] || '#737373' }} />{p.name} · {p.n} · <b className="font-semibold text-foreground tabular-nums">{money(p.v)}</b></span>)}</div>
+            {top && <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{top.company} is your largest client at {Math.round((top.mrr / mrr) * 100)}% of this revenue.</p>}
+          </CardContent></Card>
+        );
+      })()}
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search sub-clients…" className="h-11 bg-card pl-9" />
