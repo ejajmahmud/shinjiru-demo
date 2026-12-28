@@ -81,3 +81,4 @@ export function Donut({ value = 0, size = 92, stroke = 12, color = 'var(--ok)' }
   );
 }
 
+

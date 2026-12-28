@@ -38,7 +38,7 @@ const TITLES = {
   '/staff/hr/employees': 'Employees', '/staff/hr/payroll': 'Payroll', '/staff/announcements': 'Announcements', '/staff/assets': 'Assets',
 };
 const GROUPS = ['Overview', 'Operations', 'Revenue', 'People', 'Company'];
-const SWITCH_ROLES = ['client', 'reseller', 'support', 'sales', 'marketing', 'billing', 'hr', 'admin', 'clevel'];
+const SWITCH_ROLES = ['client', 'employee', 'reseller', 'support', 'sales', 'marketing', 'billing', 'hr', 'admin', 'clevel'];
 
 export default function ConsoleLayout({ children }) {
   const { client, role, mode, logout, login } = useAuth();
@@ -142,5 +142,6 @@ export default function ConsoleLayout({ children }) {
     </TooltipProvider>
   );
 }
+
 
 

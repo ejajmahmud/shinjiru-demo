@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Wallet, RefreshCcw, Server, LifeBuoy, Globe, ReceiptText, ShieldCheck } from 'lucide-react';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
-import { BalanceCard, QuickActions, SectionTitle, ListCard, ListRow, StatusBadge, money } from '../components/kit-extras.jsx';
+import { BalanceCard, QuickActions, SectionTitle, ListCard, ListRow, StatusBadge, PhotoCard, money } from '../components/kit-extras.jsx';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/kit/card';
 import { Skeleton } from '@/components/kit/skeleton';
 
@@ -41,6 +41,7 @@ export default function Dashboard() {
           </Card>
         ))}
       </div>
+      <PhotoCard image="bg-dc.jpg" eyebrow="Infrastructure" title="Your services run in Kuala Lumpur" text="All systems operational" />
       <SectionTitle action="View all" onAction={() => nav('/billing')}>Recent invoices</SectionTitle>
       <ListCard>
         {invoices.map((i) => (

@@ -80,8 +80,27 @@ export function KV({ k, v }) {
   );
 }
 
+// Loading placeholder shaped like a console screen: title, stat cards, panels.
+// (Kept under the name Spinner because every screen already imports it.)
 export function Spinner() {
-  return <div className="center-load"><div className="spinner" /></div>;
+  const bar = 'animate-pulse rounded-md bg-muted';
+  return (
+    <div className="flex w-full flex-col gap-6" aria-busy="true" aria-label="Loading">
+      <div className="flex items-end justify-between gap-4">
+        <div className="grid gap-2"><div className={`${bar} h-7 w-48`} /><div className={`${bar} h-4 w-72 max-w-full`} /></div>
+        <div className={`${bar} hidden h-9 w-28 sm:block`} />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="grid gap-3 rounded-xl border bg-card p-6"><div className={`${bar} h-4 w-24`} /><div className={`${bar} h-8 w-32`} /></div>
+        ))}
+      </div>
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="grid gap-4 rounded-xl border bg-card p-6 xl:col-span-2"><div className={`${bar} h-5 w-40`} /><div className={`${bar} h-56 w-full`} /></div>
+        <div className="grid gap-4 rounded-xl border bg-card p-6"><div className={`${bar} h-5 w-32`} />{[0, 1, 2, 3].map((i) => <div key={i} className={`${bar} h-8 w-full`} />)}</div>
+      </div>
+    </div>
+  );
 }
 
 // Shimmer skeleton list while data loads — same rhythm as a real list.
@@ -151,4 +170,5 @@ export function PageHead({ title, sub, action, actionIcon = 'plus', onAction }) 
     </div>
   );
 }
+
 

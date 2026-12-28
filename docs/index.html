@@ -5,14 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#E62025" />
     <title>Shinjiru</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+    <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- Fetch the first-screen artwork alongside the script, not after it. -->
+    <link rel="preload" as="image" href="./assets/bg-waves.jpg" />
+    <link rel="preload" as="image" href="./brand/logo-revert.png" />
     <script>try{if(localStorage.getItem('sjr_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-BSrjfATg.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BC0xNyRx.css">
+    <script type="module" crossorigin src="./assets/index-CQAqMH0v.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D5hydvQ1.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="splash" style="position:fixed;inset:0;display:grid;place-items:center;background:#140507">
+        <img src="./icons/icon-192.png" alt="Shinjiru" width="72" height="72" style="border-radius:18px;animation:splash 1.2s ease-in-out infinite alternate" />
+      </div>
+      <style>@keyframes splash{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:none}}</style>
+    </div>
   </body>
 </html>

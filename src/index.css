@@ -137,3 +137,97 @@
 /* Inter for the whole app, with tabular figures wherever numbers align. */
 body { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; }
 .kit-hero { box-shadow: 0 10px 30px -18px rgba(230, 32, 37, 0.55); }
+
+/* ============================================================
+   Mobile polish: artwork, depth and motion
+   ============================================================ */
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: scale(1.08) translate3d(-1.5%, 0, 0); } to { transform: scale(1.16) translate3d(1.5%, -1.5%, 0); } }
+@keyframes sheen { 0% { transform: translateX(-130%) skewX(-18deg); } 55%, 100% { transform: translateX(260%) skewX(-18deg); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+
+/* Phone screens: every block rises in, one after another. */
+.stagger > * { animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(n+7) { animation-delay: 360ms; }
+.pop-group > * { animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.pop-group > *:nth-child(2) { animation-delay: 60ms; }
+.pop-group > *:nth-child(3) { animation-delay: 120ms; }
+.pop-group > *:nth-child(4) { animation-delay: 180ms; }
+
+/* Phone canvas: licensed white abstract artwork fading into the page. */
+.portal { position: relative; isolation: isolate; }
+.portal::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 380px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(250, 250, 250, 0) 35%, var(--background) 100%), url(/assets/bg-curves.jpg) center top / cover no-repeat;
+}
+[data-theme="dark"] .portal::before { opacity: 0.08; }
+
+/* Balance card: slow artwork drift and a passing sheen. */
+.kit-hero { isolation: isolate; }
+.kit-hero::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  animation: sheen 5.5s ease-in-out 0.8s infinite;
+}
+.kit-hero > * { position: relative; z-index: 2; }
+.pressable { transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s; }
+.pressable:active { transform: scale(0.98); }
+
+/* Login */
+.auth-art { position: absolute; inset: 0; background: url(/assets/bg-waves.jpg) center / cover no-repeat; animation: drift 22s ease-in-out infinite alternate; will-change: transform; }
+.auth-sheet { animation: sheet-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+.auth-hero > * { animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.auth-hero > *:nth-child(2) { animation-delay: 80ms; }
+.auth-hero > *:nth-child(3) { animation-delay: 160ms; }
+.auth-hero > *:nth-child(4) { animation-delay: 240ms; }
+
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Console canvas: faint white abstract behind the top of each screen. */
+.c-body { position: relative; isolation: isolate; }
+[data-slot="sidebar-inset"] { background: linear-gradient(180deg, rgba(250,250,250,0.55), var(--background) 420px), url(/assets/bg-light.jpg) center top / 100% 420px no-repeat, var(--background); }
+[data-theme="dark"] [data-slot="sidebar-inset"] { background: var(--background); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .pop-group > *, .auth-sheet, .auth-hero > *, .auth-art, .kit-hero::after { animation: none !important; }
+}
+
+/* ---- No sideways page scroll: wide tables scroll inside their own card ---- */
+[data-slot="sidebar-inset"] { min-width: 0; overflow-x: clip; }
+.c-body, .c-body > *, .c-body .grid > *, .c-body .flex > * { min-width: 0; }
+.c-body { max-width: 100%; padding: 16px; }
+@media (min-width: 768px) { .c-body { padding: 24px; } }
+[data-slot="card"] { min-width: 0; max-width: 100%; }
+[data-slot="card-content"] { min-width: 0; }
+[data-slot="table-container"] { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+[data-slot="table"] th, [data-slot="table"] td { white-space: nowrap; }
+[data-slot="tabs-list"] { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+html, body { overflow-x: clip; }
+
+/* ---- Console motion: content rises in, cards follow one another ---- */
+.c-body > div { animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.c-body .grid > [data-slot="card"] { animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.c-body .grid > [data-slot="card"]:nth-child(2) { animation-delay: 50ms; }
+.c-body .grid > [data-slot="card"]:nth-child(3) { animation-delay: 100ms; }
+.c-body .grid > [data-slot="card"]:nth-child(4) { animation-delay: 150ms; }
+.c-body .grid > [data-slot="card"]:nth-child(n+5) { animation-delay: 200ms; }
+[data-slot="card"] { transition: box-shadow 0.25s ease, transform 0.25s ease; }
+@media (hover: hover) { .c-body .grid > [data-slot="card"]:hover { box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.28); transform: translateY(-1px); } }
+[data-slot="table-row"] { transition: background-color 0.15s ease; }
+[data-slot="button"] { transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s, box-shadow 0.15s; }
+[data-slot="button"]:active { transform: scale(0.97); }
+
+/* ---- Welcome slides ---- */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.slide-art { position: absolute; inset: 0; background-size: cover; background-position: center; animation: fade-in 0.7s ease both, drift 24s ease-in-out infinite alternate; }
+.slide-copy > * { animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.slide-copy > *:nth-child(2) { animation-delay: 90ms; }
+.slide-copy > *:nth-child(3) { animation-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) { .c-body > div, .c-body .grid > [data-slot="card"], .slide-art, .slide-copy > * { animation: none !important; } }

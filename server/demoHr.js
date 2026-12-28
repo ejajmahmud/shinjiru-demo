@@ -104,3 +104,39 @@ export const assets = [
   { tag: 'LAP-0232', name: 'Dell Latitude 5540', category: 'Laptop', location: 'HQ', assignee: 'Unassigned', status: 'In stock', warranty: '2028-01-09' },
   { tag: 'SRV-0301', name: 'Dell PowerEdge R640', category: 'Server', location: 'Store room', assignee: 'Infrastructure', status: 'Repair', warranty: '2026-06-30' },
 ];
+
+// ---- Employee self-service (mirrors the features of hr.shinjiru.com.my) -----
+export const myHr = {
+  hours: '09:00–18:00',
+  workplace: 'Shinjiru Technology HQ',
+  places: ['Office', 'Work from home', 'Client site'],
+  device: { linked: 'This phone', since: '2026-04-20' },
+  contract: { from: '2026-04-20', to: '2027-04-19' },
+  leave: [
+    { type: 'Annual', left: 5.5, total: 14, note: 'Emergency leave comes out of this' },
+    { type: 'Medical', left: 8, total: 14 },
+    { type: 'Hospitalisation', left: 60, total: 60 },
+    { type: 'Study', left: 0, total: 0 },
+  ],
+  holidays: { '2026-12-25': 'Christmas Day', '2027-01-01': "New Year's Day" },
+};
+
+// Sample attendance for the current month, newest day first.
+export function buildHistory(now = new Date()) {
+  const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+  const pad = (n) => String(n).padStart(2, '0');
+  const days = [];
+  for (let d = today; d >= 1; d -= 1) {
+    const date = new Date(y, m, d), dow = date.getDay();
+    if (dow === 0 || dow === 6) continue;
+    const key = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const base = { day: d, dow: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][dow], date: key };
+    if (myHr.holidays[key]) days.push({ ...base, status: 'Holiday', label: myHr.holidays[key] });
+    else if (d === today) days.push({ ...base, status: 'Today', label: 'Not clocked in yet' });
+    else if (d % 11 === 0) days.push({ ...base, status: 'Leave', label: 'Annual leave' });
+    else if (d % 7 === 3) days.push({ ...base, status: 'Late', in: `09:${pad(8 + (d % 20))}`, out: '18:05', place: 'Office' });
+    else days.push({ ...base, status: 'On time', in: `08:${pad(44 + (d % 14))}`, out: `18:${pad(d % 20)}`, place: d % 5 === 0 ? 'Work from home' : 'Office' });
+  }
+  const count = (s) => days.filter((x) => x.status === s).length;
+  return { month: now.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' }), onTime: count('On time'), late: count('Late'), leave: count('Leave'), days };
+}

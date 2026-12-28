@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
 import { Plus, Server, Wallet, LifeBuoy, Users, ReceiptText, TrendingUp } from 'lucide-react';
 import { api } from '../../api.js';
-import { BalanceCard, QuickActions, SectionTitle, ListCard, ListRow, StatusBadge, money } from '../../components/kit-extras.jsx';
+import { BalanceCard, QuickActions, SectionTitle, ListCard, ListRow, StatusBadge, PhotoCard, money } from '../../components/kit-extras.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/kit/card';
 import { Progress } from '@/components/kit/progress';
 import { Skeleton } from '@/components/kit/skeleton';
@@ -59,6 +59,7 @@ export default function ResellerDashboard() {
           </ChartContainer>
         </CardContent>
       </Card>
+      <PhotoCard image="bg-dc.jpg" eyebrow="Your platform" title="Hosted on Shinjiru infrastructure" text="White-labelled under your brand" />
       <SectionTitle action="View all" onAction={() => nav('/reseller/clients')}>Recent sub-clients</SectionTitle>
       <ListCard>
         {clients.map((c) => (

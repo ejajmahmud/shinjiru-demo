@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
@@ -6,46 +7,56 @@ import { Spinner } from './components/ui.jsx';
 import { ROLE_HOME, ROLE_KIND } from './roles.js';
 
 import Login from './pages/Login.jsx';
+import Welcome, { WELCOME_KEY } from './pages/Welcome.jsx';
+import Register from './pages/Register.jsx';
+
+// First-time visitors see the welcome slides before sign-in.
+const entry = () => { try { return localStorage.getItem(WELCOME_KEY) ? '/login' : '/welcome'; } catch { return '/login'; } };
 // Client portal
-import Dashboard from './pages/Dashboard.jsx';
-import Domains from './pages/Domains.jsx';
-import Services from './pages/Services.jsx';
-import Billing from './pages/Billing.jsx';
-import Support from './pages/Support.jsx';
-import Profile from './pages/Profile.jsx';
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Domains = lazy(() => import('./pages/Domains.jsx'));
+const Services = lazy(() => import('./pages/Services.jsx'));
+const Billing = lazy(() => import('./pages/Billing.jsx'));
+const Support = lazy(() => import('./pages/Support.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
 // Staff consoles
-import Ops from './pages/staff/Ops.jsx';
-import Tickets from './pages/staff/Tickets.jsx';
-import SalesBoard from './pages/staff/Sales.jsx';
-import Network from './pages/staff/Network.jsx';
-import Team from './pages/staff/Team.jsx';
-import StaffProfile from './pages/staff/StaffProfile.jsx';
-import Clients from './pages/staff/Clients.jsx';
-import BillingOps from './pages/staff/BillingOps.jsx';
-import Marketing from './pages/staff/Marketing.jsx';
-import Placeholder from './pages/staff/Placeholder.jsx';
+const Ops = lazy(() => import('./pages/staff/Ops.jsx'));
+const Tickets = lazy(() => import('./pages/staff/Tickets.jsx'));
+const SalesBoard = lazy(() => import('./pages/staff/Sales.jsx'));
+const Network = lazy(() => import('./pages/staff/Network.jsx'));
+const Team = lazy(() => import('./pages/staff/Team.jsx'));
+const StaffProfile = lazy(() => import('./pages/staff/StaffProfile.jsx'));
+const Clients = lazy(() => import('./pages/staff/Clients.jsx'));
+const BillingOps = lazy(() => import('./pages/staff/BillingOps.jsx'));
+const Marketing = lazy(() => import('./pages/staff/Marketing.jsx'));
+const Placeholder = lazy(() => import('./pages/staff/Placeholder.jsx'));
 // People (HRMS) and Company
-import Attendance from './pages/hr/Attendance.jsx';
-import Leave from './pages/hr/Leave.jsx';
-import Shifts from './pages/hr/Shifts.jsx';
-import Claims from './pages/hr/Claims.jsx';
-import Employees from './pages/hr/Employees.jsx';
-import Payroll from './pages/hr/Payroll.jsx';
-import Announcements from './pages/hr/Announcements.jsx';
-import Assets from './pages/hr/Assets.jsx';
-import Recruitment from './pages/biz/Recruitment.jsx';
-import Performance from './pages/biz/Performance.jsx';
-import Projects from './pages/biz/Projects.jsx';
-import Knowledge from './pages/biz/Knowledge.jsx';
-import Datacentre from './pages/biz/Datacentre.jsx';
-import Procurement from './pages/biz/Procurement.jsx';
-import Approvals from './pages/biz/Approvals.jsx';
-import Reports from './pages/biz/Reports.jsx';
+const Attendance = lazy(() => import('./pages/hr/Attendance.jsx'));
+const Leave = lazy(() => import('./pages/hr/Leave.jsx'));
+const Shifts = lazy(() => import('./pages/hr/Shifts.jsx'));
+const Claims = lazy(() => import('./pages/hr/Claims.jsx'));
+const Employees = lazy(() => import('./pages/hr/Employees.jsx'));
+const Payroll = lazy(() => import('./pages/hr/Payroll.jsx'));
+const Announcements = lazy(() => import('./pages/hr/Announcements.jsx'));
+const Assets = lazy(() => import('./pages/hr/Assets.jsx'));
+const Recruitment = lazy(() => import('./pages/biz/Recruitment.jsx'));
+const Performance = lazy(() => import('./pages/biz/Performance.jsx'));
+const Projects = lazy(() => import('./pages/biz/Projects.jsx'));
+const Knowledge = lazy(() => import('./pages/biz/Knowledge.jsx'));
+const Datacentre = lazy(() => import('./pages/biz/Datacentre.jsx'));
+const Procurement = lazy(() => import('./pages/biz/Procurement.jsx'));
+const Approvals = lazy(() => import('./pages/biz/Approvals.jsx'));
+const Reports = lazy(() => import('./pages/biz/Reports.jsx'));
+// Employee self-service
+const MeHome = lazy(() => import('./pages/me/Home.jsx'));
+const MeLeave = lazy(() => import('./pages/me/Leave.jsx'));
+const MeHistory = lazy(() => import('./pages/me/History.jsx'));
+const MeProfile = lazy(() => import('./pages/me/Profile.jsx'));
 // Reseller portal
-import ResellerHome from './pages/reseller/Dashboard.jsx';
-import ResellerClients from './pages/reseller/SubClients.jsx';
-import ResellerPlans from './pages/reseller/Plans.jsx';
-import ResellerEarnings from './pages/reseller/Earnings.jsx';
+const ResellerHome = lazy(() => import('./pages/reseller/Dashboard.jsx'));
+const ResellerClients = lazy(() => import('./pages/reseller/SubClients.jsx'));
+const ResellerPlans = lazy(() => import('./pages/reseller/Plans.jsx'));
+const ResellerEarnings = lazy(() => import('./pages/reseller/Earnings.jsx'));
 
 // Route gate: requires auth, enforces the shell matching the role's kind, and
 // optionally restricts to specific roles (redirecting others to their home).
@@ -53,13 +64,13 @@ function Gate({ children, kind, roles }) {
   const { client, ready, role } = useAuth();
   const loc = useLocation();
   if (!ready) return <Spinner />;
-  if (!client) return <Navigate to="/login" state={{ from: loc }} replace />;
+  if (!client) return <Navigate to={entry()} state={{ from: loc }} replace />;
   const myKind = ROLE_KIND[role] || 'portal';
   if (myKind !== kind || (roles && !roles.includes(role))) {
     return <Navigate to={ROLE_HOME[role] || '/'} replace />;
   }
   const Shell = kind === 'console' ? ConsoleLayout : Layout;
-  return <Shell>{children}</Shell>;
+  return <Shell><Suspense fallback={<Spinner />}>{children}</Suspense></Shell>;
 }
 
 export default function App() {
@@ -69,6 +80,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={client && ready ? <Navigate to={home} replace /> : <Login />} />
+      <Route path="/welcome" element={client && ready ? <Navigate to={home} replace /> : <Welcome />} />
+      <Route path="/register" element={client && ready ? <Navigate to={home} replace /> : <Register />} />
 
       {/* Client portal (mobile shell) */}
       <Route path="/" element={<Gate kind="portal" roles={['client']}><Dashboard /></Gate>} />
@@ -78,6 +91,12 @@ export default function App() {
       {/* Shared across portal roles */}
       <Route path="/support" element={<Gate kind="portal"><Support /></Gate>} />
       <Route path="/profile" element={<Gate kind="portal"><Profile /></Gate>} />
+
+      {/* Employee self-service (mobile shell) */}
+      <Route path="/me" element={<Gate kind="portal" roles={['employee']}><MeHome /></Gate>} />
+      <Route path="/me/leave" element={<Gate kind="portal" roles={['employee']}><MeLeave /></Gate>} />
+      <Route path="/me/history" element={<Gate kind="portal" roles={['employee']}><MeHistory /></Gate>} />
+      <Route path="/me/profile" element={<Gate kind="portal" roles={['employee']}><MeProfile /></Gate>} />
 
       {/* Reseller portal (mobile shell) */}
       <Route path="/reseller" element={<Gate kind="portal" roles={['reseller']}><ResellerHome /></Gate>} />
@@ -116,5 +135,7 @@ export default function App() {
     </Routes>
   );
 }
+
+
 
 

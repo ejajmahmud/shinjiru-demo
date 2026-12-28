@@ -24,3 +24,10 @@ createRoot(document.getElementById('root')).render(
     </Router>
   </React.StrictMode>,
 );
+
+// After first paint, fetch the artwork later screens use so it is already
+// cached when they open.
+const warm = () => ['bg-hero.jpg', 'bg-curves.jpg', 'bg-data.jpg', 'bg-dc.jpg', 'bg-banner.jpg', 'bg-light.jpg']
+  .forEach((n) => { const i = new Image(); i.decoding = 'async'; i.src = `${import.meta.env.BASE_URL}assets/${n}`; });
+(window.requestIdleCallback || ((fn) => setTimeout(fn, 1200)))(warm);
+

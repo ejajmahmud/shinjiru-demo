@@ -3,20 +3,20 @@
 // from a single master list so every console stays consistent.
 
 export const ROLE_KIND = {
-  client: 'portal', reseller: 'portal',
+  client: 'portal', reseller: 'portal', employee: 'portal',
   support: 'console', sales: 'console', marketing: 'console',
   billing: 'console', hr: 'console', admin: 'console', clevel: 'console',
 };
 
 export const ROLE_LABEL = {
-  client: 'Client', reseller: 'Reseller', support: 'Shift Support',
+  client: 'Client', reseller: 'Reseller', employee: 'Employee', support: 'Shift Support',
   sales: 'Sales', marketing: 'Marketing', billing: 'Billing Ops',
   hr: 'HR', admin: 'Admin', clevel: 'C-Level',
 };
 
 // Where each role lands after sign-in.
 export const ROLE_HOME = {
-  client: '/', reseller: '/reseller',
+  client: '/', reseller: '/reseller', employee: '/me',
   support: '/staff/tickets', sales: '/staff/sales', marketing: '/staff/marketing',
   billing: '/staff/billing', hr: '/staff/hr/employees', admin: '/staff/ops', clevel: '/staff/ops',
 };
@@ -60,6 +60,12 @@ export const PORTAL_NAV = {
     { to: '/billing', label: 'Billing', icon: 'receipt' },
     { to: '/support', label: 'Support', icon: 'support' },
   ],
+  employee: [
+    { to: '/me', label: 'Home', icon: 'home', end: true },
+    { to: '/me/leave', label: 'Leave', icon: 'calendar' },
+    { to: '/me/history', label: 'History', icon: 'history' },
+    { to: '/me/profile', label: 'Profile', icon: 'profile' },
+  ],
   reseller: [
     { to: '/reseller', label: 'Home', icon: 'home', end: true },
     { to: '/reseller/clients', label: 'Clients', icon: 'user' },
@@ -72,6 +78,7 @@ export const PORTAL_NAV = {
 export const PORTAL_TITLES = {
   '/': 'Overview', '/domains': 'Domains', '/services': 'Services',
   '/billing': 'Billing', '/support': 'Support', '/profile': 'Profile',
+  '/me': 'Shinjiru HR', '/me/leave': 'My leave', '/me/history': 'History', '/me/profile': 'Profile',
   '/reseller': 'Reseller', '/reseller/clients': 'Sub-clients',
   '/reseller/plans': 'Plans', '/reseller/earnings': 'Earnings',
 };

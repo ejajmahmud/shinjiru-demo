@@ -978,8 +978,6 @@ p { margin: 0; }
 }
 /* Login background slot (light artwork); falls back to the plain canvas */
 .login { position: relative; }
-body:has(.login) { background-image: url(/assets/bg-login.jpg), none; background-size: cover; background-position: center; }
-[data-theme="dark"] body:has(.login) { background-image: none; }
 .hero.alt {
   background:
     linear-gradient(150deg, rgba(35,31,32,0.15), rgba(159,20,32,0.25)),

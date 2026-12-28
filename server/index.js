@@ -18,6 +18,7 @@ const TICKETS_LIVE = tickets.isTicketsLive();
 const ROLES = {
   client:    { kind: 'portal',  label: 'Client' },
   reseller:  { kind: 'portal',  label: 'Reseller' },
+  employee:  { kind: 'portal',  label: 'Employee' },
   support:   { kind: 'console', label: 'Shift Support' },
   sales:     { kind: 'console', label: 'Sales' },
   marketing: { kind: 'console', label: 'Marketing' },
@@ -341,28 +342,36 @@ function distanceM(lat1, lng1, lat2, lng2) {
 }
 const myAttendance = {}; // keyed by session email
 
+// Employee self-service is open to every staff role plus the Employee role.
+function empOnly(req, res, next) {
+  if (req.session.role !== 'employee' && !STAFF_ROLES.has(req.session.role)) return res.status(403).json({ error: 'Staff access required' });
+  next();
+}
+app.get('/api/hr/me', auth, empOnly, (req, res) => res.json({ ...hr.myHr, office: hr.office, today: myAttendance[req.session.email] || { in: null, out: null } }));
+app.get('/api/hr/history', auth, empOnly, (req, res) => res.json(hr.buildHistory()));
+
 app.get('/api/hr/employees', auth, staffOnly, (req, res) => res.json(hr.employees));
 
-app.get('/api/hr/attendance', auth, staffOnly, (req, res) => {
+app.get('/api/hr/attendance', auth, empOnly, (req, res) => {
   res.json({ office: hr.office, me: myAttendance[req.session.email] || { in: null, out: null }, log: hr.attendanceLog, trend: hr.attendanceTrend });
 });
 
 // Clock in/out. The browser sends its position; the server measures the
 // distance to the office and records whether it was inside the geofence.
-app.post('/api/hr/attendance/clock', auth, staffOnly, (req, res) => {
-  const { type, lat, lng, accuracy } = req.body || {};
+app.post('/api/hr/attendance/clock', auth, empOnly, (req, res) => {
+  const { type, lat, lng, accuracy, place } = req.body || {};
   if (!['in', 'out'].includes(type)) return res.status(400).json({ error: 'type must be in or out' });
   if (typeof lat !== 'number' || typeof lng !== 'number') return res.status(400).json({ error: 'Location is required to clock in or out' });
   const d = distanceM(lat, lng, hr.office.lat, hr.office.lng);
   const time = new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false });
   const rec = myAttendance[req.session.email] || { in: null, out: null };
-  rec[type] = { time, lat, lng, accuracy: Math.round(accuracy || 0), distanceM: d, inside: d <= hr.office.radiusM };
+  rec[type] = { time, lat, lng, accuracy: Math.round(accuracy || 0), distanceM: d, inside: d <= hr.office.radiusM, place: place || 'Office' };
   myAttendance[req.session.email] = rec;
   res.json({ me: rec, office: hr.office });
 });
 
-app.get('/api/hr/leave', auth, staffOnly, (req, res) => res.json(hr.leave));
-app.post('/api/hr/leave', auth, staffOnly, (req, res) => {
+app.get('/api/hr/leave', auth, empOnly, (req, res) => res.json(hr.leave));
+app.post('/api/hr/leave', auth, empOnly, (req, res) => {
   const { type, from, to, reason } = req.body || {};
   if (!type || !from || !to) return res.status(400).json({ error: 'Type and dates are required' });
   const days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 86400000) + 1);
