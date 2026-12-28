@@ -35,8 +35,8 @@ function Stamp({ label, rec }) {
       {rec && (
         <div className="mt-2 grid gap-1 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1"><Navigation className="size-3" />{rec.lat.toFixed(5)}, {rec.lng.toFixed(5)} (±{rec.accuracy} m)</span>
-          <span>{rec.distanceM >= 1000 ? `${(rec.distanceM / 1000).toFixed(1)} km` : `${rec.distanceM} m`} from office</span>
-          <Badge variant={rec.inside ? 'default' : 'secondary'} className="w-fit">{rec.inside ? 'Inside office geofence' : 'Outside geofence (remote)'}</Badge>
+          <span>{rec.place}{rec.distanceM != null && ` · ${rec.distanceM >= 1000 ? `${(rec.distanceM / 1000).toFixed(1)} km` : `${rec.distanceM} m`} away`}</span>
+          <Badge variant={rec.inside ? 'default' : 'secondary'} className="w-fit">{rec.inside == null ? 'No geofence' : rec.inside ? 'Inside geofence' : 'Outside geofence'}</Badge>
         </div>
       )}
     </div>
@@ -46,6 +46,7 @@ function Stamp({ label, rec }) {
 export default function Attendance() {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState('');
+  const [focus, setFocus] = useState(null);
   const { toast } = useToast();
   useEffect(() => { api.hr.attendance().then(setD).catch(() => setD(null)); }, []);
   if (!d) return <Spinner />;
@@ -54,10 +55,10 @@ export default function Attendance() {
     setBusy(type);
     try {
       const pos = await locate();
-      const r = await api.hr.clock({ type, ...pos });
+      const r = await api.hr.clock({ type, place: d.office.name, ...pos });
       setD((x) => ({ ...x, me: r.me }));
       const rec = r.me[type];
-      toast(`${rec.inside ? 'Inside' : 'Outside'} the office geofence, ${rec.distanceM} m away`, { type: 'success', title: `Clocked ${type} at ${rec.time}` });
+      toast(`${rec.place} · ${rec.inside ? 'inside' : 'outside'} the geofence, ${rec.distanceM} m away`, { type: 'success', title: `Clocked ${type} at ${rec.time}` });
     } catch (e) {
       toast(e.message, { type: 'error', title: 'Clock-in not recorded' });
     } finally { setBusy(''); }
@@ -78,7 +79,7 @@ export default function Attendance() {
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><MapPin className="size-5 text-primary" /> My attendance today</CardTitle>
-            <CardDescription>{d.office.name} · geofence radius {d.office.radiusM} m</CardDescription>
+            <CardDescription>{d.locations.length} work locations · clocking in here records {d.office.name}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <Stamp label="Clock in" rec={d.me.in} />
@@ -104,19 +105,33 @@ export default function Attendance() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Where the team clocked in</CardTitle><CardDescription>The red circle is the {d.office.radiusM} m office geofence. Green is on time, amber is late, red is you.</CardDescription></CardHeader>
-        <CardContent><MapView office={d.office} points={points} height={380} /></CardContent>
+        <CardHeader><CardTitle>Work locations</CardTitle><CardDescription>Each red circle is a location's geofence. Pick a location to zoom to it. Green is on time, amber is late, red is you.</CardDescription></CardHeader>
+        <CardContent><div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            {d.locations.map((l) => {
+              const here = d.log.filter((r) => r.site === l.id && r.in && !r.out).length;
+              const on = focus === l.id;
+              return (
+                <button key={l.id} disabled={l.lat == null} onClick={() => setFocus(on ? null : l.id)}
+                  className={`rounded-xl border p-3 text-left transition-colors ${on ? 'border-primary bg-primary/5' : 'hover:bg-accent'} disabled:hover:bg-transparent`}>
+                  <p className="truncate text-sm font-medium">{l.name}</p>
+                  <p className="text-xs text-muted-foreground">{l.kind}{l.radiusM ? ` · ${l.radiusM} m` : ''}</p>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums">{here}<span className="ml-1 text-xs font-normal text-muted-foreground">on site now</span></p>
+                </button>
+              );
+            })}
+          </div>
+          <MapView sites={d.locations} points={points} focus={focus} height={400} /></CardContent>
       </Card>
 
       <StatGrid>
         <StatCard tone="primary" icon={Users} label="Present today" value={`${present} / ${d.log.length}`} />
         <StatCard icon={Clock} label="Late" value={d.log.filter((r) => r.status === 'Late').length} />
-        <StatCard icon={MapPin} label="Working remotely" value={d.log.filter((r) => r.where === 'Remote').length} />
+        <StatCard icon={MapPin} label="Working from home" value={d.log.filter((r) => r.site === 'wfh').length} />
         <StatCard icon={UserX} label="Absent or on leave" value={d.log.filter((r) => !r.in).length} />
       </StatGrid>
 
       <Card>
-        <CardHeader><CardTitle>Today's log</CardTitle><CardDescription>Clock-in time, place and distance from the office</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Today's log</CardTitle><CardDescription>Clock-in time, work location and distance from its centre</CardDescription></CardHeader>
         <CardContent>
           <div className="overflow-hidden rounded-lg border">
             <Table>
@@ -141,5 +156,6 @@ export default function Attendance() {
     </div>
   );
 }
+
 
 

@@ -14,9 +14,9 @@ const DOT = {
   ok: 'bg-emerald-500', warn: 'bg-amber-500', bad: 'bg-red-500', idle: 'bg-neutral-400',
 };
 const TONE = {
-  Active: 'ok', Paid: 'ok', Answered: 'ok', Operational: 'ok', Good: 'ok', Won: 'ok',
-  Open: 'warn', Unpaid: 'warn', Pending: 'warn', Suspended: 'warn', Degraded: 'warn', 'At risk': 'warn', Scheduled: 'warn', Assigned: 'warn', New: 'warn',
-  Overdue: 'bad', Expired: 'bad', Down: 'bad', 'Churn risk': 'bad', Urgent: 'bad', High: 'warn',
+  Active: 'ok', Paid: 'ok', Approved: 'ok', Answered: 'ok', Operational: 'ok', Good: 'ok', Won: 'ok',
+  Open: 'warn', Unpaid: 'warn', Pending: 'warn', Applied: 'warn', Suspended: 'warn', Degraded: 'warn', 'At risk': 'warn', Scheduled: 'warn', Assigned: 'warn', New: 'warn',
+  Overdue: 'bad', Rejected: 'bad', Expired: 'bad', Down: 'bad', 'Churn risk': 'bad', Urgent: 'bad', High: 'warn',
   Closed: 'idle', Cancelled: 'idle', Ended: 'idle', Standard: 'idle', Inactive: 'idle',
 };
 

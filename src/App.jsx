@@ -39,6 +39,7 @@ const Employees = lazy(() => import('./pages/hr/Employees.jsx'));
 const Payroll = lazy(() => import('./pages/hr/Payroll.jsx'));
 const Announcements = lazy(() => import('./pages/hr/Announcements.jsx'));
 const Assets = lazy(() => import('./pages/hr/Assets.jsx'));
+const Templates = lazy(() => import('./pages/biz/Templates.jsx'));
 const Recruitment = lazy(() => import('./pages/biz/Recruitment.jsx'));
 const Performance = lazy(() => import('./pages/biz/Performance.jsx'));
 const Projects = lazy(() => import('./pages/biz/Projects.jsx'));
@@ -120,6 +121,7 @@ export default function App() {
       <Route path="/staff/hr/employees" element={<Gate kind="console" roles={['hr', 'admin', 'clevel']}><Employees /></Gate>} />
       <Route path="/staff/hr/payroll" element={<Gate kind="console" roles={['hr', 'admin', 'clevel']}><Payroll /></Gate>} />
       <Route path="/staff/announcements" element={<Gate kind="console"><Announcements /></Gate>} />
+      <Route path="/staff/templates" element={<Gate kind="console" roles={['admin', 'clevel', 'billing', 'marketing', 'hr']}><Templates /></Gate>} />
       <Route path="/staff/assets" element={<Gate kind="console" roles={['hr', 'admin', 'clevel']}><Assets /></Gate>} />
       <Route path="/staff/hr/recruitment" element={<Gate kind="console" roles={['hr', 'admin', 'clevel']}><Recruitment /></Gate>} />
       <Route path="/staff/hr/performance" element={<Gate kind="console" roles={['hr', 'admin', 'clevel']}><Performance /></Gate>} />

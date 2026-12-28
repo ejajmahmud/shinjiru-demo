@@ -66,7 +66,7 @@ export const api = {
   // People (HRMS) and Company
   hr: {
     me: () => request('/hr/me'),
-    history: () => request('/hr/history'),
+    history: (month) => request(`/hr/history${month ? `?month=${month}` : ''}`),
     employees: () => request('/hr/employees'),
     attendance: () => request('/hr/attendance'),
     clock: (body) => request('/hr/attendance/clock', { method: 'POST', body: JSON.stringify(body) }),

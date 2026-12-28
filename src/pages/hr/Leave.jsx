@@ -5,6 +5,7 @@ import { useAuth } from '../../auth.jsx';
 import { Spinner } from '../../components/ui.jsx';
 import { useToast } from '../../components/toast.jsx';
 import { PageHeader, StatusBadge } from '../../components/kit-extras.jsx';
+import TeamLeave from '../../components/TeamLeave.jsx';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/kit/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/kit/table';
 import { Button } from '@/components/kit/button';
@@ -55,7 +56,12 @@ export default function Leave() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Leave requests</CardTitle><CardDescription>{d.requests.filter((r) => r.status === 'Pending').length} awaiting a decision</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Team leave calendar</CardTitle><CardDescription>Who is off, day by day. Check it before approving a request.</CardDescription></CardHeader>
+        <CardContent><TeamLeave rows={d.requests} /></CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Leave requests</CardTitle><CardDescription>{d.requests.filter((r) => r.status === 'Applied').length} awaiting a decision</CardDescription></CardHeader>
         <CardContent>
           <div className="overflow-hidden rounded-lg border">
             <Table>
@@ -70,7 +76,7 @@ export default function Leave() {
                     <TableCell className="text-right tabular-nums">{r.days}</TableCell>
                     <TableCell><StatusBadge>{r.status}</StatusBadge></TableCell>
                     <TableCell className="text-right">
-                      {canDecide && r.status === 'Pending' && (
+                      {canDecide && r.status === 'Applied' && (
                         <div className="flex justify-end gap-2">
                           <Button size="sm" onClick={() => decide(r.id, 'Approved')}><Check /> Approve</Button>
                           <Button size="sm" variant="outline" onClick={() => decide(r.id, 'Rejected')}><X /> Reject</Button>

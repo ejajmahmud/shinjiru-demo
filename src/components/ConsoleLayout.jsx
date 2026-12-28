@@ -1,6 +1,6 @@
 // Staff console frame, built from shadcn/ui's stock Sidebar block.
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LifeBuoy, Users, Server, TrendingUp, Receipt, Megaphone, Building2, LogOut, ChevronsUpDown, MapPin, CalendarDays, CalendarClock, HandCoins, IdCard, Banknote, Megaphone as Horn, Boxes, FolderKanban, BookOpen, HardDrive, ShoppingCart, UserSearch, Gauge, ClipboardCheck, FileBarChart } from 'lucide-react';
+import { LayoutDashboard, LifeBuoy, Users, Server, TrendingUp, Receipt, Megaphone, Building2, LogOut, ChevronsUpDown, MapPin, CalendarDays, CalendarClock, HandCoins, IdCard, Banknote, Megaphone as Horn, Boxes, FolderKanban, BookOpen, HardDrive, ShoppingCart, UserSearch, Gauge, ClipboardCheck, FileBarChart, FileText } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { Wordmark } from './ui.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -26,7 +26,7 @@ const ICONS = {
   '/staff/projects': FolderKanban, '/staff/knowledge': BookOpen, '/staff/datacentre': HardDrive, '/staff/procurement': ShoppingCart,
   '/staff/hr/recruitment': UserSearch, '/staff/hr/performance': Gauge, '/staff/approvals': ClipboardCheck, '/staff/reports': FileBarChart,
   '/staff/hr/attendance': MapPin, '/staff/hr/leave': CalendarDays, '/staff/hr/shifts': CalendarClock, '/staff/hr/claims': HandCoins,
-  '/staff/hr/employees': IdCard, '/staff/hr/payroll': Banknote, '/staff/announcements': Horn, '/staff/assets': Boxes,
+  '/staff/hr/employees': IdCard, '/staff/hr/payroll': Banknote, '/staff/announcements': Horn, '/staff/assets': Boxes, '/staff/templates': FileText,
 };
 const TITLES = {
   '/staff/ops': 'Overview', '/staff/tickets': 'Support desk', '/staff/sales': 'Sales',
@@ -35,7 +35,7 @@ const TITLES = {
   '/staff/projects': 'Projects', '/staff/knowledge': 'Knowledge base', '/staff/datacentre': 'Datacentre', '/staff/procurement': 'Procurement',
   '/staff/hr/recruitment': 'Recruitment', '/staff/hr/performance': 'Performance', '/staff/approvals': 'Approvals', '/staff/reports': 'Reports',
   '/staff/hr/attendance': 'Attendance', '/staff/hr/leave': 'Leave', '/staff/hr/shifts': 'Shift roster', '/staff/hr/claims': 'Claims',
-  '/staff/hr/employees': 'Employees', '/staff/hr/payroll': 'Payroll', '/staff/announcements': 'Announcements', '/staff/assets': 'Assets',
+  '/staff/hr/employees': 'Employees', '/staff/hr/payroll': 'Payroll', '/staff/announcements': 'Announcements', '/staff/assets': 'Assets', '/staff/templates': 'Templates',
 };
 const GROUPS = ['Overview', 'Operations', 'Revenue', 'People', 'Company'];
 const SWITCH_ROLES = ['client', 'employee', 'reseller', 'support', 'sales', 'marketing', 'billing', 'hr', 'admin', 'clevel'];

@@ -46,6 +46,7 @@ export const CONSOLE_NAV = [
   { to: '/staff/hr/payroll', group: 'People', label: 'Payroll', icon: 'wallet', roles: ['admin', 'clevel', 'hr'] },
   { to: '/staff/announcements', group: 'Company', label: 'Announcements', icon: 'bell', roles: ['admin', 'clevel', 'hr', 'support', 'sales', 'marketing', 'billing'] },
   { to: '/staff/assets', group: 'Company', label: 'Assets', icon: 'server', roles: ['admin', 'clevel', 'hr'] },
+  { to: '/staff/templates', group: 'Company', label: 'Templates', icon: 'file', roles: ['admin', 'clevel', 'billing', 'marketing', 'hr'] },
   { to: '/staff/team', group: 'Company',      label: 'Team',        icon: 'building',    roles: ['admin', 'clevel', 'hr'] },
 ];
 

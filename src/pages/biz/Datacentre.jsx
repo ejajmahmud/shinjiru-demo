@@ -31,6 +31,9 @@ export default function Datacentre() {
           <Card key={r.id}>
             <CardHeader><CardTitle className="text-lg">Rack {r.id}</CardTitle><CardDescription>{r.customer}</CardDescription><CardAction><StatusBadge>{r.status}</StatusBadge></CardAction></CardHeader>
             <CardContent className="grid gap-4">
+              <div className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-[3px] rounded-lg border bg-muted/40 p-2" role="img" aria-label={`${r.usedU} of ${r.totalU} rack units used`}>
+                {Array.from({ length: r.totalU }, (_, i) => <span key={i} className={`h-2.5 rounded-[2px] ${i < r.usedU ? (r.status === 'Degraded' ? 'bg-amber-500' : 'bg-primary') : 'bg-background ring-1 ring-border'}`} />)}
+              </div>
               <div className="grid gap-2"><div className="flex justify-between text-sm"><span className="text-muted-foreground">Space</span><span className="font-semibold tabular-nums">{r.usedU} / {r.totalU} U</span></div><Progress value={(r.usedU / r.totalU) * 100} className="h-2" /></div>
               <div className="grid gap-2"><div className="flex justify-between text-sm"><span className="text-muted-foreground">Power</span><span className="font-semibold tabular-nums">{r.powerKw} / {r.capKw} kW</span></div><Progress value={(r.powerKw / r.capKw) * 100} className="h-2" /></div>
             </CardContent>
@@ -40,4 +43,5 @@ export default function Datacentre() {
     </div>
   );
 }
+
 

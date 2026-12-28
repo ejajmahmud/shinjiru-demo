@@ -236,3 +236,14 @@ html, body { overflow-x: clip; }
 .leaflet-container { font-family: var(--font-sans); background: var(--muted); }
 .leaflet-pane, .leaflet-top, .leaflet-bottom { z-index: 1 !important; }
 .leaflet-control-attribution { font-size: 10px; }
+
+/* Documents: on a phone the A4 page keeps its layout and scrolls sideways. */
+.doc-stage { overflow-x: auto; border-radius: 12px; }
+.doc-stage .print-doc { min-width: 680px; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body * { visibility: hidden !important; }
+  .print-doc, .print-doc * { visibility: visible !important; }
+  .print-doc { position: absolute; left: 0; top: 0; width: 100%; max-width: none; min-width: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  [data-state="inactive"] .print-doc { display: none; }
+}

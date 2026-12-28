@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ReceiptText, Wallet } from 'lucide-react';
+import { ReceiptText, Wallet, FileText, Printer, X } from 'lucide-react';
+import { InvoiceDocument } from '../components/documents.jsx';
+import { useAuth } from '../auth.jsx';
 import { api } from '../api.js';
 import { useToast } from '../components/toast.jsx';
 import { BalanceCard, SectionTitle, ListCard, ListRow, StatusBadge, money } from '../components/kit-extras.jsx';
@@ -12,6 +14,8 @@ export default function Billing() {
   const [rows, setRows] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [detail, setDetail] = useState(null);
+  const [doc, setDoc] = useState(false);
+  const { client: user } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => { api.invoices().then(setRows).catch(() => setRows([])); }, []);
@@ -64,10 +68,22 @@ export default function Billing() {
           {detail?.error && <p className="px-4 text-sm text-destructive">Could not load this invoice.</p>}
           <DrawerFooter>
             {detail && !detail.error && rows.find((r) => r.id === openId)?.status === 'Unpaid' && <Button size="lg" onClick={pay}>Pay {money(detail.total, detail.currency)}</Button>}
-            <Button variant="outline" onClick={() => setOpenId(null)}>Close</Button>
+            {detail && !detail.error && <Button variant="outline" onClick={() => setDoc(true)}><FileText /> View full invoice</Button>}
+            <Button variant="ghost" onClick={() => setOpenId(null)}>Close</Button>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
+
+      {doc && detail && !detail.error && (
+        <div className="fixed inset-0 z-[80] overflow-y-auto bg-neutral-200 print:static print:bg-white">
+          <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background/95 px-4 py-3 backdrop-blur print:hidden">
+            <p className="flex-1 text-sm font-semibold">Invoice #{openId}</p>
+            <Button size="sm" onClick={() => window.print()}><Printer /> Print / PDF</Button>
+            <Button size="icon" variant="ghost" aria-label="Close invoice" onClick={() => setDoc(false)}><X /></Button>
+          </div>
+          <div className="doc-stage p-3 sm:p-8"><InvoiceDocument invoice={{ ...detail, id: openId, status: rows.find((r) => r.id === openId)?.status || detail.status }} billTo={{ name: user?.fullname || user?.name || [user?.firstname, user?.lastname].filter(Boolean).join(' ') || 'Customer', company: user?.companyname, email: user?.email }} /></div>
+        </div>
+      )}
     </>
   );
 }

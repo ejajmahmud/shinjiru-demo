@@ -2,7 +2,18 @@
 // All staff names are fictional. The office location is a placeholder point in
 // Kuala Lumpur for the demo geofence, not Shinjiru's real address.
 
-export const office = { name: 'Shinjiru HQ (demo location)', lat: 3.139, lng: 101.6869, radiusM: 200 };
+export const office = { name: 'Shinjiru Technology HQ', lat: 3.139, lng: 101.6869, radiusM: 200 };
+
+// Work locations staff can clock in at. Names follow Shinjiru's real list;
+// the coordinates are APPROXIMATE placeholders and must be replaced with the
+// surveyed position of each site before go-live.
+export const locations = [
+  { id: 'hq', name: 'Shinjiru Technology HQ', kind: 'Office', lat: 3.139, lng: 101.6869, radiusM: 200 },
+  { id: 'aims', name: 'DC - AIMS', kind: 'Data centre', lat: 3.1489, lng: 101.7068, radiusM: 150 },
+  { id: 'cx2', name: 'CX2 - Cyberjaya', kind: 'Data centre', lat: 2.9213, lng: 101.6559, radiusM: 250 },
+  { id: 'k1', name: 'Menara K1', kind: 'Office', lat: 3.0836, lng: 101.669, radiusM: 150 },
+  { id: 'wfh', name: 'Work from home', kind: 'Remote', lat: null, lng: null, radiusM: 0 },
+];
 
 export const employees = [
   { id: 'E001', name: 'Aisyah Rahman', title: 'Support Engineer', dept: 'Support', email: 'aisyah@example.com', phone: '+60 12-000 0001', joined: '2021-03-01', status: 'Active', manager: 'Chloe Wong', type: 'Full-time' },
@@ -20,13 +31,14 @@ export const employees = [
 
 // Today's attendance log (in-memory; clock-ins made in the app are appended).
 export const attendanceLog = [
-  { lat: 3.13918, lng: 101.68712, name: 'Aisyah Rahman', dept: 'Support', in: '08:54', out: null, where: 'Office', distanceM: 32, status: 'On time' },
-  { lat: 3.13889, lng: 101.68681, name: 'Daniel Tan', dept: 'Support', in: '09:12', out: null, where: 'Office', distanceM: 18, status: 'Late' },
-  { lat: 3.1771, lng: 101.7402, name: 'Priya Nair', dept: 'Sales', in: '08:47', out: null, where: 'Remote', distanceM: 8400, status: 'On time' },
-  { lat: 3.13941, lng: 101.68665, name: 'Faiz Musa', dept: 'Finance', in: '08:58', out: null, where: 'Office', distanceM: 51, status: 'On time' },
-  { lat: 3.13904, lng: 101.68698, name: 'Wei Jie Ong', dept: 'Infrastructure', in: '06:01', out: '14:03', where: 'Office', distanceM: 12, status: 'On time' },
+  { lat: 3.13918, lng: 101.68712, site: 'hq', name: 'Aisyah Rahman', dept: 'Support', in: '08:54', out: null, where: 'Shinjiru Technology HQ', distanceM: 32, status: 'On time' },
+  { lat: 3.13889, lng: 101.68681, site: 'hq', name: 'Daniel Tan', dept: 'Support', in: '09:12', out: null, where: 'Shinjiru Technology HQ', distanceM: 18, status: 'Late' },
+  { lat: 3.1771, lng: 101.7402, site: 'wfh', name: 'Priya Nair', dept: 'Sales', in: '08:47', out: null, where: 'Work from home', distanceM: null, status: 'On time' },
+  { lat: 3.08372, lng: 101.66921, site: 'k1', name: 'Faiz Musa', dept: 'Finance', in: '08:58', out: null, where: 'Menara K1', distanceM: 26, status: 'On time' },
+  { lat: 3.14902, lng: 101.70671, site: 'aims', name: 'Wei Jie Ong', dept: 'Infrastructure', in: '06:01', out: '14:03', where: 'DC - AIMS', distanceM: 17, status: 'On time' },
   { name: 'Nur Izzati', dept: 'People', in: null, out: null, where: '—', distanceM: null, status: 'On leave' },
-  { name: 'Ravi Kumar', dept: 'Infrastructure', in: null, out: null, where: '—', distanceM: null, status: 'Absent' },
+  { lat: 2.92141, lng: 101.65604, site: 'cx2', name: 'Ravi Kumar', dept: 'Infrastructure', in: '21:58', out: null, where: 'CX2 - Cyberjaya', distanceM: 19, status: 'On time' },
+  { name: 'Arjun Singh', dept: 'Marketing', in: null, out: null, where: '—', distanceM: null, status: 'Absent' },
 ];
 
 // 7-day attendance rate (%)
@@ -34,16 +46,17 @@ export const attendanceTrend = [96, 94, 97, 91, 95, 88, 93];
 
 export const leave = {
   balances: [
-    { type: 'Annual leave', used: 6, total: 16 },
-    { type: 'Medical leave', used: 2, total: 14 },
-    { type: 'Emergency leave', used: 1, total: 3 },
-    { type: 'Replacement leave', used: 0, total: 2 },
+    { type: 'Annual leave', used: 6, total: 9 },
+    { type: 'Medical leave', used: 3, total: 14 },
+    { type: 'Hospitalization leave', used: 0, total: 60 },
+    { type: 'Work from home', used: 8, total: 100 },
+    { type: 'Unpaid leave', used: 1, total: 14 },
   ],
   requests: [
     { id: 'L-1042', name: 'Nur Izzati', type: 'Annual leave', from: '2026-12-28', to: '2026-12-31', days: 4, status: 'Approved', reason: 'Family trip' },
-    { id: 'L-1043', name: 'Daniel Tan', type: 'Medical leave', from: '2026-12-30', to: '2026-12-30', days: 1, status: 'Pending', reason: 'Clinic appointment' },
-    { id: 'L-1044', name: 'Arjun Singh', type: 'Annual leave', from: '2027-01-04', to: '2027-01-06', days: 3, status: 'Pending', reason: 'Personal' },
-    { id: 'L-1039', name: 'Priya Nair', type: 'Emergency leave', from: '2026-12-19', to: '2026-12-19', days: 1, status: 'Approved', reason: 'Family matter' },
+    { id: 'L-1043', name: 'Daniel Tan', type: 'Medical leave', from: '2026-12-30', to: '2026-12-30', days: 1, status: 'Applied', reason: 'Clinic appointment' },
+    { id: 'L-1044', name: 'Arjun Singh', type: 'Annual leave', from: '2027-01-04', to: '2027-01-06', days: 3, status: 'Applied', reason: 'Personal' },
+    { id: 'L-1039', name: 'Priya Nair', type: 'Unpaid leave', from: '2026-12-19', to: '2026-12-19', days: 1, status: 'Approved', reason: 'Family matter' },
     { id: 'L-1036', name: 'Ravi Kumar', type: 'Annual leave', from: '2026-12-24', to: '2026-12-26', days: 3, status: 'Rejected', reason: 'Insufficient shift cover' },
   ],
 };
@@ -109,34 +122,107 @@ export const assets = [
 export const myHr = {
   hours: '09:00–18:00',
   workplace: 'Shinjiru Technology HQ',
-  places: ['Office', 'Work from home', 'Client site'],
+
   device: { linked: 'This phone', since: '2026-04-20' },
   contract: { from: '2026-04-20', to: '2027-04-19' },
+  // Leave types follow Shinjiru's list. Entitlements and entries are SAMPLE figures.
   leave: [
-    { type: 'Annual', left: 5.5, total: 14, note: 'Emergency leave comes out of this' },
-    { type: 'Medical', left: 8, total: 14 },
-    { type: 'Hospitalisation', left: 60, total: 60 },
-    { type: 'Study', left: 0, total: 0 },
+    { key: 'annual', type: 'Annual leave', eligible: 9, paid: true },
+    { key: 'medical', type: 'Medical leave', eligible: 14, paid: true },
+    { key: 'hospital', type: 'Hospitalization leave', eligible: 60, paid: true },
+    { key: 'wfh', type: 'Work from home', eligible: 100, paid: true },
+    { key: 'unpaid', type: 'Unpaid leave', eligible: 14, paid: false },
   ],
-  holidays: { '2026-12-25': 'Christmas Day', '2027-01-01': "New Year's Day" },
+  leaveLog: [
+    { id: 'L-0911', key: 'wfh', from: '2026-01-14', to: '2026-01-14', days: 1, status: 'Approved', reason: 'Focus day' },
+    { id: 'L-0924', key: 'annual', from: '2026-02-16', to: '2026-02-17', days: 2, status: 'Approved', reason: 'Family trip' },
+    { id: 'L-0931', key: 'wfh', from: '2026-03-03', to: '2026-03-03', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-0938', key: 'medical', from: '2026-03-12', to: '2026-03-12', days: 1, status: 'Approved', reason: 'Clinic visit' },
+    { id: 'L-0946', key: 'wfh', from: '2026-04-09', to: '2026-04-09', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-0958', key: 'annual', from: '2026-05-04', to: '2026-05-05', days: 2, status: 'Approved', reason: 'Personal' },
+    { id: 'L-0967', key: 'wfh', from: '2026-06-18', to: '2026-06-18', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-0975', key: 'medical', from: '2026-07-21', to: '2026-07-22', days: 2, status: 'Approved', reason: 'Fever' },
+    { id: 'L-0983', key: 'annual', from: '2026-08-10', to: '2026-08-11', days: 2, status: 'Approved', reason: 'Hometown' },
+    { id: 'L-0990', key: 'wfh', from: '2026-09-08', to: '2026-09-08', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-0998', key: 'unpaid', from: '2026-10-02', to: '2026-10-02', days: 1, status: 'Approved', reason: 'Personal matter' },
+    { id: 'L-1004', key: 'wfh', from: '2026-10-15', to: '2026-10-15', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-1017', key: 'wfh', from: '2026-11-12', to: '2026-11-12', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-1031', key: 'wfh', from: '2026-12-10', to: '2026-12-10', days: 1, status: 'Approved', reason: '' },
+    { id: 'L-1022', key: 'annual', from: '2026-11-26', to: '2026-11-27', days: 2, status: 'Rejected', reason: 'Short trip', note: 'Two others on the shift are already off' },
+    { id: 'L-1027', key: 'annual', from: '2026-12-04', to: '2026-12-04', days: 1, status: 'Cancelled', reason: 'Plans changed' },
+    { id: 'L-1041', key: 'annual', from: '2026-12-31', to: '2026-12-31', days: 1, status: 'Applied', reason: 'Year-end break' },
+  ],
+  team: 'Support',
+  // Teammates' leave, shown on the team calendar. Fictional people.
+  teamLeave: [
+    { name: 'Aisyah Rahman', type: 'Annual leave', from: '2026-12-22', to: '2026-12-24', status: 'Approved' },
+    { name: 'Daniel Tan', type: 'Medical leave', from: '2026-12-30', to: '2026-12-30', status: 'Applied' },
+    { name: 'Nur Izzati', type: 'Annual leave', from: '2026-12-28', to: '2026-12-31', status: 'Approved' },
+    { name: 'Hafiz Osman', type: 'Work from home', from: '2026-12-29', to: '2026-12-29', status: 'Approved' },
+    { name: 'Hafiz Osman', type: 'Annual leave', from: '2027-01-05', to: '2027-01-07', status: 'Applied' },
+    { name: 'Mei Ling Chua', type: 'Unpaid leave', from: '2026-12-15', to: '2026-12-16', status: 'Approved' },
+    { name: 'Mei Ling Chua', type: 'Annual leave', from: '2027-01-12', to: '2027-01-13', status: 'Approved' },
+    { name: 'Daniel Tan', type: 'Annual leave', from: '2026-11-18', to: '2026-11-20', status: 'Approved' },
+  ],
+  // SAMPLE public holidays for the demo. Load the gazetted list before go-live.
+  holidays: { '2026-05-01': 'Labour Day', '2026-08-31': 'National Day', '2026-09-16': 'Malaysia Day', '2026-12-25': 'Christmas Day', '2027-01-01': "New Year's Day" },
 };
 
-// Sample attendance for the current month, newest day first.
-export function buildHistory(now = new Date()) {
-  const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
-  const pad = (n) => String(n).padStart(2, '0');
+// Sample attendance for any month since the contract began, newest day first.
+const pad2 = (n) => String(n).padStart(2, '0');
+function leaveOn(key) {
+  return myHr.leaveLog.find((l) => l.status === 'Approved' && l.from <= key && key <= l.to);
+}
+function monthDays(y, m, now) {
+  const isNow = y === now.getFullYear() && m === now.getMonth();
+  const last = isNow ? now.getDate() : new Date(y, m + 1, 0).getDate();
   const days = [];
-  for (let d = today; d >= 1; d -= 1) {
-    const date = new Date(y, m, d), dow = date.getDay();
+  for (let d = last; d >= 1; d -= 1) {
+    const dow = new Date(y, m, d).getDay();
     if (dow === 0 || dow === 6) continue;
-    const key = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const key = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    if (key < myHr.contract.from) continue;
     const base = { day: d, dow: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][dow], date: key };
+    const lv = leaveOn(key), n = d + m * 3;
     if (myHr.holidays[key]) days.push({ ...base, status: 'Holiday', label: myHr.holidays[key] });
-    else if (d === today) days.push({ ...base, status: 'Today', label: 'Not clocked in yet' });
-    else if (d % 11 === 0) days.push({ ...base, status: 'Leave', label: 'Annual leave' });
-    else if (d % 7 === 3) days.push({ ...base, status: 'Late', in: `09:${pad(8 + (d % 20))}`, out: '18:05', place: 'Office' });
-    else days.push({ ...base, status: 'On time', in: `08:${pad(44 + (d % 14))}`, out: `18:${pad(d % 20)}`, place: d % 5 === 0 ? 'Work from home' : 'Office' });
+    else if (isNow && d === last) days.push({ ...base, status: 'Today', label: 'Not clocked in yet' });
+    else if (lv && lv.key === 'wfh') days.push({ ...base, status: 'On time', in: `08:${pad2(46 + (n % 12))}`, out: `18:${pad2(n % 20)}`, place: 'Work from home', hours: 9 });
+    else if (lv) days.push({ ...base, status: 'Leave', label: myHr.leave.find((t) => t.key === lv.key).type });
+    else if (n % 9 === 4) days.push({ ...base, status: 'Late', in: `09:${pad2(6 + (n % 22))}`, out: '18:05', place: 'Shinjiru Technology HQ', hours: 8.6 });
+    else days.push({ ...base, status: 'On time', in: `08:${pad2(44 + (n % 14))}`, out: `18:${pad2(n % 20)}`, place: n % 13 === 6 ? 'DC - AIMS' : n % 17 === 9 ? 'Menara K1' : 'Shinjiru Technology HQ', hours: 9 + (n % 4) / 10 });
   }
-  const count = (s) => days.filter((x) => x.status === s).length;
-  return { month: now.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' }), onTime: count('On time'), late: count('Late'), leave: count('Leave'), days };
+  return days;
+}
+export function buildHistory(month, now = new Date()) {
+  const start = new Date(`${myHr.contract.from.slice(0, 7)}-01T00:00:00`);
+  const months = [];
+  for (let c = new Date(now.getFullYear(), now.getMonth(), 1); c >= start; c = new Date(c.getFullYear(), c.getMonth() - 1, 1)) {
+    const days = monthDays(c.getFullYear(), c.getMonth(), now);
+    const count = (st) => days.filter((x) => x.status === st).length;
+    months.push({
+      key: `${c.getFullYear()}-${pad2(c.getMonth() + 1)}`,
+      label: c.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' }), short: c.toLocaleDateString('en-MY', { month: 'short' }),
+      onTime: count('On time'), late: count('Late'), leave: count('Leave'), holiday: count('Holiday'),
+      hours: Math.round(days.reduce((t, x) => t + (x.hours || 0), 0)), days,
+    });
+  }
+  const pick = months.find((x) => x.key === month) || months[0];
+  return { ...pick, month: pick.label, months: months.map(({ days, ...rest }) => rest) };
+}
+
+// Record a clock-in/out against the chosen work location.
+export function clockRecord(body) {
+  const loc = locations.find((l) => l.name === body.place || l.id === body.place) || locations[0];
+  const remote = loc.lat == null;
+  const d = remote ? null : distanceBetween(body.lat, body.lng, loc.lat, loc.lng);
+  return {
+    time: new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false }),
+    lat: body.lat, lng: body.lng, accuracy: Math.round(body.accuracy || 0),
+    place: loc.name, site: loc.id, distanceM: d, inside: remote ? null : d <= loc.radiusM,
+  };
+}
+export function distanceBetween(lat1, lng1, lat2, lng2) {
+  const R = 6371000, rad = (x) => (x * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
 }

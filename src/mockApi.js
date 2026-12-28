@@ -86,16 +86,15 @@ export async function mockRequest(fullPath, options = {}, token) {
     const emp = s.role === 'employee';
     const selfService = ['/hr/me', '/hr/history', '/hr/attendance', '/hr/attendance/clock', '/hr/leave'].includes(path);
     if (!(emp && selfService)) needStaff();
-    if (path === '/hr/me') return { ...hr.myHr, office: hr.office, today: myAttendance[s.email] || { in: null, out: null } };
-    if (path === '/hr/history') return hr.buildHistory();
+    if (path === '/hr/me') return { ...hr.myHr, office: hr.office, locations: hr.locations, today: myAttendance[s.email] || { in: null, out: null } };
+    if (path === '/hr/history') return hr.buildHistory(query.month);
     if (path === '/hr/employees') return hr.employees;
-    if (path === '/hr/attendance') return { office: hr.office, me: myAttendance[s.email] || { in: null, out: null }, log: hr.attendanceLog, trend: hr.attendanceTrend };
+    if (path === '/hr/attendance') return { office: hr.office, locations: hr.locations, me: myAttendance[s.email] || { in: null, out: null }, log: hr.attendanceLog, trend: hr.attendanceTrend };
     if (path === '/hr/attendance/clock' && method === 'POST') {
       if (!['in', 'out'].includes(body.type)) fail(400, 'type must be in or out');
       if (typeof body.lat !== 'number' || typeof body.lng !== 'number') fail(400, 'Location is required to clock in or out');
-      const d = distanceM(body.lat, body.lng, hr.office.lat, hr.office.lng);
       const rec = myAttendance[s.email] || { in: null, out: null };
-      rec[body.type] = { time: new Date().toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false }), lat: body.lat, lng: body.lng, accuracy: Math.round(body.accuracy || 0), distanceM: d, inside: d <= hr.office.radiusM, place: body.place || 'Office' };
+      rec[body.type] = hr.clockRecord(body);
       myAttendance[s.email] = rec;
       return { me: rec, office: hr.office };
     }
@@ -103,7 +102,7 @@ export async function mockRequest(fullPath, options = {}, token) {
     if (path === '/hr/leave' && method === 'POST') {
       if (!body.type || !body.from || !body.to) fail(400, 'Type and dates are required');
       const days = Math.max(1, Math.round((new Date(body.to) - new Date(body.from)) / 86400000) + 1);
-      const row = { id: `L-${1045 + hr.leave.requests.length}`, name: 'Demo User', type: body.type, from: body.from, to: body.to, days, status: 'Pending', reason: body.reason || '' };
+      const row = { id: `L-${1045 + hr.leave.requests.length}`, name: 'Demo User', type: body.type, from: body.from, to: body.to, days, status: 'Applied', reason: body.reason || '' };
       hr.leave.requests.unshift(row);
       return row;
     }
