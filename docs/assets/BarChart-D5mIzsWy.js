@@ -1,0 +1,1 @@
+import{r as a}from"./index-DMk2zt5R.js";import{c as e}from"./chart-CIWat6pd.js";import{a as o}from"./CartesianChart-DXZorUdi.js";var i=["axis","item"],m=a.forwardRef((r,t)=>a.createElement(o,{chartName:"BarChart",defaultTooltipEventType:"axis",validateTooltipEventTypes:i,tooltipPayloadSearcher:e,categoricalChartProps:r,ref:t}));export{m as B};
