@@ -279,8 +279,3 @@ html, body { overflow-x: clip; }
 .slide-hint { background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 45%, var(--muted-foreground) 90%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slide-hint 2.4s linear infinite; }
 @keyframes slide-hint { from { background-position: 120% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .slide-hint { animation: none; color: var(--foreground); } }
-
-/* ---- Second design direction (trial on two screens) ----
-   Shinjiru's site typeface, heavier display weights, aligned figures. */
-.v2 { font-family: 'Mulish', var(--font-sans); font-feature-settings: "tnum", "lnum"; letter-spacing: 0; }
-.v2 .recharts-text { font-family: inherit; }

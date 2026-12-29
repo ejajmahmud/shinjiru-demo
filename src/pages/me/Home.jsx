@@ -2,9 +2,10 @@
 // recent days and the work-location map.
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, MapPin, Building2, House, Briefcase, Smartphone, ChevronsRight, ChevronRight, Check, ArrowUpRight, Flame } from 'lucide-react';
+import { Loader2, MapPin, Building2, House, Briefcase, Smartphone, Navigation, LogIn, LogOut, Timer, ChevronsRight, ChevronRight, Check } from 'lucide-react';
 import { api } from '../../api.js';
 import { useToast } from '../../components/toast.jsx';
+import { Card, CardContent } from '@/components/kit/card';
 import { Button } from '@/components/kit/button';
 import { Badge } from '@/components/kit/badge';
 import { Skeleton } from '@/components/kit/skeleton';
@@ -39,7 +40,7 @@ const mins = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || ''); return
 const span = (m) => `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
 
 // Slide the handle to the end (or tap it, or press Enter) to start a clock-in or out.
-function SlideToClock({ label, disabled, onDone, inverse }) {
+function SlideToClock({ label, disabled, onDone }) {
   const track = useRef(null);
   const start = useRef(null);
   const [x, setX] = useState(0);
@@ -49,7 +50,7 @@ function SlideToClock({ label, disabled, onDone, inverse }) {
   const up = () => { if (!start.current) return; const tap = start.current.moved < 5; const far = x > room() * 0.7; start.current = null; setX(0); if (tap || far) onDone(); };
   const pct = room() ? x / room() : 0;
   return (
-    <div ref={track} style={inverse ? { '--muted-foreground': 'rgba(255,255,255,0.5)', '--foreground': '#fff' } : undefined} className={`relative h-16 overflow-hidden rounded-full p-1 select-none ${inverse ? 'bg-white/10 ring-1 ring-white/15' : 'border bg-card shadow-sm'} ${disabled ? 'opacity-60' : ''}`}>
+    <div ref={track} className={`relative h-16 overflow-hidden rounded-full border bg-card p-1 shadow-sm select-none ${disabled ? 'opacity-60' : ''}`}>
       <div className="absolute inset-y-1 left-1 rounded-full bg-primary/15" style={{ width: x + 56 }} />
       <span className="pointer-events-none absolute inset-0 grid place-content-center pl-12 text-sm font-semibold" style={{ opacity: 1 - pct * 1.4 }}>
         <span className="slide-hint">{label}</span>
@@ -65,8 +66,6 @@ function SlideToClock({ label, disabled, onDone, inverse }) {
     </div>
   );
 }
-
-const Eyebrow = ({ children, className = '' }) => <p className={`text-[11px] font-bold tracking-[0.09em] uppercase ${className}`}>{children}</p>;
 
 export default function MeHome() {
   const nav = useNavigate();
@@ -124,104 +123,94 @@ export default function MeHome() {
   const weekHours = week.reduce((n, w) => n + (w.rec?.hours || 0), 0) + worked / 60;
   const recent = (hist?.days || []).filter((r) => r.in).slice(0, 4);
 
-  // Bento figures.
-  let streak = 0; for (const r of hist?.days || []) { if (r.status === 'On time') streak += 1; else if (r.in) break; }
-  const annual = d.leave.find((l) => l.key === 'annual');
-  const annualLeft = annual ? annual.eligible - d.leaveLog.filter((l) => l.key === 'annual' && l.status === 'Approved').reduce((n, l) => n + l.days, 0) : null;
-  const hoursDone = Math.max(0, Math.min(9, (nowM - from) / 60));
-  const T = 'rounded-[28px] p-5';
-
   return (
     <>
-      <div className="v2 stagger grid grid-cols-2 gap-3">
-        {/* Clock: the one dominant tile */}
-        <section className={`${T} col-span-2 bg-[#1a1718] pb-4 text-white dark:bg-neutral-800`}>
-          <div className="flex items-center justify-between gap-3">
-            <Eyebrow className="text-white/55">{now.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'short' })}</Eyebrow>
-            <span className="flex items-center gap-1.5 text-[11px] font-bold"><i className={`size-2 rounded-full ${clockedIn && !done ? 'animate-pulse bg-emerald-400' : done ? 'bg-white' : 'bg-amber-400'}`} />{state}</span>
+      <div className="kit-hero p-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium text-white/85">{now.toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <span className="flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+            <i className={`size-1.5 rounded-full ${clockedIn && !done ? 'animate-pulse bg-emerald-400' : done ? 'bg-white' : 'bg-amber-300'}`} />{state}
+          </span>
+        </div>
+        <p className="mt-4 flex items-baseline gap-1.5 font-semibold tracking-tight tabular-nums">
+          <span className="text-6xl leading-none">{pad(now.getHours())}:{pad(now.getMinutes())}</span>
+          <span className="text-2xl text-white/60">{pad(now.getSeconds())}</span>
+        </p>
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85"><MapPin className="size-4 shrink-0" /><span className="truncate">{d.workplace}</span></p>
+        <div className="mt-5">
+          <div className="h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${shiftPct}%` }} /></div>
+          <div className="mt-1.5 flex justify-between text-[11px] font-medium text-white/75 tabular-nums">
+            <span>{d.hours.split(/[–-]/)[0]}</span>
+            <span>{clockedIn ? `${span(worked)} worked` : `Shift ${Math.round(shiftPct)}% through`}</span>
+            <span>{d.hours.split(/[–-]/)[1]}</span>
           </div>
-          <p className="mt-5 flex items-start font-extrabold tracking-tighter tabular-nums">
-            <span className="text-[88px] leading-[0.85]">{pad(now.getHours())}<span className="text-primary">:</span>{pad(now.getMinutes())}</span>
-            <span className="mt-1 ml-2 text-xl text-white/40">{pad(now.getSeconds())}</span>
-          </p>
-          <p className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-white/70"><MapPin className="size-4 shrink-0" /><span className="truncate">{d.workplace}</span><span className="text-white/35">·</span><span className="shrink-0 tabular-nums">{d.hours}</span></p>
-          <div className="mt-4 flex gap-1" role="img" aria-label={`Shift ${Math.round(shiftPct)}% through`}>
-            {Array.from({ length: 9 }, (_, i) => <i key={i} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15"><b className="block h-full rounded-full bg-white" style={{ width: `${Math.max(0, Math.min(1, hoursDone - i)) * 100}%` }} /></i>)}
-          </div>
-          <div className="mt-5">
-            <SlideToClock inverse disabled={done} onDone={openPicker} label={done ? `Done · ${d.today.in.time} to ${d.today.out.time}` : clockedIn ? 'Slide to clock out' : 'Slide to clock in'} />
-          </div>
-        </section>
-
-        {/* Worked today */}
-        <section className={`${T} flex aspect-square flex-col bg-primary text-white`}>
-          <Eyebrow className="text-white/70">Worked today</Eyebrow>
-          <p className="mt-auto font-extrabold tracking-tighter tabular-nums"><span className="text-6xl leading-none">{Math.floor(worked / 60)}</span><span className="text-xl text-white/70">h </span><span className="text-3xl">{pad(Math.round(worked % 60))}</span><span className="text-xl text-white/70">m</span></p>
-          <p className="mt-2 text-xs font-semibold text-white/80 tabular-nums">{clockedIn ? `In ${d.today.in.time}${done ? ` · out ${d.today.out.time}` : ' · on the clock'}` : 'Not clocked in yet'}</p>
-        </section>
-
-        {/* On-time streak */}
-        <section className={`${T} flex aspect-square flex-col bg-muted`}>
-          <div className="flex items-start justify-between"><Eyebrow className="text-muted-foreground">On-time streak</Eyebrow><Flame className="size-5 text-primary" /></div>
-          <p className="mt-auto font-extrabold tracking-tighter tabular-nums"><span className="text-6xl leading-none">{hist ? streak : '–'}</span><span className="ml-1 text-xl text-muted-foreground">days</span></p>
-          <div className="mt-3 flex gap-1" role="img" aria-label="Last seven working days">{(hist?.days || []).filter((r) => r.in).slice(0, 7).reverse().map((r) => <i key={r.date} title={`${r.date}: ${r.status}`} className="h-1.5 flex-1 rounded-full" style={{ background: DOT[r.status] }} />)}</div>
-        </section>
-
-        {/* Week */}
-        <section className={`${T} col-span-2 bg-muted`}>
-          <div className="flex items-baseline justify-between"><Eyebrow className="text-muted-foreground">This week</Eyebrow><p className="text-sm font-extrabold tabular-nums">{weekHours.toFixed(1)}<span className="ml-0.5 text-xs font-semibold text-muted-foreground">h</span></p></div>
-          <div className="mt-4 grid grid-cols-7 gap-1.5">
-            {week.map(({ t, key, rec }) => {
-              const today = key === iso(now), future = t > now && !today;
-              const c = rec ? DOT[rec.status] : today && clockedIn ? DOT['On time'] : null;
-              const h = rec?.hours || (today ? worked / 60 : 0);
-              return (
-                <div key={key} title={rec ? `${rec.status}${rec.in ? `, ${rec.in} to ${rec.out}` : ''}` : ''} className={`flex flex-col items-center gap-2 ${future ? 'opacity-40' : ''}`}>
-                  <span className="relative h-16 w-full overflow-hidden rounded-xl bg-background"><i className="absolute inset-x-0 bottom-0 rounded-xl" style={{ height: `${Math.min(100, (h / 10) * 100)}%`, background: c || 'transparent' }} /></span>
-                  <span className={`grid size-7 place-content-center rounded-full text-xs font-extrabold tabular-nums ${today ? 'bg-foreground text-background' : ''}`}>{t.getDate()}</span>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">{t.toLocaleDateString('en-MY', { weekday: 'short' }).slice(0, 2)}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Map */}
-        <section className="relative col-span-2 overflow-hidden rounded-[28px]">
-          <MapView sites={d.locations} height={230} className="rounded-none border-0"
-            points={[d.today.in && { lat: d.today.in.lat, lng: d.today.in.lng, label: 'In', tone: 'me', title: `Clocked in ${d.today.in.time}` }, d.today.out && { lat: d.today.out.lat, lng: d.today.out.lng, label: 'Out', tone: 'idle', title: `Clocked out ${d.today.out.time}` }].filter(Boolean)} />
-          <span className="pointer-events-none absolute bottom-3 left-3 z-[1] rounded-full bg-[#1a1718] px-3 py-1.5 text-xs font-bold text-white">{d.locations.filter((l) => l.lat != null).length} work locations</span>
-        </section>
-
-        {/* Leave */}
-        <button onClick={() => nav('/me/leave')} className={`${T} pressable flex aspect-square flex-col bg-muted text-left`}>
-          <div className="flex w-full items-start justify-between"><Eyebrow className="text-muted-foreground">Annual leave</Eyebrow><ArrowUpRight className="size-5" /></div>
-          <p className="mt-auto font-extrabold tracking-tighter tabular-nums"><span className="text-6xl leading-none">{annualLeft ?? '–'}</span><span className="ml-1 text-xl text-muted-foreground">left</span></p>
-          <p className="mt-2 text-xs font-semibold text-muted-foreground">of {annual?.eligible} days this year</p>
-        </button>
-
-        {/* Device */}
-        <section className={`${T} flex aspect-square flex-col bg-[#1a1718] text-white dark:bg-neutral-800`}>
-          <div className="flex items-start justify-between"><Eyebrow className="text-white/55">This phone</Eyebrow><Smartphone className="size-5 text-white/70" /></div>
-          <p className="mt-auto text-3xl leading-none font-extrabold tracking-tight">Linked</p>
-          <p className="mt-2 text-xs font-semibold text-white/60">Clock-ins are accepted from this phone only.</p>
-        </section>
-
-        {/* Recent days */}
-        <section className={`${T} col-span-2 bg-muted`}>
-          <div className="flex items-baseline justify-between"><Eyebrow className="text-muted-foreground">Recent days</Eyebrow><button className="text-xs font-extrabold text-primary" onClick={() => nav('/me/history')}>View all</button></div>
-          <div className="mt-2">
-            {!hist && [0, 1, 2].map((i) => <Skeleton key={i} className="my-2 h-10 rounded-xl" />)}
-            {recent.map((r) => (
-              <div key={r.date} className="flex items-center gap-3 border-t border-foreground/10 py-3 first:border-t-0">
-                <span className="w-10 shrink-0"><span className="block text-2xl leading-none font-extrabold tabular-nums">{r.day}</span><span className="text-[10px] font-bold text-muted-foreground">{r.dow}</span></span>
-                <span className="min-w-0 flex-1"><span className="block text-sm font-bold tabular-nums">{r.in} to {r.out}</span><span className="block truncate text-xs text-muted-foreground">{r.place}</span></span>
-                <span className="text-right"><span className="block text-sm font-extrabold tabular-nums">{r.hours} h</span><span className="flex items-center justify-end gap-1 text-[11px] font-semibold text-muted-foreground"><i className="size-1.5 rounded-full" style={{ background: DOT[r.status] }} />{r.status}</span></span>
-              </div>
-            ))}
-          </div>
-        </section>
+        </div>
       </div>
+
+      <div className="grid gap-2">
+        <SlideToClock disabled={done} onDone={openPicker} label={done ? `Done for today · ${d.today.in.time} to ${d.today.out.time}` : clockedIn ? 'Slide to clock out' : 'Slide to clock in'} />
+        <p className="text-center text-xs text-muted-foreground">{done ? 'See you tomorrow.' : 'You choose your work location on the next step.'}</p>
+      </div>
+
+      <Card className="py-0"><CardContent className="grid grid-cols-3 divide-x px-0">
+        {[[LogIn, 'Clock in', d.today.in?.time, d.today.in?.place], [LogOut, 'Clock out', d.today.out?.time, d.today.out?.place], [Timer, 'Worked', clockedIn ? span(worked) : null, clockedIn && !done ? 'and counting' : null]].map(([I, l, v, sub]) => (
+          <div key={l} className="min-w-0 px-3 py-4 text-center">
+            <span className="mx-auto mb-2 grid size-9 place-content-center rounded-full bg-muted"><I className="size-4" /></span>
+            <p className="text-lg font-semibold tabular-nums">{v || '—'}</p>
+            <p className="text-[11px] text-muted-foreground">{l}</p>
+            {sub && <p className="mt-0.5 truncate text-[10px] text-muted-foreground/80">{sub}</p>}
+          </div>
+        ))}
+      </CardContent></Card>
+
+      <Card className="gap-3 py-4"><CardContent className="px-4">
+        <div className="flex items-baseline justify-between"><p className="text-sm font-semibold">This week</p><p className="text-xs text-muted-foreground tabular-nums">{weekHours.toFixed(1)} h worked</p></div>
+        <div className="mt-3 grid grid-cols-7 gap-1.5">
+          {week.map(({ t, key, rec }) => {
+            const today = key === iso(now), future = t > now && !today;
+            const c = rec ? DOT[rec.status] : today && clockedIn ? DOT['On time'] : null;
+            return (
+              <div key={key} title={rec ? `${rec.status}${rec.in ? `, ${rec.in} to ${rec.out}` : ''}` : ''} className={`flex flex-col items-center gap-1.5 rounded-2xl py-2.5 ${today ? 'bg-primary text-primary-foreground shadow-[0_8px_18px_-10px_rgba(230,32,37,0.9)]' : 'bg-muted/60'} ${future ? 'opacity-50' : ''}`}>
+                <span className={`text-[10px] font-medium uppercase ${today ? 'text-white/80' : 'text-muted-foreground'}`}>{t.toLocaleDateString('en-MY', { weekday: 'short' }).slice(0, 2)}</span>
+                <span className="text-sm font-semibold tabular-nums">{t.getDate()}</span>
+                <i className="size-1.5 rounded-full" style={{ background: today ? (c ? '#fff' : 'rgba(255,255,255,0.4)') : c || 'transparent', outline: !c && !today ? '1px solid var(--border)' : 'none' }} />
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">{Object.entries(DOT).map(([k, c]) => <span key={k} className="flex items-center gap-1"><i className="size-1.5 rounded-full" style={{ background: c }} />{k}</span>)}</div>
+      </CardContent></Card>
+
+      <div className="grid gap-2">
+        <div className="flex items-center justify-between px-1"><p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Recent days</p><button className="text-xs font-semibold text-primary" onClick={() => nav('/me/history')}>View all</button></div>
+        <Card className="py-0"><CardContent className="divide-y px-0">
+          {!hist && [0, 1, 2].map((i) => <div key={i} className="p-4"><Skeleton className="h-9 rounded-lg" /></div>)}
+          {recent.map((r) => (
+            <div key={r.date} className="flex items-center gap-3 px-4 py-3">
+              <span className="grid size-11 shrink-0 place-content-center rounded-xl bg-muted text-center leading-none"><span className="text-[9px] font-medium text-muted-foreground">{r.dow}</span><span className="mt-0.5 text-sm font-semibold tabular-nums">{r.day}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-medium tabular-nums">{r.in} to {r.out}</span><span className="block truncate text-xs text-muted-foreground">{r.place}</span></span>
+              <span className="text-right"><span className="block text-sm font-semibold tabular-nums">{r.hours} h</span><span className="flex items-center justify-end gap-1 text-[11px] text-muted-foreground"><i className="size-1.5 rounded-full" style={{ background: DOT[r.status] }} />{r.status}</span></span>
+            </div>
+          ))}
+        </CardContent></Card>
+      </div>
+
+      <div className="grid gap-2">
+        <p className="px-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{d.locations.filter((l) => l.lat != null).length} work locations</p>
+        <Card className="gap-0 overflow-hidden py-0">
+          <MapView sites={d.locations} height={200} className="rounded-none border-0"
+            points={[d.today.in && { lat: d.today.in.lat, lng: d.today.in.lng, label: 'In', tone: 'me', title: `Clocked in ${d.today.in.time}` }, d.today.out && { lat: d.today.out.lat, lng: d.today.out.lng, label: 'Out', tone: 'idle', title: `Clocked out ${d.today.out.time}` }].filter(Boolean)} />
+          <div className="flex gap-2 overflow-x-auto p-3 [scrollbar-width:none]">
+            {d.locations.map((l) => { const I = KIND_ICON[l.kind] || MapPin; return <span key={l.id} className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium"><I className="size-3.5 text-muted-foreground" />{l.name}</span>; })}
+          </div>
+        </Card>
+      </div>
+
+      <Card className="py-4"><CardContent className="flex items-center gap-3 px-4">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-muted"><Smartphone className="size-5" /></span>
+        <div className="min-w-0 flex-1"><p className="text-sm font-medium">This phone is linked to your account</p><p className="text-xs text-muted-foreground">Clock-ins are accepted from one phone only.</p></div>
+        <Badge variant="secondary">Linked</Badge>
+      </CardContent></Card>
 
       <Drawer open={pick} onOpenChange={setPick}>
         <DrawerContent className="mx-auto max-w-[460px]">
