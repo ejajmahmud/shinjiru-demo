@@ -1,0 +1,9 @@
+{
+  "appId": "my.com.shinjiru.app",
+  "appName": "Shinjiru",
+  "webDir": "docs",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#E62025" }
+  }
+}

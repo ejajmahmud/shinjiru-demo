@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, MapPin, Building2, House, Briefcase, Smartphone, Navigation, LogIn, LogOut, Timer, ChevronsRight, ChevronRight, Check } from 'lucide-react';
 import { api } from '../../api.js';
+import { locate, notify } from '../../native.js';
 import { useToast } from '../../components/toast.jsx';
 import { Card, CardContent } from '@/components/kit/card';
 import { Button } from '@/components/kit/button';
@@ -22,16 +23,6 @@ function metres(a, b) {
 }
 const far = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`);
 
-function locate() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('This device has no location service.'));
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
-      (e) => reject(new Error(e.code === 1 ? 'Location permission was denied. Allow it to clock in.' : 'Could not get your location. Try again.')),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
-    );
-  });
-}
 
 const DOT = { 'On time': '#059669', Late: '#d97706', Leave: '#0284c7', Holiday: '#a3a3a3' };
 const pad = (n) => String(n).padStart(2, '0');
@@ -73,6 +64,13 @@ export default function MeHome() {
   const [hist, setHist] = useState(null);
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => { api.hr.history().then(setHist).catch(() => setHist(null)); }, []);
+  // Send clock-ins that were saved while offline, now and whenever the connection returns.
+  useEffect(() => {
+    const flush = () => api.hr.flushClocks().then((r) => { if (r.sent) { if (r.me) setD((x) => (x ? { ...x, today: r.me } : x)); toast(`${r.sent} saved clock-in${r.sent > 1 ? 's' : ''} sent.`, { type: 'success', title: 'Back online' }); } }).catch(() => {});
+    flush(); window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [d, setD] = useState(null);
   const [pick, setPick] = useState(false);
   const [place, setPlace] = useState('');
@@ -102,7 +100,9 @@ export default function MeHome() {
       setD((x) => ({ ...x, today: r.me }));
       setPick(false);
       const rec = r.me[type];
-      toast(rec.inside == null ? rec.place : `${rec.place} · ${rec.inside ? 'inside' : 'outside'} the geofence`, { type: 'success', title: `Clocked ${type} at ${rec.time}` });
+      if (r.queued) toast('No connection. It is saved on this phone and will be sent when you are back online.', { title: `Clocked ${type} at ${rec.time} (waiting to send)` });
+      else toast(rec.inside == null ? rec.place : `${rec.place} · ${rec.inside ? 'inside' : 'outside'} the geofence`, { type: 'success', title: `Clocked ${type} at ${rec.time}` });
+      notify(`Clocked ${type} at ${rec.time}`, rec.place);
     } catch (e) {
       toast(e.message, { type: 'error', title: 'Not recorded' });
     } finally { setBusy(false); }

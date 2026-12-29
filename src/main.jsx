@@ -5,6 +5,7 @@ import { STATIC_DEMO } from './api.js';
 import { AuthProvider } from './auth.jsx';
 import { ToastProvider } from './components/toast.jsx';
 import App from './App.jsx';
+import AppLock from './components/AppLock.jsx';
 import './index.css';
 import { initTheme } from './theme.js';
 
@@ -18,7 +19,7 @@ createRoot(document.getElementById('root')).render(
     <Router>
       <ToastProvider>
         <AuthProvider>
-          <App />
+          <AppLock><App /></AppLock>
         </AuthProvider>
       </ToastProvider>
     </Router>

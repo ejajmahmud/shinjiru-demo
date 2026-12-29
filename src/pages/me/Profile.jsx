@@ -3,6 +3,7 @@ import { KeyRound, ShieldCheck, LogOut, Smartphone, ChevronRight } from 'lucide-
 import { api } from '../../api.js';
 import { useAuth } from '../../auth.jsx';
 import { useToast } from '../../components/toast.jsx';
+import DeviceSettings from '../../components/DeviceSettings.jsx';
 import { Card, CardContent } from '@/components/kit/card';
 import { Avatar, AvatarFallback } from '@/components/kit/avatar';
 import { Button } from '@/components/kit/button';
@@ -36,6 +37,7 @@ export default function MeProfile() {
           </button>
         ))}
       </Card>
+      <DeviceSettings hours={me.hours} />
       <Button variant="outline" size="lg" onClick={logout}><LogOut /> Log out</Button>
 
       <Drawer open={sheet === 'password'} onOpenChange={(o) => !o && setSheet('')}>

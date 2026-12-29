@@ -1,3 +1,4 @@
+import DeviceSettings from '../components/DeviceSettings.jsx';
 import { useEffect, useState } from 'react';
 import { LogOut, Check } from 'lucide-react';
 import { api } from '../api.js';
@@ -45,6 +46,7 @@ export default function Profile() {
         ))}
       </CardContent></Card>
 
+      <DeviceSettings />
       <Button variant="outline" size="lg" onClick={logout}><LogOut /> Sign out</Button>
 
       <Drawer open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>

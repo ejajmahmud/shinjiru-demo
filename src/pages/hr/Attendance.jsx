@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MapPin, LogIn, LogOut, Loader2, Navigation, Building2, Briefcase, House, Search } from 'lucide-react';
 import { api } from '../../api.js';
+import { locate } from '../../native.js';
 import { Spinner } from '../../components/ui.jsx';
 import { useToast } from '../../components/toast.jsx';
 import { PageHeader, Ring } from '../../components/kit-extras.jsx';
@@ -14,17 +15,6 @@ import { initials } from '../../components/kit-extras.jsx';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-// Ask the browser for the device position.
-function locate() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('This device has no location service.'));
-    navigator.geolocation.getCurrentPosition(
-      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
-      (e) => reject(new Error(e.code === 1 ? 'Location permission was denied. Allow it to clock in.' : 'Could not get your location. Try again.')),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
-    );
-  });
-}
 
 const STATUS = { 'On time': '#059669', Late: '#d97706', 'On leave': '#0284c7', Absent: '#dc2626' };
 const KIND_ICON = { Office: Building2, 'Data centre': Briefcase, Remote: House };

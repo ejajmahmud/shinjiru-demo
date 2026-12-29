@@ -1,3 +1,4 @@
+import { clockWithQueue, flushClockQueue } from './native.js';
 // Tiny API client. Talks only to our own backend proxy (/api/*),
 // never directly to WHMCS. The session token is attached as a Bearer header.
 const TOKEN_KEY = 'sjr_token';
@@ -14,6 +15,8 @@ export const STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === '1';
 export function goTo(route) {
   if (STATIC_DEMO) { window.location.hash = '#' + route; window.location.reload(); } else window.location.assign(route);
 }
+
+const sendClock = (body) => request('/hr/attendance/clock', { method: 'POST', body: JSON.stringify(body) });
 
 async function request(path, options = {}) {
   const token = getToken();
@@ -69,7 +72,8 @@ export const api = {
     history: (month) => request(`/hr/history${month ? `?month=${month}` : ''}`),
     employees: () => request('/hr/employees'),
     attendance: () => request('/hr/attendance'),
-    clock: (body) => request('/hr/attendance/clock', { method: 'POST', body: JSON.stringify(body) }),
+    clock: (body) => clockWithQueue(sendClock, body),
+    flushClocks: () => flushClockQueue(sendClock),
     leave: () => request('/hr/leave'),
     requestLeave: (body) => request('/hr/leave', { method: 'POST', body: JSON.stringify(body) }),
     decideLeave: (id, status) => request(`/hr/leave/${id}/decision`, { method: 'POST', body: JSON.stringify({ status }) }),
