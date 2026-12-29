@@ -29,6 +29,13 @@ export default function Clients() {
   if (!rows) return <Spinner />;
   const list = rows.filter((c) => `${c.name} ${c.company} ${c.email}`.toLowerCase().includes(q.toLowerCase()));
   const cur = detail?.currency;
+  const HEALTH = { Good: '#059669', 'At risk': '#d97706', 'Churn risk': '#dc2626' };
+  const mrrAll = rows.reduce((t, c) => t + c.mrr, 0) || 1, mrrMax = Math.max(1, ...rows.map((c) => c.mrr));
+  const health = Object.keys(HEALTH).map((k) => ({ k, c: HEALTH[k], n: rows.filter((c) => c.health === k).length, v: rows.filter((c) => c.health === k).reduce((t, c) => t + c.mrr, 0) })).filter((x) => x.n);
+  const ranked = rows.slice().sort((a, b) => b.mrr - a.mrr);
+  const atRisk = health.filter((x) => x.k !== 'Good').reduce((t, x) => t + x.v, 0);
+  const paidN = detail?.invoices?.filter((i) => i.status === 'Paid').length || 0;
+  const dueSum = detail?.invoices?.filter((i) => i.status !== 'Paid' && i.status !== 'Cancelled').reduce((t, i) => t + Number(i.total), 0) || 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,6 +46,30 @@ export default function Clients() {
         <StatCard icon={TriangleAlert} label="At or churn risk" value={rows.filter((c) => c.health !== 'Good').length} />
         <StatCard icon={CreditCard} label="With unpaid invoices" value={rows.filter((c) => c.unpaid > 0).length} />
       </StatGrid>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Card>
+          <CardHeader><CardTitle>Account health</CardTitle><CardDescription>Share of monthly revenue by health</CardDescription></CardHeader>
+          <CardContent className="grid gap-3">
+            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Monthly revenue by account health">{health.map((x) => <span key={x.k} style={{ width: `${(x.v / mrrAll) * 100}%`, minWidth: 6, background: x.c }} />)}</div>
+            {health.map((x) => <div key={x.k} className="flex items-center gap-2 text-sm"><span className="size-2.5 rounded-[2px]" style={{ background: x.c }} /><span className="text-muted-foreground">{x.k} · {x.n}</span><span className="ml-auto font-semibold whitespace-nowrap tabular-nums">{money(x.v, rows[0]?.currency)}</span></div>)}
+            <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{atRisk ? `${money(atRisk, rows[0]?.currency)} a month sits with accounts at risk.` : 'No monthly revenue is at risk.'}</p>
+          </CardContent>
+        </Card>
+        <Card className="xl:col-span-2">
+          <CardHeader><CardTitle>Monthly revenue by client</CardTitle><CardDescription>{money(mrrAll, rows[0]?.currency)} a month across {rows.length} clients. Select a bar to open the client.</CardDescription></CardHeader>
+          <CardContent className="grid gap-2.5">
+            {ranked.map((c) => (
+              <button key={c.id} onClick={() => open(c.id)} className="flex items-center gap-3 rounded-lg text-left hover:bg-accent">
+                <span className="w-40 truncate text-sm">{c.company}</span>
+                <span className="h-3 flex-1 rounded-full bg-muted"><i className="block h-full rounded-full" style={{ width: `${(c.mrr / mrrMax) * 100}%`, background: HEALTH[c.health] || '#737373' }} /></span>
+                <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">{Math.round((c.mrr / mrrAll) * 100)}%</span>
+                <span className="w-28 text-right text-sm font-semibold whitespace-nowrap tabular-nums">{money(c.mrr, c.currency)}</span>
+              </button>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(300px,380px)_1fr]">
         <div className="flex flex-col gap-3">
@@ -84,6 +115,12 @@ export default function Clients() {
                     <div key={k}><p className="text-xs text-muted-foreground">{k}</p><p className="text-base font-bold tabular-nums">{v}</p></div>
                   ))}
                 </div>
+                {detail.invoices.length > 0 && (
+                  <div className="grid gap-2">
+                    <div className="flex justify-between text-sm"><span className="text-muted-foreground">Payment record</span><span className="font-semibold">{paidN} of {detail.invoices.length} invoices paid{dueSum ? ` · ${money(dueSum, cur)} due` : ''}</span></div>
+                    <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Invoices by status">{detail.invoices.map((inv) => <span key={inv.id} className="flex-1" style={{ background: inv.status === 'Paid' ? '#059669' : inv.status === 'Overdue' ? '#dc2626' : inv.status === 'Cancelled' ? '#a3a3a3' : '#d97706' }} title={`#${inv.id}: ${inv.status}`} />)}</div>
+                  </div>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => toast(`Email drafted to ${detail.email}`, { type: 'success' })}><Mail /> Email</Button>
                   <Button size="sm" variant="outline" onClick={() => toast(`New invoice started for ${detail.company}`, { type: 'success' })}><ReceiptText /> New invoice</Button>

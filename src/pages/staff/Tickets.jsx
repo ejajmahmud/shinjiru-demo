@@ -3,7 +3,7 @@ import { Send, User, Mail, Inbox } from 'lucide-react';
 import { api } from '../../api.js';
 import { Spinner } from '../../components/ui.jsx';
 import { useToast } from '../../components/toast.jsx';
-import { PageHeader, StatusBadge } from '../../components/kit-extras.jsx';
+import { PageHeader, StatusBadge, Ring, initials } from '../../components/kit-extras.jsx';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/kit/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/kit/tabs';
 import { Badge } from '@/components/kit/badge';
@@ -44,6 +44,18 @@ export default function Tickets() {
     if (filter === 'priority') return t.priority === 'Urgent' || t.priority === 'High';
     return true;
   });
+  // Example target for a first reply. Replace with Shinjiru's real SLA.
+  const TARGET = 30;
+  const STATE = { New: '#d97706', Assigned: '#7c3aed', Open: '#e62025', Pending: '#0284c7', Answered: '#059669', Closed: '#a3a3a3' };
+  const PRIO = { Urgent: '#dc2626', High: '#d97706', Standard: '#0284c7', Normal: '#0284c7', Low: '#a3a3a3' };
+  const tally = (key, map) => Object.keys(map).map((k) => ({ k, c: map[k], n: data.tickets.filter((t) => t[key] === k).length })).filter((x) => x.n);
+  const other = (key, map) => data.tickets.filter((t) => !(t[key] in map)).length;
+  const byState = tally('state', STATE), byPrio = tally('priority', PRIO);
+  if (other('state', STATE)) byState.push({ k: 'Other', c: '#737373', n: other('state', STATE) });
+  if (other('priority', PRIO)) byPrio.push({ k: 'Other', c: '#737373', n: other('priority', PRIO) });
+  const owners = [...new Set(data.tickets.map((t) => t.owner || 'Unassigned'))].map((name) => ({ name, n: data.tickets.filter((t) => (t.owner || 'Unassigned') === name).length })).sort((a, b) => b.n - a.n);
+  const ownerMax = Math.max(1, ...owners.map((o) => o.n));
+  const fr = s.firstResponseMins, onTarget = fr != null && fr <= TARGET;
   const stats = [['Waiting', s.waiting], ['Unassigned', s.newUnassigned], ['Open (mine)', s.openMine], ['Overdue', s.overdue], ['Avg first reply', s.firstResponseMins != null ? `${s.firstResponseMins}m` : '—'], ['Resolved today', s.resolvedToday]];
 
   return (
@@ -57,6 +69,47 @@ export default function Tickets() {
           </Card>
         ))}
       </div>
+
+      {data.tickets.length > 0 && (
+        <div className="grid gap-6 xl:grid-cols-3">
+          <Card>
+            <CardHeader><CardTitle>First reply</CardTitle><CardDescription>Average today, against a {TARGET}-minute target</CardDescription></CardHeader>
+            <CardContent className="flex items-center gap-4">
+              <Ring value={fr == null ? 0 : Math.min(fr, TARGET)} total={TARGET} color={onTarget ? '#059669' : '#dc2626'} size={104} stroke={10}><p className="text-2xl leading-none font-semibold tabular-nums">{fr ?? '—'}</p><p className="mt-0.5 text-[10px] text-muted-foreground">minutes</p></Ring>
+              <div className="grid gap-1.5 text-sm">
+                <p className={`font-semibold ${onTarget ? 'text-emerald-600' : 'text-red-600'}`}>{fr == null ? 'No replies yet' : onTarget ? `${TARGET - fr} min inside target` : `${fr - TARGET} min over target`}</p>
+                <p className="text-muted-foreground">{s.resolvedToday ?? 0} resolved today</p>
+                <p className="text-muted-foreground">{s.overdue ?? 0} overdue</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Queue make-up</CardTitle><CardDescription>{data.tickets.length} tickets in the queue</CardDescription></CardHeader>
+            <CardContent className="grid gap-4">
+              {[['By state', byState], ['By priority', byPrio]].map(([label, parts]) => (
+                <div key={label} className="grid gap-2">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
+                  <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" role="img" aria-label={label}>{parts.map((x) => <span key={x.k} style={{ flex: x.n, background: x.c }} />)}</div>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">{parts.map((x) => <span key={x.k} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: x.c }} />{x.k} <b className="font-semibold text-foreground tabular-nums">{x.n}</b></span>)}</div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Who holds the queue</CardTitle><CardDescription>Tickets per owner</CardDescription></CardHeader>
+            <CardContent className="grid gap-3">
+              {owners.map((o) => (
+                <div key={o.name} className="flex items-center gap-3">
+                  <span className={`grid size-7 shrink-0 place-content-center rounded-full text-[10px] font-semibold ${o.name === 'Unassigned' ? 'bg-amber-100 text-amber-800' : 'bg-muted'}`}>{o.name === 'Unassigned' ? '?' : initials(o.name)}</span>
+                  <span className="w-28 truncate text-sm">{o.name}</span>
+                  <span className="h-2.5 flex-1 rounded-full bg-muted"><i className={`block h-full rounded-full ${o.name === 'Unassigned' ? 'bg-amber-500' : 'bg-primary'}`} style={{ width: `${(o.n / ownerMax) * 100}%` }} /></span>
+                  <span className="w-5 text-right text-sm font-semibold tabular-nums">{o.n}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <Tabs value={filter} onValueChange={setFilter}>
         <TabsList><TabsTrigger value="all">All</TabsTrigger><TabsTrigger value="mine">Mine</TabsTrigger><TabsTrigger value="new">Unassigned</TabsTrigger><TabsTrigger value="priority">Priority</TabsTrigger></TabsList>
