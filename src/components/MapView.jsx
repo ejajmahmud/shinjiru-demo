@@ -21,6 +21,7 @@ export default function MapView({ sites = [], points = [], height = 320, focus, 
   const map = useRef(null);
   const layer = useRef(null);
   const placed = sites.filter((s) => s.lat != null);
+  const pkey = points.map((p) => `${p.lat},${p.lng},${p.label},${p.tone}`).join('|');
   const key = placed.map((s) => `${s.id}:${s.lat},${s.lng},${s.radiusM}`).join('|');
 
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function MapView({ sites = [], points = [], height = 320, focus, 
     const bounds = [...placed.map((s) => [s.lat, s.lng]), ...points.map((p) => [p.lat, p.lng])];
     if (bounds.length > 1) map.current.fitBounds(bounds, { padding: [44, 44], maxZoom: 16 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, key, focus]);
+  }, [pkey, key, focus]);
 
   return <div ref={el} className={`z-0 w-full overflow-hidden rounded-xl border ${className}`} style={{ height }} role="application" aria-label="Work locations map" />;
 }
