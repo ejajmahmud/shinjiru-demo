@@ -8,6 +8,7 @@ import { useAuth } from '../../auth.jsx';
 import { useToast } from '../../components/toast.jsx';
 import { api } from '../../api.js';
 import { Spinner } from '../../components/ui.jsx';
+import { Ring } from '../../components/kit-extras.jsx';
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/kit/card';
 import { Badge } from '@/components/kit/badge';
 import { Button } from '@/components/kit/button';
@@ -75,6 +76,13 @@ export default function Ops() {
   const lines = o.revenueByLine.map((r, i) => ({ name: r.label, value: r.value, fill: `var(--chart-${(i % 5) + 1})` }));
   const pieConfig = Object.fromEntries(lines.map((l) => [l.name, { label: l.name, color: l.fill }]));
   const total = lines.reduce((t, l) => t + l.value, 0);
+  const queue = [['Pending orders', o.pendingOrders, '#e62025', '/staff/sales'], ['Cancellations queued', o.pendingCancellations, '#d97706', '/staff/clients'], ['Tickets waiting', o.ticketsWaiting, '#0284c7', '/staff/tickets'], ['Module actions', o.pendingModuleActions, '#7c3aed', '/staff/network']];
+  const queueMax = Math.max(1, ...queue.map((q) => q[1]));
+  const joined = o.signupSeries.reduce((t, v) => t + v, 0), leaving = o.pendingCancellations, flowMax = Math.max(joined, leaving, 1);
+  const up = net.filter((n) => n.status === 'Operational').length;
+  const loadMax = Math.max(1, ...net.map((n) => n.load));
+  const busiest = net.slice().sort((a, b) => b.load - a.load)[0];
+  const ticketMax = Math.max(1, ...team.map((m) => m.tickets));
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
@@ -95,6 +103,44 @@ export default function Ops() {
         <SectionCard icon={Users} label="Active clients" value={o.activeClients.toLocaleString('en-MY')} delta={pct(o.signupSeries)} series={o.signupSeries} sub={`${o.usersOnlineLastHour} online in the last hour`} />
         <SectionCard icon={ShoppingCart} label="Pending orders" value={o.pendingOrders} sub={`${o.pendingCancellations} cancellations queued`} />
         <SectionCard icon={LifeBuoy} label="Tickets waiting" value={o.ticketsWaiting} sub="From the 247LiveSupport desk" />
+      </div>
+
+      <div className="grid gap-4 md:gap-6 xl:grid-cols-3">
+        <Card>
+          <CardHeader><CardTitle>Needs attention</CardTitle><CardDescription>Open work across billing and support. Select a row to go there.</CardDescription></CardHeader>
+          <CardContent className="grid gap-3.5">
+            {queue.map(([label, v, c, to]) => (
+              <button key={label} onClick={() => nav(to)} className="grid gap-1.5 rounded-lg text-left hover:bg-accent">
+                <span className="flex justify-between text-sm"><span className="text-muted-foreground">{label}</span><span className="font-semibold tabular-nums">{v}</span></span>
+                <span className="h-2.5 rounded-full bg-muted"><i className="block h-full rounded-full" style={{ width: `${Math.max(2, (v / queueMax) * 100)}%`, background: c }} /></span>
+              </button>
+            ))}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Clients in and out</CardTitle><CardDescription>Signups over 14 days against cancellations queued now</CardDescription></CardHeader>
+          <CardContent className="grid gap-4">
+            {[['Signed up', joined, '#059669'], ['Asked to cancel', leaving, '#dc2626']].map(([label, v, c]) => (
+              <div key={label} className="grid gap-1.5">
+                <div className="flex justify-between text-sm"><span className="text-muted-foreground">{label}</span><span className="font-semibold tabular-nums">{v}</span></div>
+                <div className="h-3 rounded-full bg-muted"><div className="h-full rounded-full" style={{ width: `${(v / flowMax) * 100}%`, background: c }} /></div>
+              </div>
+            ))}
+            <div className="rounded-xl bg-muted px-4 py-3"><p className={`text-2xl font-semibold tabular-nums ${joined - leaving >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{joined - leaving >= 0 ? '+' : ''}{joined - leaving}</p><p className="text-xs text-muted-foreground">net, if every queued cancellation goes through</p></div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Network health</CardTitle><CardDescription>Load per node right now</CardDescription></CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="flex items-center gap-4">
+              <Ring value={up} total={net.length || 1} color={up === net.length ? '#059669' : '#d97706'} size={88} stroke={9}><p className="text-xl leading-none font-semibold tabular-nums">{up}<span className="text-xs text-muted-foreground">/{net.length}</span></p><p className="mt-0.5 text-[10px] text-muted-foreground">up</p></Ring>
+              <p className="text-sm text-muted-foreground">{up === net.length ? 'Every node is operational.' : `${net.length - up} node${net.length - up === 1 ? ' is' : 's are'} degraded.`}{busiest && <><br />Busiest: <b className="font-semibold text-foreground">{busiest.node}</b></>}</p>
+            </div>
+            <div className="flex h-16 items-end gap-1.5" role="img" aria-label="Load per node">
+              {net.map((n) => <span key={n.id} title={`${n.node}: load ${n.load.toFixed(2)}`} className="flex-1 rounded-t-md" style={{ height: `${Math.max(6, (n.load / loadMax) * 100)}%`, background: n.status === 'Operational' ? '#059669' : '#d97706' }} />)}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid gap-4 md:gap-6 xl:grid-cols-3">
@@ -176,7 +222,7 @@ export default function Ops() {
                       <TableCell className="text-muted-foreground">{n.host}</TableCell>
                       <TableCell><Badge variant="outline" className="gap-1.5 text-muted-foreground"><span className={`size-1.5 rounded-full ${n.status === 'Operational' ? 'bg-emerald-500' : 'bg-amber-500'}`} />{n.status}</Badge></TableCell>
                       <TableCell className="text-right tabular-nums">{n.uptime.toFixed(2)}%</TableCell>
-                      <TableCell className="text-right tabular-nums">{n.load.toFixed(2)}</TableCell>
+                      <TableCell className="text-right"><span className="mr-2 inline-block h-1.5 w-14 rounded-full bg-muted align-middle"><i className="block h-full rounded-full" style={{ width: `${(n.load / loadMax) * 100}%`, background: n.status === 'Operational' ? '#059669' : '#d97706' }} /></span><span className="tabular-nums">{n.load.toFixed(2)}</span></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -191,9 +237,10 @@ export default function Ops() {
             {team.map((m) => (
               <div key={m.id} className="flex items-center gap-3">
                 <Avatar className="size-9"><AvatarFallback>{m.name.split(' ').map((x) => x[0]).join('')}</AvatarFallback></Avatar>
-                <div className="grid gap-0.5">
+                <div className="grid min-w-0 flex-1 gap-1">
                   <p className="text-sm leading-none font-medium">{m.name}</p>
-                  <p className="text-sm text-muted-foreground">{m.role}</p>
+                  <p className="truncate text-xs text-muted-foreground">{m.role}</p>
+                  <span className="h-1.5 rounded-full bg-muted"><i className="block h-full rounded-full bg-primary" style={{ width: `${(m.tickets / ticketMax) * 100}%` }} /></span>
                 </div>
                 <div className="ml-auto text-sm font-medium tabular-nums">{m.tickets} open</div>
               </div>
