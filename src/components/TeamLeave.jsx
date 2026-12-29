@@ -39,7 +39,7 @@ export default function TeamLeave({ rows, holidays = {} }) {
             <span className="sticky left-0 z-10 border-b bg-card px-3 py-2 font-medium text-muted-foreground">Teammate</span>
             {dayList.map((d) => {
               const wk = [0, 6].includes(new Date(y, m, d).getDay());
-              return <span key={d} className={`border-b py-2 text-center tabular-nums ${key(d) === today ? 'font-bold text-primary' : wk || holidays[key(d)] ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}>{d}</span>;
+              return <span key={d} className={`border-b py-2 text-center tabular-nums ${key(d) === today ? 'font-bold text-primary' : wk || holidays[key(d)] ? 'text-muted-foreground/60' : 'text-muted-foreground'}`}>{d}</span>;
             })}
             {people.map((name) => (
               <div key={name} className="contents">
