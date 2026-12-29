@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 // Staff console frame, built from shadcn/ui's stock Sidebar block.
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LifeBuoy, Users, Server, TrendingUp, Receipt, Megaphone, Building2, LogOut, ChevronsUpDown, MapPin, CalendarDays, CalendarClock, HandCoins, IdCard, Banknote, Megaphone as Horn, Boxes, FolderKanban, BookOpen, HardDrive, ShoppingCart, UserSearch, Gauge, ClipboardCheck, FileBarChart, FileText } from 'lucide-react';
+import { Menu, LayoutDashboard, LifeBuoy, Users, Server, TrendingUp, Receipt, Megaphone, Building2, LogOut, ChevronsUpDown, MapPin, CalendarDays, CalendarClock, HandCoins, IdCard, Banknote, Megaphone as Horn, Boxes, FolderKanban, BookOpen, HardDrive, ShoppingCart, UserSearch, Gauge, ClipboardCheck, FileBarChart, FileText } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import { Wordmark } from './ui.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -10,12 +11,13 @@ import { navForRole, ROLE_LABEL, ROLE_HOME } from '../roles.js';
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
   SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider,
-  SidebarRail, SidebarTrigger,
+  SidebarRail, SidebarTrigger, useSidebar,
 } from '@/components/kit/sidebar';
 import { Separator } from '@/components/kit/separator';
 import { Avatar, AvatarFallback } from '@/components/kit/avatar';
 import { Badge } from '@/components/kit/badge';
 import { TooltipProvider } from '@/components/kit/tooltip';
+import BottomBar from './BottomBar.jsx';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/kit/dropdown-menu';
@@ -40,12 +42,44 @@ const TITLES = {
 const GROUPS = ['Overview', 'Operations', 'Revenue', 'People', 'Company'];
 const SWITCH_ROLES = ['client', 'employee', 'reseller', 'support', 'sales', 'marketing', 'billing', 'hr', 'admin', 'clevel'];
 
+// On a phone the console keeps the four destinations a role uses most in a
+// bottom bar; "More" opens the full menu as a side drawer.
+const PRIMARY = {
+  admin: ['/staff/ops', '/staff/tickets', '/staff/clients', '/staff/approvals'],
+  clevel: ['/staff/ops', '/staff/sales', '/staff/reports', '/staff/approvals'],
+  support: ['/staff/tickets', '/staff/clients', '/staff/network', '/staff/knowledge'],
+  sales: ['/staff/sales', '/staff/clients', '/staff/projects', '/staff/knowledge'],
+  marketing: ['/staff/marketing', '/staff/sales', '/staff/projects', '/staff/knowledge'],
+  billing: ['/staff/billing', '/staff/clients', '/staff/approvals', '/staff/procurement'],
+  hr: ['/staff/hr/attendance', '/staff/hr/leave', '/staff/hr/employees', '/staff/approvals'],
+};
+const SHORT = { '/staff/knowledge': 'Knowledge', '/staff/billing': 'Billing', '/staff/hr/attendance': 'Attendance' };
+
+function PhoneNav({ items, pathname }) {
+  const { isMobile, openMobile, setOpenMobile } = useSidebar();
+  // The drawer closes itself when a destination is chosen.
+  useEffect(() => { setOpenMobile(false); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [pathname]);
+  if (!isMobile) return null;
+  return <BottomBar items={items} more={{ label: 'More', icon: Menu, active: openMobile || !items.some((i) => i.to === pathname), onClick: () => setOpenMobile(true) }} />;
+}
+
+function MenuButton() {
+  const { isMobile, setOpenMobile } = useSidebar();
+  if (!isMobile) return (<><SidebarTrigger className="-ml-1" /><Separator orientation="vertical" className="mx-1 h-4" /></>);
+  return <button onClick={() => setOpenMobile(true)} aria-label="Open menu" className="-ml-2 grid size-10 place-content-center rounded-full active:bg-muted"><Menu className="size-5" /></button>;
+}
+
 export default function ConsoleLayout({ children }) {
   const { client, role, mode, logout, login } = useAuth();
   const loc = useLocation();
   const nav = useNavigate();
   const items = navForRole(role);
   const initials = `${client?.firstname?.[0] || ''}${client?.lastname?.[0] || ''}`.toUpperCase() || 'S';
+  const want = (PRIMARY[role] || []).map((to) => items.find((n) => n.to === to)).filter(Boolean);
+  const primary = [...want, ...items.filter((n) => !want.includes(n))].slice(0, 4).map((n) => ({ to: n.to, label: SHORT[n.to] || n.label, icon: ICONS[n.to] || LayoutDashboard }));
+  const [raised, setRaised] = useState(false);
+  useEffect(() => { const on = () => setRaised(window.scrollY > 4); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
 
   async function switchRole(r) {
     await login(client?.email || 'demo@shinjiru.my', 'demo', r);
@@ -126,17 +160,19 @@ export default function ConsoleLayout({ children }) {
         </Sidebar>
 
         <SidebarInset className="min-w-0">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mx-1 h-4" />
-            <h1 className="text-lg font-semibold tracking-tight">{TITLES[loc.pathname] || 'Shinjiru'}</h1>
+          <header data-raised={raised} className="app-bar sticky top-0 z-30 shrink-0 bg-background/90 backdrop-blur md:border-b md:border-border">
+            <div className="flex h-14 items-center gap-2 px-4">
+            <MenuButton />
+            <h1 className="truncate text-lg font-semibold tracking-tight">{TITLES[loc.pathname] || 'Shinjiru'}</h1>
             <div className="ml-auto flex items-center gap-2">
               <div className="hidden md:block"><SearchBox /></div>
               <ThemeToggle />
               <Notifications />
             </div>
+            </div>
           </header>
           <div className="c-body" key={loc.pathname}>{children}</div>
+          <PhoneNav items={primary} pathname={loc.pathname} />
         </SidebarInset>
       </SidebarProvider>
     </TooltipProvider>

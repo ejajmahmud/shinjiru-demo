@@ -8,8 +8,13 @@ import App from './App.jsx';
 import AppLock from './components/AppLock.jsx';
 import './index.css';
 import { initTheme } from './theme.js';
+import { initNativeShell } from './native.js';
+import { ROLE_HOME } from './roles.js';
 
 initTheme();
+// Installed app: system back closes sheets, then goes back, then leaves the app from a home screen.
+const ROOTS = new Set([...Object.values(ROLE_HOME), '/login', '/welcome']);
+initNativeShell(() => ROOTS.has((STATIC_DEMO ? window.location.hash.slice(1) : window.location.pathname) || '/'));
 
 // GitHub Pages cannot rewrite deep links, so the static demo uses hash routes.
 const Router = STATIC_DEMO ? HashRouter : BrowserRouter;

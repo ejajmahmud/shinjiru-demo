@@ -279,3 +279,19 @@ html, body { overflow-x: clip; }
 .slide-hint { background: linear-gradient(90deg, var(--muted-foreground) 0%, var(--foreground) 45%, var(--muted-foreground) 90%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: slide-hint 2.4s linear infinite; }
 @keyframes slide-hint { from { background-position: 120% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .slide-hint { animation: none; color: var(--foreground); } }
+
+/* ============================================================
+   Phone shell: docked bars, safe areas, and (in the installed app)
+   none of the browser's own gestures.
+   ============================================================ */
+.bottom-bar { padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.02), 0 -8px 24px -18px rgba(0, 0, 0, 0.25); }
+.app-bar { padding-top: env(safe-area-inset-top, 0px); transition: box-shadow 0.2s, border-color 0.2s, background-color 0.2s; border-bottom: 1px solid transparent; }
+.app-bar[data-raised="true"] { border-bottom-color: var(--border); box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.35); }
+@media (max-width: 767px) { .c-body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); } }
+
+html.native, html.native body { overscroll-behavior: none; }
+html.native * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.native body { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+html.native :is(input, textarea, [contenteditable], .print-doc, .selectable) { -webkit-user-select: text; user-select: text; }
+html.native ::-webkit-scrollbar { display: none; }
+html.native a, html.native img { -webkit-user-drag: none; }

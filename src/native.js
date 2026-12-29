@@ -135,3 +135,25 @@ export async function flushClockQueue(send) {
   if (last) rememberToday(last.me);
   return { sent, left: q.length, me: last?.me };
 }
+
+// ---- Native shell behaviour ----------------------------------------------
+export async function haptic() {
+  if (!isNative) return;
+  try { const { Haptics, ImpactStyle } = await import('@capacitor/haptics'); await Haptics.impact({ style: ImpactStyle.Light }); } catch { /* no vibrator */ }
+}
+
+// Android back: close whatever is open, else go back, else leave the app.
+// `isRoot` says whether the current screen is a top-level one.
+export async function initNativeShell(isRoot) {
+  if (!isNative) return;
+  document.documentElement.classList.add('native');
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp) vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  const { App } = await import('@capacitor/app');
+  App.addListener('backButton', () => {
+    const open = document.querySelector('[data-state="open"][role="dialog"], [data-vaul-drawer][data-state="open"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]');
+    if (open) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
+    if (!isRoot()) { window.history.back(); return; }
+    App.minimizeApp();
+  });
+}

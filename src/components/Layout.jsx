@@ -1,14 +1,15 @@
 // Phone frame for client and reseller roles. The kit has no bottom tab bar
 // component, so the bar is composed from kit tokens and its Avatar/Button.
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Globe, Server, ReceiptText, LifeBuoy, Users, Wallet, CalendarDays, History, UserRound } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Home, Globe, Server, ReceiptText, LifeBuoy, Users, Wallet, CalendarDays, History, UserRound, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import Notifications from './Notifications.jsx';
 import { portalNav, PORTAL_TITLES } from '../roles.js';
 import { Avatar, AvatarFallback } from '@/components/kit/avatar';
 import { Badge } from '@/components/kit/badge';
-import { cn } from '@/lib/utils';
+import BottomBar from './BottomBar.jsx';
 
 const ICONS = { home: Home, globe: Globe, server: Server, receipt: ReceiptText, support: LifeBuoy, user: Users, wallet: Wallet, calendar: CalendarDays, history: History, profile: UserRound };
 
@@ -19,6 +20,11 @@ export default function Layout({ children }) {
   const tabs = portalNav(role);
   const title = PORTAL_TITLES[loc.pathname] || 'Shinjiru';
   const isHome = ['/', '/reseller', '/me'].includes(loc.pathname);
+  // A screen that is not one of the tabs is a sub-screen: it gets a back arrow.
+  const isTab = tabs.some((t) => t.to === loc.pathname);
+  const [raised, setRaised] = useState(false);
+  useEffect(() => { const on = () => setRaised(window.scrollY > 4); on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on); }, []);
+  useEffect(() => { window.scrollTo(0, 0); }, [loc.pathname]);
   const profilePath = role === 'employee' ? '/me/profile' : '/profile';
   const hr = new Date().getHours();
   const greeting = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
@@ -29,41 +35,35 @@ export default function Layout({ children }) {
 
   return (
     <div className="portal mx-auto flex min-h-dvh w-full max-w-[460px] flex-col bg-background">
-      <header className="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/60 px-4 backdrop-blur-xl">
-        {isHome ? (
-          <button className="flex min-w-0 items-center gap-3 text-left" onClick={() => nav(profilePath)} aria-label="Profile">
-            {me}
-            <span className="min-w-0">
-              <span className="block text-xs text-muted-foreground">{greeting},</span>
-              <span className="block truncate text-base font-semibold tracking-tight">{client?.firstname} {client?.lastname}</span>
-            </span>
-          </button>
-        ) : (
-          <>
-            <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-            {mode === 'demo' && <Badge variant="secondary">Demo</Badge>}
-          </>
-        )}
-        <div className="ml-auto flex items-center gap-1">
-          <ThemeToggle />
-          <Notifications />
-          {!isHome && <button onClick={() => nav(profilePath)} aria-label="Profile">{me}</button>}
+      <header data-raised={raised} className="app-bar sticky top-0 z-40 bg-background/90 backdrop-blur-xl">
+        <div className="flex h-14 items-center gap-3 px-4">
+          {isHome ? (
+            <button className="flex min-w-0 items-center gap-3 text-left" onClick={() => nav(profilePath)} aria-label="Profile">
+              {me}
+              <span className="min-w-0">
+                <span className="block text-xs text-muted-foreground">{greeting},</span>
+                <span className="block truncate text-base font-semibold tracking-tight">{client?.firstname} {client?.lastname}</span>
+              </span>
+            </button>
+          ) : (
+            <>
+              {!isTab && <button onClick={() => (window.history.length > 1 ? nav(-1) : nav(tabs[0].to))} aria-label="Back" className="-ml-2 grid size-10 place-content-center rounded-full active:bg-muted"><ArrowLeft className="size-5" /></button>}
+              <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
+              {mode === 'demo' && <Badge variant="secondary">Demo</Badge>}
+            </>
+          )}
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
+            <Notifications />
+            {!isHome && isTab && profilePath !== loc.pathname && <button onClick={() => nav(profilePath)} aria-label="Profile">{me}</button>}
+          </div>
         </div>
       </header>
 
-      <main className="stagger flex flex-1 flex-col gap-4 px-4 pt-2 pb-28" key={loc.pathname}>{children}</main>
+      <main className="stagger flex flex-1 flex-col gap-4 px-4 pt-2 pb-[calc(96px+env(safe-area-inset-bottom,0px))]" key={loc.pathname}>{children}</main>
 
-      <nav style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }} className="fixed bottom-3 left-1/2 z-50 grid w-[calc(100%-24px)] max-w-[436px] -translate-x-1/2 rounded-3xl border bg-card/80 p-1.5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)] backdrop-blur-xl">
-        {tabs.map((t) => {
-          const I = ICONS[t.icon] || Home;
-          return (
-            <NavLink key={t.to} to={t.to} end={t.end}
-              className={({ isActive }) => cn('pressable flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-medium text-muted-foreground transition-all duration-300', isActive && 'text-primary bg-primary/10')}>
-              <I className="size-5" /><span>{t.label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+      {/* Sub-screens keep the bar too, so every destination stays one tap away. */}
+      <BottomBar className="mx-auto max-w-[460px]" items={tabs.map((t) => ({ ...t, icon: ICONS[t.icon] || Home }))} />
     </div>
   );
 }
