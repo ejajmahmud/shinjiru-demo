@@ -18,7 +18,7 @@ export default function Recruitment() {
   useEffect(() => { api.biz.recruitment().then(setD).catch(() => setD(null)); }, []);
   if (!d) return <Spinner />;
   const count = (k) => d.stages.find((s) => s.key === k)?.people.length || 0;
-  const TONE = ['#231f20', '#7f1d1d', '#b91c1c', '#e62025'];
+  const TONE = ['#404040', '#7f1d1d', '#b91c1c', '#e62025'];
   const stageMax = Math.max(1, ...d.stages.map((st) => st.people.length));
   const avg = (st) => (st.people.length ? Math.round(st.people.reduce((t, p) => t + p.days, 0) / st.people.length) : 0);
   const dayMax = Math.max(1, ...d.stages.map(avg));

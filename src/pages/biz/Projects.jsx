@@ -45,16 +45,15 @@ export default function Projects() {
         <Card className="xl:col-span-2">
           <CardHeader><CardTitle>Delivery timeline</CardTitle><CardDescription>From today to each due date. The filled part is work done.</CardDescription></CardHeader>
           <CardContent className="grid gap-4">
-            <div className="relative ml-44 h-4 text-[11px] text-muted-foreground"><span className="absolute left-0 font-semibold text-foreground">Today</span>{months.map((mo) => <span key={mo.label} className="absolute -translate-x-1/2" style={{ left: `${mo.at}%` }}>{mo.label}</span>)}</div>
+            <div className="relative h-4 text-[11px] text-muted-foreground sm:ml-60"><span className="absolute left-0 font-semibold text-foreground">Today</span>{months.map((mo) => <span key={mo.label} className="absolute -translate-x-1/2" style={{ left: `${mo.at}%` }}>{mo.label}</span>)}</div>
             {d.projects.slice().sort((a, b) => a.due.localeCompare(b.due)).map((p) => {
               const w = Math.max(4, (Math.max(0, left(p.due)) / span) * 100);
               return (
-                <div key={p.id} className="flex items-center gap-4">
-                  <span className="w-40 shrink-0 truncate text-sm font-medium" title={p.name}>{p.name}</span>
-                  <div className="relative h-7 flex-1 rounded-lg bg-muted/60">
+                <div key={p.id} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+                  <div className="flex items-baseline justify-between gap-3 sm:w-56 sm:shrink-0"><span className="truncate text-sm font-medium" title={p.name}>{p.name}</span><span className="shrink-0 text-xs font-semibold whitespace-nowrap tabular-nums">{p.due.slice(5)} · {p.progress}%</span></div>
+                  <div className="relative h-7 w-full shrink-0 rounded-lg bg-muted/60 sm:w-auto sm:flex-1">
                     {months.map((mo) => <i key={mo.label} className="absolute inset-y-0 w-px bg-border" style={{ left: `${mo.at}%` }} />)}
                     <div className="absolute inset-y-1 left-0 overflow-hidden rounded-md" style={{ width: `${w}%`, background: `${tone(p)}33` }}><i className="block h-full" style={{ width: `${p.progress}%`, background: tone(p) }} /></div>
-                    <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-xs font-semibold whitespace-nowrap tabular-nums" style={{ left: `${w}%` }}>{p.due.slice(5)} · {p.progress}%</span>
                   </div>
                 </div>
               );

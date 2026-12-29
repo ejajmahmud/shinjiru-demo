@@ -100,10 +100,10 @@ export default function Sales() {
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <ChartLegend content={<ChartLegendContent />} />
                     {SOURCES.map((s, i) => <Bar key={s.key} dataKey={s.key} stackId="a" fill={`var(--color-${s.key})`} radius={i === SOURCES.length - 1 ? [4, 4, 0, 0] : 0} />)}
                   </BarChart>
                 </ChartContainer>
+                <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">{SOURCES.map((x) => <span key={x.key} className="flex items-center gap-1.5"><i className="size-2.5 rounded-[2px]" style={{ background: SRC[x.key].color }} />{SRC[x.key].label}</span>)}</div>
               </CardContent>
             </Card>
             <Card className="flex flex-col">
@@ -253,10 +253,11 @@ export default function Sales() {
               <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
                 <LineChart data={d.monthly}>
                   <CartesianGrid vertical={false} /><XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                  <ChartTooltip content={<ChartTooltipContent />} /><ChartLegend content={<ChartLegendContent />} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
                   {d.channels.map((c) => <Line key={c.key} dataKey={c.key} type="natural" stroke={`var(--color-${c.key})`} strokeWidth={2} dot={false} />)}
                 </LineChart>
               </ChartContainer>
+                <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">{d.channels.map((x) => <span key={x.key} className="flex items-center gap-1.5"><i className="size-2.5 rounded-[2px]" style={{ background: SRC[x.key].color }} />{SRC[x.key].label}</span>)}</div>
             </CardContent>
           </Card>
         </TabsContent>

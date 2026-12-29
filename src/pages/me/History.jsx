@@ -10,7 +10,7 @@ import { Button } from '@/components/kit/button';
 import { Skeleton } from '@/components/kit/skeleton';
 
 const TONE = { 'On time': 'bg-emerald-50 text-emerald-700 border-emerald-200', Late: 'bg-amber-50 text-amber-700 border-amber-200', Leave: 'bg-sky-50 text-sky-700 border-sky-200', Holiday: 'bg-muted text-muted-foreground', Today: 'bg-muted text-muted-foreground' };
-const FILL = { 'On time': '#059669', Late: '#d97706', Leave: '#0284c7', Holiday: '#a3a3a3', Today: '#231f20' };
+const FILL = { 'On time': '#059669', Late: '#d97706', Leave: '#0284c7', Holiday: '#a3a3a3', Today: '#737373' };
 
 export default function MeHistory() {
   const [h, setH] = useState(null);

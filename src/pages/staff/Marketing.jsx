@@ -11,7 +11,7 @@ import { Progress } from '@/components/kit/progress';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '@/components/kit/chart';
 
 const CH = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
-const STEP = ['#231f20', '#7f1d1d', '#b91c1c', '#e62025'];
+const STEP = ['#404040', '#7f1d1d', '#b91c1c', '#e62025'];
 const METRICS = { visitors: { label: 'Visitors', color: 'var(--chart-1)' }, signups: { label: 'Signups', color: 'var(--chart-2)' } };
 
 export default function Marketing() {
@@ -21,6 +21,7 @@ export default function Marketing() {
   if (!d) return <Spinner />;
 
   const cur = d.currency;
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 640;
   const logMax = Math.log(d.funnel[0].value);
   const chan = d.channels.map((c, i) => ({ ...c, fill: CH[i % CH.length] }));
   const camp = d.campaigns.filter((c) => c.spend > 0).map((c) => ({ name: c.name, spend: c.spend / 1000, revenue: c.revenue / 1000, roas: c.revenue / c.spend })).sort((a, b) => b.roas - a.roas);
@@ -81,7 +82,7 @@ export default function Marketing() {
               <BarChart data={camp} layout="vertical" margin={{ left: 0, right: 16 }} barGap={2}>
                 <CartesianGrid horizontal={false} />
                 <XAxis type="number" tickLine={false} axisLine={false} />
-                <YAxis type="category" dataKey="name" width={170} tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
+                <YAxis type="category" dataKey="name" width={narrow ? 92 : 170} tickLine={false} axisLine={false} tick={{ fontSize: narrow ? 11 : 12 }} tickFormatter={(v) => (narrow && v.length > 14 ? `${v.slice(0, 13)}…` : v)} />
                 <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                 <ChartLegend content={<ChartLegendContent />} />
                 <Bar dataKey="spend" fill="var(--color-spend)" radius={4} barSize={12} />
