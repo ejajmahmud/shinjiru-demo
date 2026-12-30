@@ -1,6 +1,7 @@
 // Building blocks of the glass app, ported from the Shinjiru app concept v02.
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { cloneElement, createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth.jsx';
 import { haptic } from '../native.js';
 import './proto.css';
 import './shell.css';
@@ -16,6 +17,9 @@ const ICONS = {
   shield: '<path d="M12 3 5 6v5.5c0 4.5 3 7.7 7 9.5 4-1.800 7-5 7-9.500V6z"/><path d="m9 12 2.200 2.200L15.500 10"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/>', lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>',
   eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', cal: '<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>', pin: '<path d="M12 21s7-6.2 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.600"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', down: '<path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/>', users: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5.200a3.500 3.500 0 0 1 0 6.600M17.500 14.200A6.500 6.500 0 0 1 21.500 20"/>',
+  box: '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>', coins: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.700 3.100 3 7 3s7-1.300 7-3V7M5 12v5c0 1.700 3.100 3 7 3s7-1.300 7-3v-5"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.500a7.500 7.500 0 0 1 15 0"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 };
 export const IMG = (n) => `${import.meta.env.BASE_URL}glass/${n}`;
@@ -33,7 +37,7 @@ export const useGx = () => useContext(Ctx);
 
 // The canvas is drawn 365 units wide, as in the design, and scaled to the
 // screen. On wide windows it becomes a centred phone-width column.
-export function Frame({ light, children }) {
+export function Frame({ light, nav: items = NAV, children }) {
   const nav = useNavigate(); const { pathname } = useLocation();
   const [z, setZ] = useState(1); const [h, setH] = useState(812);
   const [open, setOpen] = useState(false); const [content, setContent] = useState(null);
@@ -51,7 +55,7 @@ export function Frame({ light, children }) {
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (open) sheetRef.current?.querySelector('input,button:not(.x)')?.focus({ preventScroll: true }); }, [open, content]);
   return (
-    <Ctx.Provider value={{ sheet, close, toast, go }}>
+    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items }}>
       <div className="gx" style={{ '--z': z }}>
         <main className={`phone ${open ? 'open' : ''}`} style={{ zoom: z, height: h }}>
           <div className="scr">
@@ -66,12 +70,12 @@ export function Frame({ light, children }) {
   );
 }
 
-export function X({ light }) { const { close } = useGx(); return <button type="button" className={`circ x ${light ? 'soft' : 'dark'}`} style={box(44)} onClick={close} aria-label="Close"><Ic n="x" s={18} /></button>; }
+export function X({ light }) { const g = useGx(); const { close } = g; if (light == null) light = g.light; return <button type="button" className={`circ x ${light ? 'soft' : 'dark'}`} style={box(44)} onClick={close} aria-label="Close"><Ic n="x" s={18} /></button>; }
 export const Done = ({ t, p, b, onClick }) => (<><span className="circ red ok"><Ic n="ok" s={28} /></span><h2>{t}</h2><p>{p}</p><Cta c="white" onClick={onClick}>{b}</Cta></>);
 
 export const NAV = [['/', 'home', 'Home'], ['/domains', 'globe', 'Domains'], ['/services', 'server', 'Services'], ['/billing', 'bill', 'Billing'], ['/support', 'help', 'Support']];
 export function Nav({ on }) {
-  const { go } = useGx();
+  const { go, nav: NAV } = useGx();
   return (
     <nav aria-label="Main">
       {NAV.map(([to, i, t]) => (
@@ -92,4 +96,48 @@ export function View({ v = {}, light, bg, nav, children }) {
       {nav && <Nav on={nav} />}
     </div>
   );
+}
+
+export const Skel = ({ top, h = 150 }) => <div className="skel" style={{ position: 'absolute', left: 12, right: 12, top, height: h }} />;
+
+export function Menu({ cur }) {
+  const { go, nav } = useGx(); const { logout } = useAuth();
+  const items = nav.some((n) => n[0].endsWith('/profile')) ? nav : [...nav, ['/profile', 'user', 'Account']];
+  return (<><X /><h2>Menu</h2>
+    <ul className="menu">
+      {items.map(([to, i, t]) => <li key={to}><button type="button" className={to === cur ? 'cur' : ''} onClick={() => go(to)}><Ic n={i} s={22} />{t}</button></li>)}
+      <li><button type="button" onClick={logout}><Ic n="left" s={22} />Sign out</button></li>
+    </ul></>);
+}
+export function Head({ red, cur }) {
+  const { sheet } = useGx();
+  return <header><img className="lg" src={IMG(red ? 'logor.png' : 'logo.png')} alt="Shinjiru" /><CBtn n="menu" c="white" s={46} label="Open menu" onClick={() => sheet(<Menu cur={cur} />)} /></header>;
+}
+
+// Progress ring with something in the middle.
+export function Ring({ value, total, size = 96, color = '#ED1F24', track = 'rgba(120,20,26,.12)', children }) {
+  const r = size / 2 - 6, c = 2 * Math.PI * r, p = total > 0 ? Math.max(0, Math.min(1, value / total)) : 0;
+  return (<span className="ring" style={{ width: size, height: size }}>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth="8" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)' }} /></svg>
+    <span>{children}</span></span>);
+}
+
+// One app per role: keeps the outgoing screen while the next slides in.
+// `render(path)` returns the screen for a path, or null when there is none.
+export function AppShell({ nav, isLight, home, render }) {
+  const { pathname } = useLocation();
+  const [stack, setStack] = useState([{ path: pathname, id: 0, dx: 0 }]);
+  const pos = (p) => { const i = nav.findIndex((n) => n[0] === p); return i < 0 ? nav.length : i; };
+  useEffect(() => {
+    setStack((s) => { const last = s.at(-1); if (last.path === pathname) return s;
+      return [{ ...last, out: true }, { path: pathname, id: last.id + 1, dx: pos(pathname) >= pos(last.path) ? 24 : -24 }]; });
+    const t = setTimeout(() => setStack((s) => s.filter((x) => !x.out)), 320); return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+  if (!render(pathname)) return <Navigate to={home} replace />;
+  return (
+    <Frame nav={nav} light={isLight(pathname)}>
+      <div id="views">{stack.map((v) => { const el = render(v.path); return el ? cloneElement(el, { key: v.id, v }) : null; })}</div>
+    </Frame>);
 }

@@ -1,31 +1,13 @@
 // The client app, screen for screen from the Shinjiru app concept v02, on the
 // app's own data.
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { isNative, lockEnabled, setLock, biometryAvailable } from '../native.js';
-import { Frame, View, Ic, Circ, CBtn, Cta, KV, X, Done, NAV, IMG, useGx } from './kit.jsx';
+import { AppShell, View, Head, Menu, Skel, Ic, Circ, CBtn, Cta, KV, X, Done, NAV, IMG, useGx } from './kit.jsx';
 import { useClient, loadClient, days, fmt, left, money, renewItem, toggleAuto, payInvoice, addTicket } from './store.js';
 
 const LIGHT = ['/services', '/domains', '/support', '/profile'];
-const ORDER = ['/', '/services', '/renew', '/domains', '/billing', '/support', '/profile'];
-const base = (p) => (p.startsWith('/renew') ? '/renew' : p);
-
-function Menu({ cur }) {
-  const { go } = useGx(); const { logout } = useAuth(); const light = LIGHT.includes(cur);
-  return (<><X light={light} /><h2>Menu</h2>
-    <ul className="menu">
-      {NAV.map(([to, i, t]) => <li key={to}><button type="button" className={to === cur ? 'cur' : ''} onClick={() => go(to)}><Ic n={i} s={22} />{t}</button></li>)}
-      <li><button type="button" className={cur === '/profile' ? 'cur' : ''} onClick={() => go('/profile')}><Ic n="user" s={22} />Account</button></li>
-      <li><button type="button" onClick={logout}><Ic n="left" s={22} />Sign out</button></li>
-    </ul></>);
-}
-function Head({ red, cur }) {
-  const { sheet } = useGx();
-  return <header><img className="lg" src={IMG(red ? 'logor.png' : 'logo.png')} alt="Shinjiru" /><CBtn n="menu" c="white" s={46} label="Open menu" onClick={() => sheet(<Menu cur={cur} />)} /></header>;
-}
-const Skel = ({ top, h = 150 }) => <div className="skel" style={{ position: 'absolute', left: 12, right: 12, top, height: h }} />;
-
 function Home({ v }) {
   const { ready, items, inv } = useClient(); const { client } = useAuth(); const { go } = useGx();
   const [idx, setIdx] = useState(0);
@@ -178,7 +160,7 @@ function NewTicket() {
     <input className="inp" maxLength={60} placeholder="What do you need help with?" aria-label="Subject" value={subj} onChange={(e) => setSubj(e.target.value)} />
     <Cta type="submit">Send ticket</Cta></form>);
 }
-function Support({ v }) {
+export function Support({ v }) {
   const { ready, tix } = useClient(); const { sheet, close } = useGx();
   const open = (t) => sheet(<><X light /><h2>{t.subject}</h2><KV rows={[['Ticket', t.tid], ['Team', t.team], ['Status', t.status]]} /><Cta c="white" onClick={close}>Close</Cta></>);
   return (
@@ -193,7 +175,7 @@ function Support({ v }) {
     </View>);
 }
 
-function Profile({ v }) {
+export function Profile({ v }) {
   const { client, logout } = useAuth(); const { toast } = useGx();
   const [lock, setL] = useState(lockEnabled()); const [bio, setBio] = useState(false);
   useEffect(() => { if (isNative) biometryAvailable().then(setBio).catch(() => {}); }, []);
@@ -214,19 +196,7 @@ function Profile({ v }) {
 const SCREENS = { '/': Home, '/services': Services, '/domains': Domains, '/billing': Billing, '/support': Support, '/profile': Profile };
 
 export default function ClientApp() {
-  const { pathname } = useLocation();
-  const [stack, setStack] = useState([{ path: pathname, id: 0, dx: 0 }]);
   useEffect(() => { loadClient(); }, []);
-  useEffect(() => {
-    setStack((s) => { const last = s.at(-1); if (last.path === pathname) return s;
-      return [{ ...last, out: true }, { path: pathname, id: last.id + 1, dx: ORDER.indexOf(base(pathname)) >= ORDER.indexOf(base(last.path)) ? 24 : -24 }]; });
-    const t = setTimeout(() => setStack((s) => s.filter((x) => !x.out)), 320); return () => clearTimeout(t);
-  }, [pathname]);
-  if (!SCREENS[pathname] && !pathname.startsWith('/renew/')) return <Navigate to="/" replace />;
-  return (
-    <Frame light={LIGHT.includes(pathname)}>
-      <div id="views">
-        {stack.map((v) => { const C = SCREENS[v.path]; return C ? <C key={v.id} v={v} /> : <Renew key={v.id} v={v} k={v.path.slice(7)} />; })}
-      </div>
-    </Frame>);
+  return <AppShell nav={NAV} home="/" isLight={(p) => LIGHT.includes(p)}
+    render={(p) => { const C = SCREENS[p]; return C ? <C /> : p.startsWith('/renew/') ? <Renew k={p.slice(7)} /> : null; }} />;
 }

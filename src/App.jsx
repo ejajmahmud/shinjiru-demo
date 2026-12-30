@@ -14,6 +14,9 @@ import Register from './pages/Register.jsx';
 const entry = () => '/login';
 // Client app, built from the Shinjiru app concept
 const ClientApp = lazy(() => import('./glass/Client.jsx'));
+const EmployeeApp = lazy(() => import('./glass/Employee.jsx'));
+const ResellerApp = lazy(() => import('./glass/Reseller.jsx'));
+const GLASS = { client: ClientApp, employee: EmployeeApp, reseller: ResellerApp };
 // Client portal (earlier screens, still used by other portal roles)
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Domains = lazy(() => import('./pages/Domains.jsx'));
@@ -80,9 +83,10 @@ export default function App() {
   const { ready, client, role } = useAuth();
   const home = ready && client ? (ROLE_HOME[role] || '/') : null;
   const { pathname } = useLocation();
-  // Clients get the concept app for every screen after sign-in.
-  if (ready && client && role === 'client' && !['/login', '/welcome', '/register'].includes(pathname)) {
-    return <Suspense fallback={<Spinner />}><ClientApp /></Suspense>;
+  // Clients, employees and resellers get the concept app for every screen after sign-in.
+  const Glass = GLASS[role];
+  if (ready && client && Glass && !['/login', '/welcome', '/register'].includes(pathname)) {
+    return <Suspense fallback={<Spinner />}><Glass /></Suspense>;
   }
 
   return (

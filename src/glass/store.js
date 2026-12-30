@@ -24,7 +24,7 @@ export function loadClient() {
   const token = getToken();
   if (S.token === token && (S.ready || pending)) return pending;
   S = { ready: false, token, items: [], inv: [], tix: [] };
-  pending = Promise.all([api.services(), api.domains(), api.invoices(), api.tickets()]).then(([sv, dm, inv, tix]) => {
+  pending = Promise.all([api.services(), api.domains(), api.invoices(), api.tickets()].map((p) => p.catch(() => []))).then(([sv, dm, inv, tix]) => {
     if (getToken() !== token) return;
     const items = [
       ...sv.map((x) => { const n = String(x.name).replace(/\s+[—–-]\s+/g, ' '); return { k: 's' + x.id, t: 'svc', n, d: x.domain, at: D(x.nextduedate), p: money(x.amount), c: x.billingcycle || 'Monthly', m: MONTHS[String(x.billingcycle).toLowerCase()] || 1, img: art(n) }; }),
