@@ -103,8 +103,9 @@ function Billing({ v }) {
   const { ready, inv } = useClient(); const { go, sheet, close } = useGx(); const { client } = useAuth();
   const u = inv.find((i) => i.status === 'Unpaid'); const L = inv.filter((i) => i !== u);
   const pay = () => { payInvoice(u.id); sheet(<Done t="Payment received" p={`Invoice #${u.id} is paid. Thank you.`} b="Done" onClick={close} />); };
+  const view = (i) => go('/invoice/' + i.id, { state: { status: i.status } });
   const ask = () => sheet(<><X /><h2>Pay MYR {u.total}?</h2><KV rows={[['Invoice', '#' + u.id], ['Due', fmt(u.due)], ['Account', client?.companyname || 'Your account']]} /><Cta onClick={pay}>Confirm payment</Cta></>);
-  const open = (i) => sheet(<><X /><h2>Invoice #{i.id}</h2><KV rows={[['Amount', 'MYR ' + i.total], ['Due', fmt(i.due)], ['Status', i.status]]} /><Cta c="white" onClick={close}>Close</Cta></>);
+  const open = (i) => sheet(<><X /><h2>Invoice #{i.id}</h2><KV rows={[['Amount', 'MYR ' + i.total], ['Due', fmt(i.due)], ['Status', i.status]]} /><Cta onClick={() => view(i)}>View invoice and save PDF</Cta></>);
   return (
     <View v={v} bg="billing" nav="/billing">
       <Head cur="/billing" />
@@ -112,7 +113,8 @@ function Billing({ v }) {
         <h1 style={{ top: 210, fontSize: 30 }}>{u ? '1 unpaid invoice' : 'All invoices paid'}</h1><div className="huge">MYR <Count value={u ? u.total : 0} decimals={2} /></div>
         <p className="lead" style={{ top: u ? 308 : 314 }}>{u ? <><span className="pill amber sm">{days(u.due) < 0 ? 'Overdue' : 'Due'}</span> Invoice #{u.id}, due {fmt(u.due)}</> : 'Nothing to pay right now'}</p>
         <div className="foot" style={{ bottom: 'auto', top: 354 }}>{u ? <Cta onClick={ask}>Pay now</Cta> : <Cta c="white" onClick={() => go('/')}>Back to Home</Cta>}</div>
-        <div className="glass list flowl"><h2>Past invoices</h2>
+        {u && <button type="button" className="pill glassy sm" style={{ position: 'absolute', left: 16, top: 412 }} onClick={() => view(u)}><Ic n="down" s={15} /> View invoice #{u.id}</button>}
+        <div className="glass list flowl" style={u ? { marginTop: 466 } : undefined}><h2>Past invoices</h2>
           {L.map((i) => <button type="button" className="ln" key={i.id} onClick={() => open(i)}><Circ n="bill" c="dark" s={42} /><div><b>Invoice #{i.id}</b><small>Due {fmt(i.due)}</small></div><div className="r"><b>MYR {i.total}</b><small>{i.status}</small></div></button>)}
           {!L.length && <p style={{ padding: '14px 4px' }}>No past invoices.</p>}</div></>}
     </View>);

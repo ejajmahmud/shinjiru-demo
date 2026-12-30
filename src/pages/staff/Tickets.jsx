@@ -56,7 +56,7 @@ export default function Tickets() {
   const owners = [...new Set(data.tickets.map((t) => t.owner || 'Unassigned'))].map((name) => ({ name, n: data.tickets.filter((t) => (t.owner || 'Unassigned') === name).length })).sort((a, b) => b.n - a.n);
   const ownerMax = Math.max(1, ...owners.map((o) => o.n));
   const fr = s.firstResponseMins, onTarget = fr != null && fr <= TARGET;
-  const stats = [['Waiting', s.waiting], ['Unassigned', s.newUnassigned], ['Open (mine)', s.openMine], ['Overdue', s.overdue], ['Avg first reply', s.firstResponseMins != null ? `${s.firstResponseMins}m` : '—'], ['Resolved today', s.resolvedToday]];
+  const stats = [['Waiting', s.waiting], ['Unassigned', s.newUnassigned], ['Open (mine)', s.openMine], ['Overdue', s.overdue], ['Avg first reply', s.firstResponseMins != null ? `${s.firstResponseMins}m` : '-'], ['Resolved today', s.resolvedToday]];
 
   return (
     <div className="flex flex-col gap-6">
@@ -65,7 +65,7 @@ export default function Tickets() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
         {stats.map(([l, v]) => (
           <Card key={l} className="gap-1 py-4">
-            <CardHeader className="px-4"><CardDescription>{l}</CardDescription><CardTitle className="text-2xl font-semibold tabular-nums">{v ?? '—'}</CardTitle></CardHeader>
+            <CardHeader className="px-4"><CardDescription>{l}</CardDescription><CardTitle className="text-2xl font-semibold tabular-nums">{v ?? '-'}</CardTitle></CardHeader>
           </Card>
         ))}
       </div>
@@ -75,7 +75,7 @@ export default function Tickets() {
           <Card>
             <CardHeader><CardTitle>First reply</CardTitle><CardDescription>Average today, against a {TARGET}-minute target</CardDescription></CardHeader>
             <CardContent className="flex items-center gap-4">
-              <Ring value={fr == null ? 0 : Math.min(fr, TARGET)} total={TARGET} color={onTarget ? '#059669' : '#dc2626'} size={104} stroke={10}><p className="text-2xl leading-none font-semibold tabular-nums">{fr ?? '—'}</p><p className="mt-0.5 text-[10px] text-muted-foreground">minutes</p></Ring>
+              <Ring value={fr == null ? 0 : Math.min(fr, TARGET)} total={TARGET} color={onTarget ? '#059669' : '#dc2626'} size={104} stroke={10}><p className="text-2xl leading-none font-semibold tabular-nums">{fr ?? '-'}</p><p className="mt-0.5 text-[10px] text-muted-foreground">minutes</p></Ring>
               <div className="grid gap-1.5 text-sm">
                 <p className={`font-semibold ${onTarget ? 'text-emerald-600' : 'text-red-600'}`}>{fr == null ? 'No replies yet' : onTarget ? `${TARGET - fr} min inside target` : `${fr - TARGET} min over target`}</p>
                 <p className="text-muted-foreground">{s.resolvedToday ?? 0} resolved today</p>

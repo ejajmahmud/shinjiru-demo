@@ -9,7 +9,7 @@ export default function Placeholder({ title, icon = 'home', blurb }) {
         <div className="e-ic"><I /></div>
         <h3 style={{ fontSize: 19 }}>{title}</h3>
         <p style={{ maxWidth: '46ch' }}>{blurb}</p>
-        <span className="wave2" style={{ marginTop: 10 }}><Icon.trend size={13} /> Planned — next build wave</span>
+        <span className="wave2" style={{ marginTop: 10 }}><Icon.trend size={13} /> Planned - next build wave</span>
       </div>
     </div>
   );

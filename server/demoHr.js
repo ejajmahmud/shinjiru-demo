@@ -24,8 +24,8 @@ export const employees = [
   { id: 'E006', name: 'Arjun Singh', title: 'Marketing Executive', dept: 'Marketing', email: 'arjun@example.com', phone: '+60 12-000 0006', joined: '2023-02-13', status: 'Active', manager: 'Marcus Lim', type: 'Full-time' },
   { id: 'E007', name: 'Wei Jie Ong', title: 'Datacentre Technician', dept: 'Infrastructure', email: 'weijie@example.com', phone: '+60 12-000 0007', joined: '2018-06-04', status: 'Active', manager: 'Hana Lee', type: 'Shift' },
   { id: 'E008', name: 'Nur Izzati', title: 'HR Executive', dept: 'People', email: 'izzati@example.com', phone: '+60 12-000 0008', joined: '2022-01-10', status: 'On leave', manager: 'Hana Lee', type: 'Full-time' },
-  { id: 'E009', name: 'Marcus Lim', title: 'Head of Growth', dept: 'Sales', email: 'marcus@example.com', phone: '+60 12-000 0009', joined: '2017-09-01', status: 'Active', manager: '—', type: 'Full-time' },
-  { id: 'E010', name: 'Hana Lee', title: 'Operations Director', dept: 'Management', email: 'hana@example.com', phone: '+60 12-000 0010', joined: '2015-04-20', status: 'Active', manager: '—', type: 'Full-time' },
+  { id: 'E009', name: 'Marcus Lim', title: 'Head of Growth', dept: 'Sales', email: 'marcus@example.com', phone: '+60 12-000 0009', joined: '2017-09-01', status: 'Active', manager: '-', type: 'Full-time' },
+  { id: 'E010', name: 'Hana Lee', title: 'Operations Director', dept: 'Management', email: 'hana@example.com', phone: '+60 12-000 0010', joined: '2015-04-20', status: 'Active', manager: '-', type: 'Full-time' },
   { id: 'E011', name: 'Ravi Kumar', title: 'Network Engineer', dept: 'Infrastructure', email: 'ravi@example.com', phone: '+60 12-000 0011', joined: '2020-08-03', status: 'Probation', manager: 'Hana Lee', type: 'Shift' },
 ];
 
@@ -36,9 +36,9 @@ export const attendanceLog = [
   { lat: 3.1771, lng: 101.7402, site: 'wfh', name: 'Priya Nair', dept: 'Sales', in: '08:47', out: null, where: 'Work from home', distanceM: null, status: 'On time' },
   { lat: 3.08372, lng: 101.66921, site: 'k1', name: 'Faiz Musa', dept: 'Finance', in: '08:58', out: null, where: 'Menara K1', distanceM: 26, status: 'On time' },
   { lat: 3.14902, lng: 101.70671, site: 'aims', name: 'Wei Jie Ong', dept: 'Infrastructure', in: '06:01', out: '14:03', where: 'DC - AIMS', distanceM: 17, status: 'On time' },
-  { name: 'Nur Izzati', dept: 'People', in: null, out: null, where: '—', distanceM: null, status: 'On leave' },
+  { name: 'Nur Izzati', dept: 'People', in: null, out: null, where: '-', distanceM: null, status: 'On leave' },
   { lat: 2.92141, lng: 101.65604, site: 'cx2', name: 'Ravi Kumar', dept: 'Infrastructure', in: '21:58', out: null, where: 'CX2 - Cyberjaya', distanceM: 19, status: 'On time' },
-  { name: 'Arjun Singh', dept: 'Marketing', in: null, out: null, where: '—', distanceM: null, status: 'Absent' },
+  { name: 'Arjun Singh', dept: 'Marketing', in: null, out: null, where: '-', distanceM: null, status: 'Absent' },
 ];
 
 // 7-day attendance rate (%)
@@ -64,9 +64,9 @@ export const leave = {
 export const shifts = {
   days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   slots: [
-    { key: 'M', label: 'Morning', time: '06:00 – 14:00' },
-    { key: 'A', label: 'Afternoon', time: '14:00 – 22:00' },
-    { key: 'N', label: 'Night', time: '22:00 – 06:00' },
+    { key: 'M', label: 'Morning', time: '06:00 - 14:00' },
+    { key: 'A', label: 'Afternoon', time: '14:00 - 22:00' },
+    { key: 'N', label: 'Night', time: '22:00 - 06:00' },
     { key: 'O', label: 'Off', time: '' },
   ],
   roster: [
@@ -120,7 +120,7 @@ export const assets = [
 
 // ---- Employee self-service (mirrors the features of hr.shinjiru.com.my) -----
 export const myHr = {
-  hours: '09:00–18:00',
+  hours: '09:00-18:00',
   workplace: 'Shinjiru Technology HQ',
 
   device: { linked: 'This phone', since: '2026-04-20' },

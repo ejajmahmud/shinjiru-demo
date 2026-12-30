@@ -47,8 +47,8 @@ const loginByEmail = rateLimit({ windowMs: 15 * 60_000, max: 8, key: (req) => 'e
 const LIVE = isLive();
 console.log(
   LIVE
-    ? `[shinjiru] LIVE mode — proxying ${process.env.WHMCS_API_URL}`
-    : '[shinjiru] DEMO mode — serving sample data (set WHMCS_* in .env for live)',
+    ? `[shinjiru] LIVE mode - proxying ${process.env.WHMCS_API_URL}`
+    : '[shinjiru] DEMO mode - serving sample data (set WHMCS_* in .env for live)',
 );
 
 // --- auth middleware ---------------------------------------------------------
@@ -257,7 +257,7 @@ app.get('/api/tickets', auth, async (req, res) => {
 // =============================================================================
 // Staff consoles (Admin, C-level, Support, Sales, Marketing, Billing).
 // In demo mode these serve sample data. In live mode they would aggregate the
-// WHMCS admin API and the 247LiveSupport (ticket) API — wired later.
+// WHMCS admin API and the 247LiveSupport (ticket) API - wired later.
 // =============================================================================
 
 // Ops / executive overview. Live KPIs where WHMCS/ticket desk expose them;
@@ -300,7 +300,7 @@ app.get('/api/staff/sales', auth, only(...ACCESS.sales), (req, res) => {
   res.json(salesFor(year));
 });
 
-// Clients 360 — directory (summaries) + full per-client profile.
+// Clients 360 - directory (summaries) + full per-client profile.
 app.get('/api/staff/clients', auth, only(...ACCESS.clients), async (req, res) => {
   if (LIVE) { try { return res.json(await wadmin.getClientsLive()); } catch { /* fall back */ } }
   res.json(staff.clientsDirectory.map(({ services, invoices, tickets: ct, timeline, ...c }) => ({

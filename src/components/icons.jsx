@@ -1,4 +1,4 @@
-// Authored icon set — one consistent stroke weight, drawn as SVG.
+// Authored icon set - one consistent stroke weight, drawn as SVG.
 // No emoji or unicode glyphs stand in for icons anywhere in the app.
 
 const S = {

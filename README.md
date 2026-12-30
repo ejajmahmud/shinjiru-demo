@@ -1,4 +1,4 @@
-# Shinjiru — Client Portal App
+# Shinjiru - Client Portal App
 
 A client portal for Shinjiru hosting customers: dashboard, domains, services,
 billing/invoices, support tickets and profile. Built as a **web app (React)**
@@ -96,7 +96,7 @@ to use.
 ## Going live (wiring the real APIs)
 
 The app runs on demo data until credentials are set in `.env`. Each data source
-flips to live independently — there is no all-or-nothing switch, and any source
+flips to live independently - there is no all-or-nothing switch, and any source
 that errors falls back to demo so the app keeps working.
 
 ### 1. WHMCS (billing.shinjiru.com.my)
@@ -128,12 +128,12 @@ Goes live: the client **Support** page and the staff **Support desk**
 
 > Confirm the desk platform. If 247LiveSupport is **not** Zammad (e.g. Kayako,
 > Freshdesk, osTicket), the adapter in `server/tickets.js` needs a matching
-> `TICKET_API_KIND` implementation — the interface is already isolated there.
+> `TICKET_API_KIND` implementation - the interface is already isolated there.
 
 ### Still illustrative (no direct source yet)
 Sales pipeline, Marketing analytics, Network status, Team presence, reseller
 margins, and the revenue **trend charts / payment-method mix / dunning** on the
 dashboards are sample data. They need a CRM, a monitoring system, and a
-reporting/analytics source respectively — wire those when available.
+reporting/analytics source respectively - wire those when available.
 
 `GET /api/meta` reports the live/demo status of each source under `dataSources`.

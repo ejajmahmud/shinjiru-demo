@@ -107,7 +107,7 @@ function Earnings({ v }) {
     <View v={v} bg="billing" nav="/reseller/earnings">
       <Head cur="/reseller/earnings" />
       <h1 style={{ top: 210, fontSize: 30 }}>Pending payout</h1><div className="huge">MYR <Count value={e.pendingPayout} decimals={2} /></div>
-      <p className="lead" style={{ top: 308 }}><span className={`pill sm ${up >= 0 ? 'green' : 'amber'}`}>{up >= 0 ? '+' : '−'}{rm(Math.abs(up))}</span> on last month · {e.commissionRate}% commission</p>
+      <p className="lead" style={{ top: 308 }}><span className={`pill sm ${up >= 0 ? 'green' : 'amber'}`}>{up >= 0 ? '+' : '-'}{rm(Math.abs(up))}</span> on last month · {e.commissionRate}% commission</p>
       <div className="flow" style={{ marginTop: 362 }}>
         <div className="tiles two"><div className="glass tile"><small>This month</small><strong>{rm(e.thisMonth)}</strong><small>Last month {rm(e.lastMonth)}</small></div>
           <div className="glass tile"><small>Lifetime</small><strong>{rm(e.lifetimeEarnings)}</strong><small>Average {rm(avg)}</small></div></div>

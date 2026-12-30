@@ -27,7 +27,7 @@ export function loadClient() {
   pending = Promise.all([api.services(), api.domains(), api.invoices(), api.tickets()].map((p) => p.catch(() => []))).then(([sv, dm, inv, tix]) => {
     if (getToken() !== token) return;
     const items = [
-      ...sv.map((x) => { const n = String(x.name).replace(/\s+[—–-]\s+/g, ' '); return { k: 's' + x.id, t: 'svc', n, d: x.domain, at: D(x.nextduedate), p: money(x.amount), c: x.billingcycle || 'Monthly', m: MONTHS[String(x.billingcycle).toLowerCase()] || 1, img: art(n) }; }),
+      ...sv.map((x) => { const n = String(x.name).replace(/\s+-\s+/g, ' '); return { k: 's' + x.id, t: 'svc', n, d: x.domain, at: D(x.nextduedate), p: money(x.amount), c: x.billingcycle || 'Monthly', m: MONTHS[String(x.billingcycle).toLowerCase()] || 1, img: art(n) }; }),
       ...dm.map((x) => ({ k: 'd' + x.id, t: 'dom', n: x.domain, at: D(x.nextduedate), m: 12, y: String(x.registrationdate).slice(0, 4), auto: !!x.autorenew, img: 'card' })),
     ];
     set({ ready: true, items, inv: inv.map((i) => ({ id: String(i.id), due: D(i.duedate), total: money(i.total), status: i.status })),

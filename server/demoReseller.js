@@ -33,7 +33,7 @@ export const resellerClients = [
     services: [{ name: 'Starter Hosting', status: 'Suspended', nextdue: '2026-12-01', amount: 45, cycle: 'Monthly' }],
     invoices: [{ id: 'R-3001', date: '2026-11-28', total: 45, status: 'Overdue' }] },
   { id: 5004, name: 'Sofia R.', company: 'Studio Lumen', email: 'sofia@lumen.studio', status: 'Active', plan: 'Business', since: '2022-09-15', mrr: 160,
-    services: [{ name: 'Business Hosting', status: 'Active', nextdue: '2027-01-15', amount: 90, cycle: 'Monthly' }, { name: 'Cloud VPS — 2GB', status: 'Active', nextdue: '2027-01-15', amount: 70, cycle: 'Monthly' }],
+    services: [{ name: 'Business Hosting', status: 'Active', nextdue: '2027-01-15', amount: 90, cycle: 'Monthly' }, { name: 'Cloud VPS - 2GB', status: 'Active', nextdue: '2027-01-15', amount: 70, cycle: 'Monthly' }],
     invoices: [{ id: 'R-3015', date: '2026-12-01', total: 160, status: 'Unpaid' }] },
   { id: 5005, name: 'Daniel W.', company: 'Trek Gear', email: 'dan@trekgear.my', status: 'Active', plan: 'Pro', since: '2023-02-08', mrr: 240,
     services: [{ name: 'Pro Hosting', status: 'Active', nextdue: '2027-03-08', amount: 180, cycle: 'Monthly' }, { name: 'Daily Backup', status: 'Active', nextdue: '2027-03-08', amount: 60, cycle: 'Monthly' }],

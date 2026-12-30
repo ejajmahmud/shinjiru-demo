@@ -304,3 +304,4 @@
 .gx .mgrid .circ { transition: transform .15s; }
 .gx .sheet .mods { max-height: 380px; overflow-y: auto; scrollbar-width: none; padding: 0 2px; }
 .gx .sheet:not(.l) .mgrid .circ.soft { background: var(--gD); color: #fff; box-shadow: var(--eD); border: 1px solid rgba(255, 255, 255, .2); }
+.gx .toast { white-space: normal; max-width: 300px; width: max-content; text-align: center; line-height: 1.35; }

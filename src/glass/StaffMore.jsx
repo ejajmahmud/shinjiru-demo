@@ -91,7 +91,7 @@ function Shifts({ v }) {
     <div className="glass gcard"><div className="h2row"><h2>Cover by day</h2><small>people on shift</small></div><Bars data={cover} hi={today} /><div className="ends">{days.map((x, i) => <span key={x} style={i === today ? { color: '#fff', fontWeight: 600 } : undefined}>{x}</span>)}</div></div>
     <div className="legend">{(d?.slots || []).map((s) => <span key={s.key}><i className="dot" style={{ background: (SHIFT[s.key] || ['rgba(255,255,255,.3)'])[0] }} />{s.label} {s.time}</span>)}</div>
     {R.map((r) => (<div className="glass gcard" key={r.name} style={{ padding: '14px 16px' }}><div className="h2row"><b style={{ fontSize: 15 }}>{r.name}</b><small>{r.role} · {r.week.filter((x) => SHIFT[x]).length * 8} h</small></div>
-      <div className="week" style={{ marginTop: 10 }}>{r.week.map((x, i) => { const c = SHIFT[x]; return <span key={i} style={{ background: c ? c[0] : undefined, color: c ? c[1] : undefined, opacity: c ? 1 : 0.5, outline: i === today ? '1.5px solid #fff' : undefined, outlineOffset: 2 }}>{days[i]?.slice(0, 2)}<b style={{ color: 'inherit' }}>{c ? x : '–'}</b></span>; })}</div></div>))}
+      <div className="week" style={{ marginTop: 10 }}>{r.week.map((x, i) => { const c = SHIFT[x]; return <span key={i} style={{ background: c ? c[0] : undefined, color: c ? c[1] : undefined, opacity: c ? 1 : 0.5, outline: i === today ? '1.5px solid #fff' : undefined, outlineOffset: 2 }}>{days[i]?.slice(0, 2)}<b style={{ color: 'inherit' }}>{c ? x : '-'}</b></span>; })}</div></div>))}
   </Dark>);
 }
 
@@ -121,7 +121,7 @@ function Employees({ v }) {
 
 function Payroll({ v }) {
   const d = useData('m.pay', api.hr.payroll); const { sheet, close, toast } = useGx(); const L = d?.lines || [];
-  const open = (l) => sheet(<><X /><h2>{l.name}</h2><p>{l.dept} · {d.period}</p><KV rows={[['Basic', rm(l.basic)], ['Allowance', rm(l.allowance)], ['EPF', '− ' + rm(l.epf)], ['SOCSO', '− ' + rm(l.socso)], ['Net pay', rm(l.net)]]} /><Cta c="white" onClick={close}>Close</Cta></>);
+  const open = (l) => sheet(<><X /><h2>{l.name}</h2><p>{l.dept} · {d.period}</p><KV rows={[['Basic', rm(l.basic)], ['Allowance', rm(l.allowance)], ['EPF', '- ' + rm(l.epf)], ['SOCSO', '- ' + rm(l.socso)], ['Net pay', rm(l.net)]]} /><Cta c="white" onClick={close}>Close</Cta></>);
   return (<Dark v={v} load={!d} label={`Payroll, ${d?.period}`} value={<>MYR <Count value={d?.net} /></>} lead={<><span className={`pill sm ${d?.status === 'Draft' ? 'amber' : 'green'}`}>{d?.status}</span> Pay day {d ? dmy(d.payDate) : ''} · {d?.headcount} people</>}>
     <div className="glass gcard"><div className="row2"><Ring value={d?.net || 0} total={d?.gross || 1} size={86} color="#fff" track="rgba(255,255,255,.22)"><b>{d ? pc(d.net, d.gross) : 0}%</b><small>take-home</small></Ring>
       <div><h2 style={{ fontSize: 17 }}>Where gross pay goes</h2><p className="muted" style={{ marginTop: 4 }}>{rm(d?.gross)} gross, {rm(d?.deductions)} in EPF and SOCSO.</p></div></div></div>

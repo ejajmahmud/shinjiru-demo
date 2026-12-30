@@ -52,7 +52,7 @@ export function Frame({ light, nav: items = NAV, account = '/profile', bar = fal
   const close = useCallback(() => setOpen(false), []);
   const sheet = useCallback((node) => { setShown(false); setContent(node); setOpen(true); }, []);
   const toast = useCallback((m) => { setMsg(m); setShown(true); clearTimeout(timer.current); timer.current = setTimeout(() => setShown(false), 2200); }, []);
-  const go = useCallback((to) => { setOpen(false); nav(to); }, [nav]);
+  const go = useCallback((to, opts) => { setOpen(false); nav(to, opts); }, [nav]);
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (open) sheetRef.current?.querySelector('input,button:not(.x)')?.focus({ preventScroll: true }); }, [open, content]);
   return (

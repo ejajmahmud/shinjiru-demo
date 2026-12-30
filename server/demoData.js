@@ -27,7 +27,7 @@ export const demoDomains = [
 
 export const demoServices = [
   { id: 901, name: 'Business Web Hosting', domain: 'demo-store.my', status: 'Active', nextduedate: '2027-02-11', amount: '180.00', billingcycle: 'Annually' },
-  { id: 902, name: 'Cloud VPS — 4GB', domain: 'app.demobrand.com', status: 'Active', nextduedate: '2027-01-15', amount: '95.00', billingcycle: 'Monthly' },
+  { id: 902, name: 'Cloud VPS - 4GB', domain: 'app.demobrand.com', status: 'Active', nextduedate: '2027-01-15', amount: '95.00', billingcycle: 'Monthly' },
   { id: 903, name: 'Microsoft 365 Business', domain: 'demobrand.com', status: 'Suspended', nextduedate: '2026-12-01', amount: '32.00', billingcycle: 'Monthly' },
 ];
 
@@ -40,7 +40,7 @@ export const demoInvoices = [
 
 export const demoInvoiceItems = {
   20451: [
-    { description: 'Cloud VPS — 4GB (15/12/2026 - 14/01/2027)', amount: '95.00' },
+    { description: 'Cloud VPS - 4GB (15/12/2026 - 14/01/2027)', amount: '95.00' },
     { description: 'Microsoft 365 Business (01/12/2026 - 31/12/2026)', amount: '32.00' },
   ],
 };

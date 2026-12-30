@@ -42,7 +42,7 @@ export default function Profile() {
       <SectionTitle action="Edit" onAction={() => setEdit(Object.fromEntries(FIELDS.map(([k]) => [k, c[k] || ''])))}>Account details</SectionTitle>
       <Card><CardContent className="grid gap-3">
         {rows.map(([k, v], i) => (
-          <div key={k}>{i > 0 && <Separator className="mb-3" />}<div className="flex justify-between gap-4 text-sm"><span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{v || '—'}</span></div></div>
+          <div key={k}>{i > 0 && <Separator className="mb-3" />}<div className="flex justify-between gap-4 text-sm"><span className="text-muted-foreground">{k}</span><span className="text-right font-medium">{v || '-'}</span></div></div>
         ))}
       </CardContent></Card>
 

@@ -20,7 +20,7 @@ export default function Performance() {
   const STEPS = [['Not started', '#a3a3a3'], ['Self review', '#d97706'], ['Manager review', '#0284c7'], ['Completed', '#059669']];
   const RATE = [['Exceeds', '#059669'], ['Meets', '#0284c7'], ['Below', '#dc2626']];
   const n = (key, v) => d.people.filter((p) => p[key] === v).length;
-  const rated = d.people.filter((p) => p.rating !== '—').length || 1;
+  const rated = d.people.filter((p) => p.rating !== '-').length || 1;
   const daysLeft = Math.ceil((new Date(`${d.due}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
   const avgGoal = Math.round(d.people.reduce((t, p) => t + p.progress, 0) / d.people.length);
 
@@ -68,7 +68,7 @@ export default function Performance() {
                 <TableCell><div className="font-medium">{p.name}</div><div className="text-xs text-muted-foreground">{p.dept}</div></TableCell>
                 <TableCell className="tabular-nums">{p.goals}</TableCell>
                 <TableCell><div className="flex items-center gap-3"><div className="relative h-2.5 flex-1 rounded-full bg-muted" role="img" aria-label={`${p.progress}% of goals, target 100%`}><div className="h-full rounded-full" style={{ width: `${Math.min(100, (p.progress / 120) * 100)}%`, background: p.progress >= 100 ? '#059669' : p.progress >= 70 ? '#0284c7' : '#d97706' }} /><i className="absolute -inset-y-1 w-0.5 bg-foreground" style={{ left: `${(100 / 120) * 100}%` }} title="Target" /></div><span className="w-10 text-right text-xs font-semibold tabular-nums">{p.progress}%</span></div></TableCell>
-                <TableCell>{p.rating === '—' ? <span className="text-muted-foreground">—</span> : <Badge variant={p.rating === 'Exceeds' ? 'default' : 'secondary'}>{p.rating}</Badge>}</TableCell>
+                <TableCell>{p.rating === '-' ? <span className="text-muted-foreground">-</span> : <Badge variant={p.rating === 'Exceeds' ? 'default' : 'secondary'}>{p.rating}</Badge>}</TableCell>
                 <TableCell><StatusBadge>{p.status}</StatusBadge></TableCell>
               </TableRow>
             ))}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MapPin, LogIn, LogOut, Loader2, Navigation, Building2, Briefcase, House, Search } from 'lucide-react';
 import { api } from '../../api.js';
 import { locate } from '../../native.js';
+import { useAuth } from '../../auth.jsx';
 import { Spinner } from '../../components/ui.jsx';
 import { useToast } from '../../components/toast.jsx';
 import { PageHeader, Ring } from '../../components/kit-extras.jsx';
@@ -46,6 +47,7 @@ export default function Attendance() {
   const [q, setQ] = useState('');
   const [now, setNow] = useState(() => new Date());
   const { toast } = useToast();
+  const { mode } = useAuth();
   useEffect(() => { api.hr.attendance().then((x) => { setD(x); setPlace(x.office.name); }).catch(() => setD(null)); }, []);
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(i); }, []);
   const points = useMemo(() => (!d ? [] : [
@@ -57,7 +59,9 @@ export default function Attendance() {
   async function clock(type) {
     setBusy(type);
     try {
-      const pos = await locate();
+      // In demo, a blocked location never stops a clock-in: the chosen site's position is used.
+      let pos;
+      try { pos = await locate(); } catch (e) { if (mode !== 'demo') throw e; const site = (d.locations || []).find((l) => l.name === place && l.lat != null) || (d.locations || []).find((l) => l.lat != null); pos = { lat: site.lat, lng: site.lng, accuracy: 0 }; }
       const r = await api.hr.clock({ type, place, ...pos });
       setD((x) => ({ ...x, me: r.me }));
       const rec = r.me[type];
@@ -105,7 +109,7 @@ export default function Attendance() {
             {[['Clock in', d.me.in], ['Clock out', d.me.out]].map(([l, rec]) => (
               <div key={l} className="rounded-xl bg-black/20 p-3 backdrop-blur">
                 <p className="text-[11px] text-white/70">{l}</p>
-                <p className="text-xl font-semibold tabular-nums">{rec?.time || '—'}</p>
+                <p className="text-xl font-semibold tabular-nums">{rec?.time || '-'}</p>
                 {rec && <p className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-white/75"><Navigation className="size-3 shrink-0" />{rec.inside == null ? rec.place : `${far(rec.distanceM)} · ${rec.inside ? 'inside' : 'outside'} geofence`}</p>}
               </div>
             ))}

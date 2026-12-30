@@ -295,3 +295,6 @@ html.native body { -webkit-user-select: none; user-select: none; touch-action: m
 html.native :is(input, textarea, [contenteditable], .print-doc, .selectable) { -webkit-user-select: text; user-select: text; }
 html.native ::-webkit-scrollbar { display: none; }
 html.native a, html.native img { -webkit-user-drag: none; }
+
+/* The on-screen scaling of an invoice never applies to the printed page. */
+@media print { .inv-zoom { zoom: 1 !important; padding: 0 !important; } }

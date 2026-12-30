@@ -87,7 +87,7 @@ export default function MeHistory() {
           <div key={d.date} className="flex items-center gap-4 border-b px-4 py-3 last:border-b-0">
             <div className="w-9 text-center"><p className="text-lg leading-none font-semibold tabular-nums">{d.day}</p><p className="mt-1 text-[10px] font-medium text-muted-foreground">{d.dow}</p></div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium tabular-nums">{d.in ? `${d.in} – ${d.out}` : d.label}</p>
+              <p className="text-sm font-medium tabular-nums">{d.in ? `${d.in} - ${d.out}` : d.label}</p>
               {d.place && <p className="truncate text-xs text-muted-foreground">{d.place}</p>}
             </div>
             <Badge variant="outline" className={TONE[d.status]}>{d.status}</Badge>

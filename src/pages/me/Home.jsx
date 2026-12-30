@@ -109,7 +109,7 @@ export default function MeHome() {
   }
 
   // Shift window and time worked so far today.
-  const [from, to] = d.hours.split(/[–-]/).map((t) => mins(t.trim()));
+  const [from, to] = d.hours.split(/-/).map((t) => mins(t.trim()));
   const nowM = now.getHours() * 60 + now.getMinutes();
   const shiftPct = Math.max(0, Math.min(100, ((nowM - from) / (to - from)) * 100));
   const inM = mins(d.today.in?.time), outM = mins(d.today.out?.time);
@@ -140,9 +140,9 @@ export default function MeHome() {
         <div className="mt-5">
           <div className="h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${shiftPct}%` }} /></div>
           <div className="mt-1.5 flex justify-between text-[11px] font-medium text-white/75 tabular-nums">
-            <span>{d.hours.split(/[–-]/)[0]}</span>
+            <span>{d.hours.split(/-/)[0]}</span>
             <span>{clockedIn ? `${span(worked)} worked` : `Shift ${Math.round(shiftPct)}% through`}</span>
-            <span>{d.hours.split(/[–-]/)[1]}</span>
+            <span>{d.hours.split(/-/)[1]}</span>
           </div>
         </div>
       </div>
@@ -156,7 +156,7 @@ export default function MeHome() {
         {[[LogIn, 'Clock in', d.today.in?.time, d.today.in?.place], [LogOut, 'Clock out', d.today.out?.time, d.today.out?.place], [Timer, 'Worked', clockedIn ? span(worked) : null, clockedIn && !done ? 'and counting' : null]].map(([I, l, v, sub]) => (
           <div key={l} className="min-w-0 px-3 py-4 text-center">
             <span className="mx-auto mb-2 grid size-9 place-content-center rounded-full bg-muted"><I className="size-4" /></span>
-            <p className="text-lg font-semibold tabular-nums">{v || '—'}</p>
+            <p className="text-lg font-semibold tabular-nums">{v || '-'}</p>
             <p className="text-[11px] text-muted-foreground">{l}</p>
             {sub && <p className="mt-0.5 truncate text-[10px] text-muted-foreground/80">{sub}</p>}
           </div>

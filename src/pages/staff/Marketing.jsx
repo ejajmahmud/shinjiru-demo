@@ -125,7 +125,7 @@ export default function Marketing() {
                         <TableCell className="text-right tabular-nums">{c.conversions}</TableCell>
                         <TableCell className="text-right tabular-nums">{money(c.spend, cur)}</TableCell>
                         <TableCell className="text-right tabular-nums">{money(c.revenue, cur)}</TableCell>
-                        <TableCell className={`text-right font-semibold tabular-nums ${roas >= 3 ? 'text-emerald-600' : ''}`}>{roas ? `${roas.toFixed(1)}×` : '—'}</TableCell>
+                        <TableCell className={`text-right font-semibold tabular-nums ${roas >= 3 ? 'text-emerald-600' : ''}`}>{roas ? `${roas.toFixed(1)}×` : '-'}</TableCell>
                       </TableRow>
                     );
                   })}

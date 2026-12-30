@@ -1,10 +1,10 @@
 /* ============================================================
-   Shinjiru Console — design system
+   Shinjiru Console - design system
    Dark operator-grade mobile portal. Mobile-first; on wider
    viewports the app renders as a centered device-width column.
    ============================================================ */
 
-/* ---- LIGHT THEME (default) — built from the official Shinjiru palette:
+/* ---- LIGHT THEME (default) - built from the official Shinjiru palette:
    White #FFFFFF, Black #231F20, Red #E62025, plus brand secondaries. ---- */
 :root {
   --bg:        #F3F4F7;
@@ -14,7 +14,7 @@
   --line:        rgba(35, 31, 32, 0.10);
   --line-strong: rgba(35, 31, 32, 0.16);
 
-  /* Ink — Shinjiru Black and tinted greys */
+  /* Ink - Shinjiru Black and tinted greys */
   --ink:   #231F20;
   --ink-2: #5B5560;
   --ink-3: #8C8792;
@@ -27,7 +27,7 @@
   --red-soft:  rgba(230, 32, 37, 0.10);
   --red-line:  rgba(230, 32, 37, 0.30);
 
-  /* Status — readable on a light surface */
+  /* Status - readable on a light surface */
   --ok: #0E9F6E;      --ok-soft: rgba(14, 159, 110, 0.12);
   --warn: #B45309;    --warn-soft: rgba(245, 158, 11, 0.15);
   --danger: #DC2626;  --danger-soft: rgba(220, 38, 38, 0.11);
@@ -47,7 +47,7 @@
   --r-xl: 30px;
   --r-pill: 999px;
 
-  /* Depth — soft shadows for light surfaces */
+  /* Depth - soft shadows for light surfaces */
   --sh-1: 0 1px 2px rgba(35,31,32,0.06), 0 5px 16px -8px rgba(35,31,32,0.16);
   --sh-2: 0 2px 8px rgba(35,31,32,0.08), 0 20px 44px -16px rgba(35,31,32,0.22);
   --sh-red: 0 8px 22px -8px rgba(230, 32, 37, 0.42);
@@ -563,7 +563,7 @@ p { margin: 0; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* ---- Wordmark — official Shinjiru logo as a CSS mask so it recolors per
+/* ---- Wordmark - official Shinjiru logo as a CSS mask so it recolors per
    theme (brand red on light, white on dark) from one transparent asset. ---- */
 .wordmark {
   display: inline-block;
@@ -573,7 +573,7 @@ p { margin: 0; }
 }
 
 /* ============================================================
-   STAFF CONSOLE — desktop-first workspace for Admin, C-level,
+   STAFF CONSOLE - desktop-first workspace for Admin, C-level,
    Support, Sales, Marketing, Billing roles. Full-width (not the
    460px portal column). Shares tokens with the mobile portal.
    ============================================================ */
@@ -854,7 +854,7 @@ p { margin: 0; }
 .search-wrap .pop { width: 360px; top: 50px; left: 0; right: auto; }
 
 /* ============================================================
-   REFERENCE SWEEP — components realigned to conventions common
+   REFERENCE SWEEP - components realigned to conventions common
    across current SaaS dashboard / helpdesk / CRM / mobile
    banking references. Later rules override earlier ones.
    ============================================================ */

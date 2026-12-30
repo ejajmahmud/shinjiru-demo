@@ -1,4 +1,4 @@
-// Lightweight authored SVG charts — no charting library.
+// Lightweight authored SVG charts - no charting library.
 
 export function Sparkline({ data = [], height = 56, stroke = 'var(--red)', fill = 'rgba(230,32,37,0.16)' }) {
   if (!data.length) return null;

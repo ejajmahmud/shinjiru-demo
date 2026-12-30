@@ -68,7 +68,7 @@ const REMIND = 'sjr_reminders';
 export const remindersEnabled = () => isNative && get(REMIND) === '1';
 const IDS = { in: 100, out: 200 };
 
-export async function setReminders(on, hours = '09:00–18:00') {
+export async function setReminders(on, hours = '09:00-18:00') {
   if (!isNative) return false;
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   const all = [2, 3, 4, 5, 6].flatMap((wd) => [{ id: IDS.in + wd }, { id: IDS.out + wd }]); // Monday to Friday
@@ -76,11 +76,11 @@ export async function setReminders(on, hours = '09:00–18:00') {
   if (!on) { set(REMIND, null); return true; }
   const perm = await LocalNotifications.requestPermissions();
   if (perm.display !== 'granted') return false;
-  const [a, b] = hours.split(/[–-]/).map((t) => t.trim().split(':').map(Number));
+  const [a, b] = hours.split(/-/).map((t) => t.trim().split(':').map(Number));
   const before = (h, m, d) => { const t = h * 60 + m - d; return { hour: Math.floor(t / 60), minute: t % 60 }; };
   await LocalNotifications.schedule({
     notifications: [2, 3, 4, 5, 6].flatMap((weekday) => [
-      { id: IDS.in + weekday, title: 'Shift starts soon', body: `Your shift starts at ${hours.split(/[–-]/)[0]}. Remember to clock in.`, schedule: { on: { weekday, ...before(a[0], a[1], 10) }, allowWhileIdle: true } },
+      { id: IDS.in + weekday, title: 'Shift starts soon', body: `Your shift starts at ${hours.split(/-/)[0]}. Remember to clock in.`, schedule: { on: { weekday, ...before(a[0], a[1], 10) }, allowWhileIdle: true } },
       { id: IDS.out + weekday, title: 'Shift finished', body: 'Remember to clock out before you leave.', schedule: { on: { weekday, hour: b[0], minute: b[1] }, allowWhileIdle: true } },
     ]),
   });

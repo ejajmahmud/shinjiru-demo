@@ -23,8 +23,8 @@ export const performance = {
     { name: 'Aisyah Rahman', dept: 'Support', goals: 4, progress: 80, rating: 'Meets', status: 'Completed' },
     { name: 'Priya Nair', dept: 'Sales', goals: 4, progress: 110, rating: 'Exceeds', status: 'Completed' },
     { name: 'Wei Jie Ong', dept: 'Infrastructure', goals: 3, progress: 74, rating: 'Meets', status: 'Manager review' },
-    { name: 'Daniel Tan', dept: 'Support', goals: 4, progress: 61, rating: '—', status: 'Self review' },
-    { name: 'Ravi Kumar', dept: 'Infrastructure', goals: 3, progress: 45, rating: '—', status: 'Not started' },
+    { name: 'Daniel Tan', dept: 'Support', goals: 4, progress: 61, rating: '-', status: 'Self review' },
+    { name: 'Ravi Kumar', dept: 'Infrastructure', goals: 3, progress: 45, rating: '-', status: 'Not started' },
   ],
 };
 

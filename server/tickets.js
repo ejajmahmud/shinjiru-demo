@@ -81,7 +81,7 @@ async function zammadOne(id) {
   };
 }
 
-// Staff desk — full queue + light stats.
+// Staff desk - full queue + light stats.
 export async function listTickets() {
   if (KIND !== 'zammad') throw new Error(`Unsupported TICKET_API_KIND: ${KIND}`);
   const tickets = await zammadList();
@@ -103,7 +103,7 @@ export async function getTicket(id) {
   return zammadOne(id);
 }
 
-// Client portal — tickets for one customer email, mapped to the simple shape.
+// Client portal - tickets for one customer email, mapped to the simple shape.
 export async function listCustomerTickets(email) {
   if (KIND !== 'zammad') throw new Error(`Unsupported TICKET_API_KIND: ${KIND}`);
   const rows = await zammadGet(`/tickets/search?query=${encodeURIComponent(`customer.email:${email}`)}&expand=true&limit=100`);

@@ -8,6 +8,7 @@ import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, Count, IM
 import { rm, big, pc, dmy, List, Row, Bars, Hero } from './staffkit.jsx';
 import { MORE, MORE_LIGHT } from './StaffMore.jsx';
 import MapView from '../components/MapView.jsx';
+import { MyDay } from './Employee.jsx';
 
 const TAB = { tickets: ['/m/tickets', 'help', 'Tickets'], network: ['/m/network', 'server', 'Network'], sales: ['/m/sales', 'coins', 'Sales'], clients: ['/m/clients', 'users', 'Clients'],
   employees: ['/m/employees', 'users', 'Employees'], datacentre: ['/m/datacentre', 'server', 'Datacentre'], projects: ['/m/projects', 'tasks', 'Projects'], knowledge: ['/m/knowledge', 'mail', 'Knowledge'], billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
@@ -22,7 +23,8 @@ const APP_PATH = { '/staff/ops': '/m', '/staff/tickets': '/m/tickets', '/staff/n
 const MOD_ICON = { '/m/tickets': 'help', '/m/network': 'server', '/m/sales': 'coins', '/m/clients': 'users', '/m/billing': 'bill', '/m/marketing': 'mega', '/m/people': 'cal', '/m/approvals': 'tasks', '/m/reports': 'chart', '/m/projects': 'tasks',
   '/m/knowledge': 'mail', '/m/datacentre': 'server', '/m/procurement': 'box', '/m/recruitment': 'user', '/m/performance': 'chart', '/m/shifts': 'clock', '/m/claims': 'wallet', '/m/employees': 'users', '/m/payroll': 'coins',
   '/m/announcements': 'mega', '/m/assets': 'box', '/m/team': 'users', '/staff/templates': 'bill' };
-const modulesOf = (role) => { const seen = new Set(); return navForRole(role).map((n) => ({ label: n.to === '/staff/hr/attendance' ? 'People' : n.label, group: n.group, to: APP_PATH[n.to] || n.to })).filter((m) => m.to !== '/m' && !seen.has(m.to) && seen.add(m.to)).map((m) => ({ ...m, icon: MOD_ICON[m.to] || 'box' })); };
+const modulesOf = (role) => { const seen = new Set(); const all = [{ label: 'Clock in', group: 'My day', to: '/m/clock', icon: 'clock' }, ...navForRole(role).map((n) => ({ label: n.to === '/staff/hr/attendance' ? 'People' : n.label, group: n.group, to: APP_PATH[n.to] || n.to }))];
+  return all.filter((m) => m.to !== '/m' && !seen.has(m.to) && seen.add(m.to)).map((m) => ({ ...m, icon: m.icon || MOD_ICON[m.to] || 'box' })); };
 // Every module a role can open, as a grid. Used in the More sheet and on Home.
 function Modules({ role, dark, onPick }) {
   const { go } = useGx(); const all = modulesOf(role); const groups = [...new Set(all.map((m) => m.group))];
@@ -62,7 +64,7 @@ function Home({ v }) {
         <List title="On shift now" more={<small>{team ? team.length : ''} people</small>}>
           {(team || []).slice(0, 5).map((p) => <Row key={p.id} ic="user" t={p.name} s={p.role} r={`${p.tickets} tickets`} r2={`on for ${p.since}`} />)}
           {!team && <div className="skel" style={{ height: 150, marginTop: 10 }} />}</List>
-        {first !== '/m' && <Cta onClick={() => go(first)}>Open {nav[1][2].toLowerCase()}</Cta>}
+        <Cta onClick={() => go('/m/clock')}>Clock in or out</Cta>
       </div>
     </View>);
 }
@@ -173,12 +175,14 @@ function Clients({ v }) {
 }
 
 function Billing({ v }) {
-  const b = useData('s.billing', api.staff.billing); const { sheet, close, toast } = useGx(); const [f, setF] = useState('due');
+  const b = useData('s.billing', api.staff.billing); const { sheet, close, toast, go } = useGx(); const [f, setF] = useState('due');
+  const view = (i) => go('/invoice/' + i.id, { state: { invoice: { id: i.id, date: i.date, duedate: i.duedate, total: i.total, status: i.status, currency: 'MYR', items: [{ description: 'Hosting services for the period', amount: i.total }] }, billTo: { name: i.client, company: i.company } } });
   if (!b) return <View v={v} bg="billing" nav="/m/billing"><Head cur="/m/billing" /><Skel top={436} h={264} /></View>;
   const total = b.collectedThisMonth + b.outstanding; const age = ['#fff', '#FFD08A', '#FF9F1C', '#ff5a5d']; const aged = b.aging.reduce((n, a) => n + a.value, 0);
   const inv = b.invoices.filter((i) => (f === 'due' ? ['Unpaid', 'Overdue'].includes(i.status) : f === 'all' || i.status === f));
   const open = (i) => sheet(<><X /><h2>Invoice #{i.id}</h2><p>{i.company} · {i.client}</p><KV rows={[['Amount', rm(i.total, 2)], ['Due', dmy(i.duedate)], ['Method', i.method], ['Status', i.status]]} />
-    {['Unpaid', 'Overdue'].includes(i.status) ? <Cta onClick={() => { close(); toast(`Reminder sent to ${i.client}`); }}>Send reminder</Cta> : <Cta c="white" onClick={close}>Close</Cta>}</>);
+    <Cta c="white" onClick={() => view(i)}>View invoice and save PDF</Cta>
+    {['Unpaid', 'Overdue'].includes(i.status) && <Cta onClick={() => { close(); toast(`Reminder sent to ${i.client}`); }}>Send reminder</Cta>}</>);
   return (
     <View v={v} bg="billing" nav="/m/billing">
       <Head cur="/m/billing" /><h1 style={{ top: 150, fontSize: 30 }}>Collected this month</h1><div className="huge" style={{ top: 190 }}>MYR <Count value={b.collectedThisMonth} /></div>
@@ -300,7 +304,7 @@ function Account({ v }) {
     </View>);
 }
 
-const SCREENS = { ...MORE, '/m': Home, '/m/tickets': Tickets, '/m/network': Network, '/m/sales': Sales, '/m/clients': Clients, '/m/billing': Billing, '/m/marketing': Marketing, '/m/people': People, '/m/approvals': Approvals, '/m/reports': Reports, '/m/account': Account };
+const SCREENS = { ...MORE, '/m/clock': () => <MyDay staff />, '/m': Home, '/m/tickets': Tickets, '/m/network': Network, '/m/sales': Sales, '/m/clients': Clients, '/m/billing': Billing, '/m/marketing': Marketing, '/m/people': People, '/m/approvals': Approvals, '/m/reports': Reports, '/m/account': Account };
 export default function StaffApp() {
   const { role } = useAuth(); const nav = navOf(role);
   useEffect(() => { warm('s.ops', api.staff.overview); warm('s.team', api.staff.team); }, []);

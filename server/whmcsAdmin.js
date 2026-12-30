@@ -76,7 +76,7 @@ export async function getBillingLive() {
     client: [x.firstname, x.lastname].filter(Boolean).join(' '),
     company: x.companyname || [x.firstname, x.lastname].filter(Boolean).join(' '),
     date: x.date, duedate: x.duedate, total: num(x.total), status: x.status,
-    method: x.paymentmethod || '—',
+    method: x.paymentmethod || '-',
   }));
   const unpaidRows = unpaid.invoices?.invoice || [];
   const outstanding = unpaidRows.reduce((t, x) => t + num(x.total), 0);
@@ -84,10 +84,10 @@ export async function getBillingLive() {
 
   // Aging buckets from unpaid invoices by days overdue.
   const today = Date.now();
-  const buckets = { '0–30 days': 0, '31–60 days': 0, '61–90 days': 0, '90+ days': 0 };
+  const buckets = { '0-30 days': 0, '31-60 days': 0, '61-90 days': 0, '90+ days': 0 };
   for (const x of unpaidRows) {
     const days = Math.max(0, Math.round((today - new Date(x.duedate || x.date).getTime()) / 86400000));
-    const k = days <= 30 ? '0–30 days' : days <= 60 ? '31–60 days' : days <= 90 ? '61–90 days' : '90+ days';
+    const k = days <= 30 ? '0-30 days' : days <= 60 ? '31-60 days' : days <= 90 ? '61-90 days' : '90+ days';
     buckets[k] += num(x.total);
   }
   const aging = Object.entries(buckets).map(([bucket, value]) => ({ bucket, value }));

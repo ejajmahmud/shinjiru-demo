@@ -92,8 +92,8 @@ export default function Payroll() {
                         <div className="mt-1.5 flex h-1.5 w-40 gap-px overflow-hidden rounded-full" role="img" aria-label="Basic, allowance and deductions"><i className="bg-primary" style={{ width: `${(l.basic / (l.basic + l.allowance)) * 100}%` }} /><i className="bg-amber-500" style={{ width: `${((l.allowance - 0) / (l.basic + l.allowance)) * 100}%` }} /></div></TableCell>
                       <TableCell className="text-right tabular-nums">{money(l.basic, cur)}</TableCell>
                       <TableCell className="text-right tabular-nums">{money(l.allowance, cur)}</TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">−{money(l.epf, cur)}</TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">−{money(l.socso, cur)}</TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">-{money(l.epf, cur)}</TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">-{money(l.socso, cur)}</TableCell>
                       <TableCell className="text-right font-semibold tabular-nums">{money(l.net, cur)}</TableCell>
                     </TableRow>
                   ))}

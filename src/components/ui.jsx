@@ -75,7 +75,7 @@ export function KV({ k, v }) {
   return (
     <div className="kv">
       <span className="k">{k}</span>
-      <span className="v">{v || '—'}</span>
+      <span className="v">{v || '-'}</span>
     </div>
   );
 }
@@ -103,7 +103,7 @@ export function Spinner() {
   );
 }
 
-// Shimmer skeleton list while data loads — same rhythm as a real list.
+// Shimmer skeleton list while data loads - same rhythm as a real list.
 export function SkeletonList({ rows = 4 }) {
   return (
     <div className="card">

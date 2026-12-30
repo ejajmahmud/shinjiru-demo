@@ -52,22 +52,26 @@ function Slide({ label, done, onDone }) {
 }
 
 function Picker({ me, type }) {
-  const { close, toast } = useGx();
+  const { close, toast } = useGx(); const { mode } = useAuth();
   const [pos, setPos] = useState(null); const [finding, setFinding] = useState(true); const [all, setAll] = useState(false); const [place, setPlace] = useState(''); const [busy, setBusy] = useState(false);
-  useEffect(() => { locate().then(setPos).catch((e) => toast(e.message || 'Location unavailable')).finally(() => setFinding(false)); }, [toast]);
+  useEffect(() => { locate().then(setPos).catch(() => {}).finally(() => setFinding(false)); }, []);
   const list = me.locations.map((l) => ({ ...l, dist: pos && l.lat != null ? metres(pos, l) : null }))
     .filter((l) => all || !pos || l.lat == null || l.dist <= NEAR_M).sort((a, b) => (a.lat == null) - (b.lat == null) || (a.dist ?? 0) - (b.dist ?? 0));
   async function confirm() {
     if (!place) return toast('Choose where you are working'); setBusy(true);
     try {
-      const p = pos || await locate(); const r = await api.hr.clock({ type, place, ...p }); const rec = r.me[type];
+      // In demo, a blocked or unavailable location never stops a clock-in: the
+      // chosen site's own position is recorded instead, and marked as simulated.
+      let p = pos; let simulated = false;
+      if (!p) { try { p = await locate(); } catch (e) { if (mode !== 'demo') throw e; const site = me.locations.find((l) => l.name === place); const at = site?.lat != null ? site : me.locations.find((l) => l.lat != null); p = { lat: at.lat, lng: at.lng, accuracy: 0 }; simulated = true; } }
+      const r = await api.hr.clock({ type, place, ...p }); const rec = r.me[type];
       setMe((m) => ({ ...m, today: r.me })); close();
-      toast(r.queued ? `Clocked ${type} at ${rec.time}. Saved on this phone until you are online.` : `Clocked ${type} at ${rec.time}`);
+      toast(r.queued ? `Clocked ${type} at ${rec.time}. Saved on this phone until you are online.` : simulated ? `Clocked ${type} at ${rec.time}, using the site position (demo)` : `Clocked ${type} at ${rec.time}`);
       notify(`Clocked ${type} at ${rec.time}`, rec.place);
     } catch (e) { toast(e.message || 'Not recorded'); } finally { setBusy(false); }
   }
   return (<><X /><h2>Where are you working?</h2>
-    <p>{finding ? 'Finding your position…' : pos ? 'Nearest work locations first.' : 'Location is off, so every location is listed.'} <button type="button" onClick={() => setAll(!all)}><b>{all ? 'Show nearest' : 'Show all'}</b></button></p>
+    <p>{finding ? 'Finding your position...' : pos ? 'Nearest work locations first.' : mode === 'demo' ? 'Location is off. In this demo you can still clock in at any site.' : 'Location is off, so every location is listed.'} <button type="button" onClick={() => setAll(!all)}><b>{all ? 'Show nearest' : 'Show all'}</b></button></p>
     <div className="pick">{list.map((l) => (
       <button type="button" key={l.id} className={place === l.name ? 'sel' : ''} aria-pressed={place === l.name} onClick={() => setPlace(l.name)}>
         <Circ n={l.kind === 'Remote' ? 'home' : l.kind === 'Data centre' ? 'server' : 'pin'} c="dark" s={42} />
@@ -77,7 +81,8 @@ function Picker({ me, type }) {
     <Cta onClick={confirm} disabled={busy}>{busy ? 'Recording…' : `Confirm clock-${type}`}</Cta></>);
 }
 
-function Home({ v }) {
+function Home({ v, staff }) {
+  const HOME = staff ? '/m/clock' : '/me'; const HIST = staff ? null : '/me/history';
   const me = useMe(); const { role } = useAuth(); const { go, sheet, toast } = useGx(); const who = ROLE_LABEL[role] || 'there';
   const [now, setNow] = useState(() => new Date()); const hist = useData('e.hist.', () => api.hr.history());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
@@ -86,9 +91,9 @@ function Home({ v }) {
     flush(); window.addEventListener('online', flush); return () => window.removeEventListener('online', flush);
   }, [toast]);
   const hr = now.getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  if (!me) return <View v={v} bg="home" nav="/me"><Head cur="/me" /><h1 style={{ top: 116 }}>{hello},<br />{who}</h1><Skel top={212} h={230} /><Skel top={452} h={64} /></View>;
+  if (!me) return <View v={v} bg="home" nav={staff ? undefined : HOME}><Head cur={HOME} /><h1 style={{ top: 116 }}>{hello},<br />{who}</h1><Skel top={212} h={230} /><Skel top={452} h={64} /></View>;
   const inT = me.today.in, outT = me.today.out, done = !!outT, type = inT ? 'out' : 'in';
-  const [from, to] = me.hours.split(/[–-]/).map((t) => mins(t.trim())); const [h0, h1] = me.hours.split(/[–-]/).map((t) => t.trim());
+  const [from, to] = me.hours.split(/-/).map((t) => mins(t.trim())); const [h0, h1] = me.hours.split(/-/).map((t) => t.trim());
   const nowM = hr * 60 + now.getMinutes(); const pct = Math.max(0, Math.min(1, (nowM - from) / (to - from)));
   const worked = inT ? Math.max(0, (mins(outT?.time) ?? nowM) - mins(inT.time)) : 0;
   const state = done ? 'Day complete' : inT ? 'On shift' : nowM > from ? 'Not clocked in' : 'Shift not started';
@@ -100,8 +105,8 @@ function Home({ v }) {
   const recent = (hist?.days || []).filter((r) => r.in).slice(0, 4);
   const sites = me.locations.filter((l) => l.lat != null);
   return (
-    <View v={v} bg="home" nav="/me">
-      <Head cur="/me" /><h1 style={{ top: 116 }}>{hello},<br />{who}</h1>
+    <View v={v} bg="home" nav={staff ? undefined : HOME}>
+      <Head cur={HOME} /><h1 style={{ top: 116 }}>{hello},<br />{who}</h1>
       <div className="flow" style={{ marginTop: 212 }}>
         <div className="glass gcard">
           <div className="h2row"><small>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</small><span className={`pill xs ${inT && !done ? 'green' : done ? 'frost' : 'amber'}`}>{state}</span></div>
@@ -113,14 +118,14 @@ function Home({ v }) {
         <Slide done={done} onDone={() => sheet(<Picker me={me} type={type} />)} label={done ? `Done for today · ${inT.time} to ${outT.time}` : inT ? 'Slide to clock out' : 'Slide to clock in'} />
         <div className="tiles">
           {[['Clock in', inT?.time, inT?.place], ['Clock out', outT?.time, outT?.place], ['Worked', inT ? span(worked) : null, inT && !done ? 'and counting' : '']].map(([l, val, sub]) => (
-            <div className="glass tile" key={l}><small>{l}</small><strong>{val || '—'}</strong><small>{sub || '\u00a0'}</small></div>))}
+            <div className="glass tile" key={l}><small>{l}</small><strong>{val || '-'}</strong><small>{sub || '\u00a0'}</small></div>))}
         </div>
         <div className="glass gcard"><div className="h2row"><h2>This week</h2><small>{weekH.toFixed(1)} h worked</small></div>
           <div className="week">{week.map(({ t, key, rec }) => { const today = key === iso(now); const c = rec ? DOT[rec.status] : today && inT ? DOT['On time'] : null;
             return <span key={key} className={`${today ? 'on' : ''} ${t > now && !today ? 'later' : ''}`}>{t.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2)}<b>{t.getDate()}</b><i className="dot" style={{ background: today ? (c ? '#fff' : 'rgba(255,255,255,.4)') : c || 'transparent' }} /></span>; })}</div>
           <div className="legend">{Object.entries(DOT).map(([k, c]) => <span key={k}><i className="dot" style={{ background: c }} />{k}</span>)}</div></div>
         <div className="glass list" style={{ position: 'relative', left: 0, right: 0, top: 0, height: 'auto', padding: '18px 12px 10px' }}>
-          <div className="h2row" style={{ padding: '0 4px' }}><h2>Recent days</h2><button type="button" onClick={() => go('/me/history')}><b>View all</b></button></div>
+          <div className="h2row" style={{ padding: '0 4px' }}><h2>Recent days</h2>{HIST && <button type="button" onClick={() => go(HIST)}><b>View all</b></button>}</div>
           {recent.map((r) => <div className="ln" key={r.date} style={{ marginTop: 8, padding: '7px 4px' }}><span className="circ dark" style={{ width: 42, height: 42, font: '500 16px PJ' }}>{r.day}</span>
             <div><b>{r.in} to {r.out}</b><small>{r.place}</small></div><div className="r"><b>{r.hours} h</b><small>{r.status}</small></div></div>)}
           {!hist && <div className="skel" style={{ height: 150, marginTop: 10 }} />}</div>
@@ -261,6 +266,7 @@ function Profile({ v }) {
     </View>);
 }
 
+export const MyDay = Home;
 const SCREENS = { '/me': Home, '/me/leave': Leave, '/me/history': History, '/me/profile': Profile };
 export default function EmployeeApp() {
   useEffect(() => { warm('e.hist.', () => api.hr.history()); return () => { cache = null; }; }, []);

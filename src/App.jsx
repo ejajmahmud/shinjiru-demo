@@ -18,6 +18,7 @@ const EmployeeApp = lazy(() => import('./glass/Employee.jsx'));
 const ResellerApp = lazy(() => import('./glass/Reseller.jsx'));
 const GLASS = { client: ClientApp, employee: EmployeeApp, reseller: ResellerApp };
 const StaffApp = lazy(() => import('./glass/Staff.jsx'));
+const InvoiceView = lazy(() => import('./pages/InvoiceView.jsx'));
 // Staff roles get the phone app on phones and the console on wider screens.
 function usePhone() {
   const q = '(max-width: 767px)'; const [on, set] = useState(() => window.matchMedia(q).matches);
@@ -93,6 +94,7 @@ export default function App() {
   // Clients, employees and resellers get the concept app for every screen after sign-in.
   const phone = usePhone();
   if (!ready) return <Splash />;
+  if (client && pathname.startsWith('/invoice/')) return <Suspense fallback={<Splash />}><Routes><Route path="/invoice/:id" element={<InvoiceView />} /></Routes></Suspense>;
   if (client && ROLE_KIND[role] === 'console') {
     const inApp = pathname === '/m' || pathname.startsWith('/m/');
     if (phone && inApp) return <Suspense fallback={<Splash />}><StaffApp /></Suspense>;

@@ -1,6 +1,6 @@
 // Clearly-labelled SAMPLE data for the staff-facing consoles (Admin, C-level,
 // Support, Sales, Marketing, Billing). None of this is real customer or
-// employee data — staff names here are fictional, not Shinjiru's real team.
+// employee data - staff names here are fictional, not Shinjiru's real team.
 
 // ---- Operations overview (mirrors the WHMCS admin dashboard) ----------------
 export const opsOverview = {
@@ -48,7 +48,7 @@ export const staffOnline = [
 // ---- Support ticket queue (mirrors the 247LiveSupport desk) -----------------
 export const ticketQueue = [
   {
-    id: 121181, ref: '#89120742', subject: 'Colocation Pricing & Business Partnership — Malaysia',
+    id: 121181, ref: '#89120742', subject: 'Colocation Pricing & Business Partnership - Malaysia',
     group: 'Sales Support - Local', owner: 'Priya N.', state: 'Assigned', priority: 'Standard',
     requester: 'Paul (Amano Malaysia)', channel: 'Email', updated: '2m', created: '2026-12-25 18:25',
     tags: ['ai-rnd-draft', 'colocation'], unread: true,
@@ -58,25 +58,25 @@ export const ticketQueue = [
     ],
   },
   {
-    id: 121180, ref: '#89122052', subject: 'BERMINAT NAK LANGGAN — pakej hosting bisnes',
+    id: 121180, ref: '#89122052', subject: 'BERMINAT NAK LANGGAN - pakej hosting bisnes',
     group: 'Sales Support - Local', owner: 'Unassigned', state: 'New', priority: 'High',
     requester: 'Nurul A.', channel: 'WhatsApp', updated: '6m', created: '2026-12-28 11:02',
     tags: ['lead'], unread: true,
     messages: [{ from: 'Nurul A.', side: 'in', at: '2026-12-28 11:02', body: 'Saya berminat nak langgan pakej hosting untuk kedai online. Boleh bagi quotation?' }],
   },
   {
-    id: 121176, ref: '#89122884', subject: 'Enquiry — Microsoft 365 seat add-on',
+    id: 121176, ref: '#89122884', subject: 'Enquiry - Microsoft 365 seat add-on',
     group: 'Technical Support', owner: 'Daniel T.', state: 'Open', priority: 'Standard',
     requester: 'GUSSMANN Integrated', channel: 'Portal', updated: '18m', created: '2026-12-28 09:40',
     tags: [], unread: false,
     messages: [{ from: 'GUSSMANN Integrated', side: 'in', at: '2026-12-28 09:40', body: 'We need to add 12 Microsoft 365 Business seats to our existing tenant. What is the pro-rated cost?' }],
   },
   {
-    id: 121160, ref: '#89106626', subject: 'Re: Quotation request — dedicated server',
+    id: 121160, ref: '#89106626', subject: 'Re: Quotation request - dedicated server',
     group: 'Sales Support - Local', owner: 'Priya N.', state: 'Pending', priority: 'Standard',
     requester: 'Nexcode Sdn Bhd', channel: 'Email', updated: '42m', created: '2026-12-27 16:12',
     tags: ['quote-sent'], unread: false,
-    messages: [{ from: 'Nexcode Sdn Bhd', side: 'in', at: '2026-12-27 16:12', body: 'Following up on the dedicated server quote — can you confirm the DDoS protection tier included?' }],
+    messages: [{ from: 'Nexcode Sdn Bhd', side: 'in', at: '2026-12-27 16:12', body: 'Following up on the dedicated server quote - can you confirm the DDoS protection tier included?' }],
   },
   {
     id: 121142, ref: '#89098120', subject: 'VPS reboot not completing',
@@ -86,7 +86,7 @@ export const ticketQueue = [
     messages: [{ from: 'Amano IT Support', side: 'in', at: '2026-12-28 08:05', body: 'Our VPS is stuck on reboot for 20 minutes. Production is down. Please help urgently.' }],
   },
   {
-    id: 121100, ref: '#89090011', subject: 'Invoice #20390 — payment not reflected',
+    id: 121100, ref: '#89090011', subject: 'Invoice #20390 - payment not reflected',
     group: 'Billing', owner: 'Faiz M.', state: 'Answered', priority: 'Standard',
     requester: 'Demo Sdn. Bhd.', channel: 'Portal', updated: '3h', created: '2026-12-27 10:22',
     tags: ['payment'], unread: false,
@@ -112,7 +112,7 @@ export const salesPipeline = {
   currency: 'MYR',
 };
 
-// ---- Clients 360 — unified directory across billing + support (SAMPLE) ------
+// ---- Clients 360 - unified directory across billing + support (SAMPLE) ------
 export const clientsDirectory = [
   {
     id: 1024, name: 'Demo User', company: 'Demo Sdn. Bhd.', email: 'demo@example.com',
@@ -120,7 +120,7 @@ export const clientsDirectory = [
     mrr: 127, ltv: 4820, currency: 'MYR', health: 'Good',
     services: [
       { name: 'Business Web Hosting', status: 'Active', nextdue: '2027-02-11', amount: 180, cycle: 'Annually' },
-      { name: 'Cloud VPS — 4GB', status: 'Active', nextdue: '2027-01-15', amount: 95, cycle: 'Monthly' },
+      { name: 'Cloud VPS - 4GB', status: 'Active', nextdue: '2027-01-15', amount: 95, cycle: 'Monthly' },
       { name: 'Microsoft 365 Business', status: 'Suspended', nextdue: '2026-12-01', amount: 32, cycle: 'Monthly' },
     ],
     invoices: [
@@ -129,13 +129,13 @@ export const clientsDirectory = [
       { id: 20288, date: '2026-10-11', total: 180, status: 'Paid' },
     ],
     tickets: [
-      { ref: '#89090011', subject: 'Invoice #20390 — payment not reflected', status: 'Answered', updated: '3h' },
+      { ref: '#89090011', subject: 'Invoice #20390 - payment not reflected', status: 'Answered', updated: '3h' },
       { ref: 'SJR-7781', subject: 'VPS reboot request', status: 'Closed', updated: '8d' },
     ],
     timeline: [
       { at: '3h', kind: 'ticket', text: 'Opened billing ticket #89090011' },
       { at: '2d', kind: 'invoice', text: 'Invoice #20451 generated (MYR 127.00)' },
-      { at: '27d', kind: 'service', text: 'Microsoft 365 Business suspended — overdue' },
+      { at: '27d', kind: 'service', text: 'Microsoft 365 Business suspended - overdue' },
     ],
   },
   {
@@ -143,7 +143,7 @@ export const clientsDirectory = [
     phone: '+60 3-7788 1200', status: 'Active', since: '2019-08-02', country: 'MY',
     mrr: 2450, ltv: 98200, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Colocation — 1 Rack', status: 'Active', nextdue: '2027-06-30', amount: 2200, cycle: 'Monthly' },
+      { name: 'Colocation - 1 Rack', status: 'Active', nextdue: '2027-06-30', amount: 2200, cycle: 'Monthly' },
       { name: 'Dedicated Bandwidth 1Gbps', status: 'Active', nextdue: '2027-06-30', amount: 250, cycle: 'Monthly' },
     ],
     invoices: [
@@ -172,12 +172,12 @@ export const clientsDirectory = [
       { id: 20340, date: '2026-11-02', total: 640, status: 'Overdue' },
     ],
     tickets: [
-      { ref: '#89122884', subject: 'Enquiry — Microsoft 365 seat add-on', status: 'Open', updated: '18m' },
+      { ref: '#89122884', subject: 'Enquiry - Microsoft 365 seat add-on', status: 'Open', updated: '18m' },
     ],
     timeline: [
       { at: '18m', kind: 'ticket', text: 'Requested 12 additional M365 seats' },
       { at: '2d', kind: 'invoice', text: 'Invoice #20340 went overdue' },
-      { at: '40d', kind: 'risk', text: 'Flagged at-risk — 2 late payments' },
+      { at: '40d', kind: 'risk', text: 'Flagged at-risk - 2 late payments' },
     ],
   },
   {
@@ -185,15 +185,15 @@ export const clientsDirectory = [
     phone: '+60 3-5566 7788', status: 'Active', since: '2020-05-30', country: 'MY',
     mrr: 1180, ltv: 54300, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Dedicated Server — E-2388G', status: 'Active', nextdue: '2027-03-10', amount: 980, cycle: 'Monthly' },
-      { name: 'DDoS Protection — Advanced', status: 'Active', nextdue: '2027-03-10', amount: 200, cycle: 'Monthly' },
+      { name: 'Dedicated Server - E-2388G', status: 'Active', nextdue: '2027-03-10', amount: 980, cycle: 'Monthly' },
+      { name: 'DDoS Protection - Advanced', status: 'Active', nextdue: '2027-03-10', amount: 200, cycle: 'Monthly' },
     ],
     invoices: [
       { id: 20466, date: '2026-12-01', total: 1180, status: 'Paid' },
       { id: 20358, date: '2026-11-01', total: 1180, status: 'Paid' },
     ],
     tickets: [
-      { ref: '#89106626', subject: 'Re: Quotation request — dedicated server', status: 'Pending', updated: '42m' },
+      { ref: '#89106626', subject: 'Re: Quotation request - dedicated server', status: 'Pending', updated: '42m' },
     ],
     timeline: [
       { at: '42m', kind: 'ticket', text: 'Follow-up on dedicated server quote' },
@@ -206,7 +206,7 @@ export const clientsDirectory = [
     phone: '+60 3-9012 3344', status: 'Active', since: '2023-07-11', country: 'MY',
     mrr: 890, ltv: 15600, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Reseller Hosting — Pro', status: 'Active', nextdue: '2027-02-01', amount: 690, cycle: 'Monthly' },
+      { name: 'Reseller Hosting - Pro', status: 'Active', nextdue: '2027-02-01', amount: 690, cycle: 'Monthly' },
       { name: 'WHM/cPanel Licenses ×10', status: 'Active', nextdue: '2027-02-01', amount: 200, cycle: 'Monthly' },
     ],
     invoices: [
@@ -223,17 +223,17 @@ export const clientsDirectory = [
     phone: '+60 11-2345 6789', status: 'Suspended', since: '2024-02-28', country: 'MY',
     mrr: 0, ltv: 1240, currency: 'MYR', health: 'Churn risk',
     services: [
-      { name: 'Cloud VPS — 8GB', status: 'Suspended', nextdue: '2026-11-28', amount: 160, cycle: 'Monthly' },
+      { name: 'Cloud VPS - 8GB', status: 'Suspended', nextdue: '2026-11-28', amount: 160, cycle: 'Monthly' },
     ],
     invoices: [
       { id: 20452, date: '2026-11-28', total: 160, status: 'Overdue' },
     ],
     tickets: [
-      { ref: '#89122052', subject: 'BERMINAT NAK LANGGAN — pakej hosting', status: 'New', updated: '6m' },
+      { ref: '#89122052', subject: 'BERMINAT NAK LANGGAN - pakej hosting', status: 'New', updated: '6m' },
     ],
     timeline: [
       { at: '6m', kind: 'ticket', text: 'New sales enquiry (WhatsApp)' },
-      { at: '30d', kind: 'risk', text: 'Service suspended — invoice overdue' },
+      { at: '30d', kind: 'risk', text: 'Service suspended - invoice overdue' },
     ],
   },
 ];
@@ -251,9 +251,9 @@ export const billingOps = {
   collectionsSeries: [31, 28, 35, 40, 38, 44, 41, 47, 52, 49, 55, 58, 54, 61],
   // AR aging buckets
   aging: [
-    { bucket: '0–30 days', value: 21400 },
-    { bucket: '31–60 days', value: 9800 },
-    { bucket: '61–90 days', value: 4600 },
+    { bucket: '0-30 days', value: 21400 },
+    { bucket: '31-60 days', value: 9800 },
+    { bucket: '61-90 days', value: 4600 },
     { bucket: '90+ days', value: 2620 },
   ],
   // Payment method mix (share of collected value)
@@ -272,7 +272,7 @@ export const billingOps = {
     { id: 20461, client: 'Aaron Koh', company: 'Zeta Digital', date: '2026-12-01', duedate: '2026-12-15', total: 890, status: 'Paid', method: 'FPX' },
     { id: 20340, client: 'Lim Wei', company: 'GUSSMANN Integrated', date: '2026-11-02', duedate: '2026-11-16', total: 640, status: 'Overdue', method: 'FPX' },
     { id: 20358, client: 'Siti Noor', company: 'Nexcode Sdn Bhd', date: '2026-11-01', duedate: '2026-11-15', total: 1180, status: 'Paid', method: 'Card' },
-    { id: 20150, client: 'Demo User', company: 'Demo Sdn. Bhd.', date: '2026-09-01', duedate: '2026-09-15', total: 32, status: 'Cancelled', method: '—' },
+    { id: 20150, client: 'Demo User', company: 'Demo Sdn. Bhd.', date: '2026-09-01', duedate: '2026-09-15', total: 32, status: 'Cancelled', method: '-' },
   ],
   // Failed payments / dunning queue
   dunning: [
