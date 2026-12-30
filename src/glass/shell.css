@@ -160,3 +160,29 @@
 .gx .sheet > * { animation: none; }
 .gx .phone.open .sheet > * { animation: gxup .4s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: .08s; }
 .gx .scr h1.one { right: 16px; white-space: nowrap; font-size: 33px; }
+
+/* ---- Team calendar ---- */
+.gx .tcal { padding: 16px 14px 14px; }
+.gx .mnav { display: flex; align-items: center; gap: 6px; font: 500 14px PJ; white-space: nowrap; }
+.gx .mnav .circ { width: 32px; height: 32px; }
+.gx .cgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 14px; animation: gxup .35s cubic-bezier(.2, .7, .2, 1); }
+.gx .cgrid em { text-align: center; font-size: 11px; color: #6a5a5b; padding-bottom: 4px; }
+.gx .cgrid button { height: 46px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(120, 20, 26, .05); transition: transform .15s, background .2s; }
+.gx .cgrid button:active { transform: scale(.92); }
+.gx .cgrid button b { font: 500 15px/1 PJ; }
+.gx .cgrid button span { display: flex; gap: 3px; height: 6px; }
+.gx .cgrid .we { background: none; color: #8a7b7c; }
+.gx .cgrid .hol { background: rgba(26, 26, 26, .06); }
+.gx .cgrid .mine { box-shadow: inset 0 0 0 1.5px #D9141A; }
+.gx .cgrid .now { background: var(--gR); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 18px rgba(200, 10, 18, .3); }
+.gx .cgrid .now .dot { background: #fff !important; }
+.gx .ringdot { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #D9141A; display: inline-block; }
+.gx .who { margin: 14px 0 2px; }
+.gx .who .tk { border-top: 1px solid rgba(100, 20, 26, .14); padding: 11px 2px; }
+.gx .who small, .gx .who b { display: block; }
+/* The map and its caption stack inside their own card, so they stay under the bottom menu and sheets. */
+.gx .mapc, .gx .photo { isolation: isolate; }
+.gx .view nav { z-index: 6; }
+/* Small text inside light sheets was inheriting the white used on dark screens. */
+.gx .sheet.l small, .gx .sheet.l .muted { color: #4b3f40; }
+.gx .sheet:not(.l) small { color: rgba(255, 255, 255, .85); }

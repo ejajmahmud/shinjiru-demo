@@ -150,6 +150,35 @@ function Apply({ types, onDone }) {
     <p style={{ marginTop: 12 }}>{n1(asking)} {asking > 1 ? 'days' : 'day'}. {after < 0 ? 'More than your balance.' : `${n1(after)} left after this.`}</p>
     <Cta type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</Cta></form>);
 }
+// Who is off on one day: opened by tapping a date in the team calendar.
+function DaySheet({ day, rows, holiday }) {
+  const { close } = useGx(); const d = new Date(day + 'T00:00:00');
+  const off = rows.filter((r) => r.status === 'Approved').length, wait = rows.filter((r) => r.status === 'Applied').length;
+  return (<><X light /><h2>{d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+    <p>{holiday ? `${holiday}. ` : ''}{rows.length ? `${off} approved, ${wait} waiting for approval.` : [0, 6].includes(d.getDay()) ? 'Weekend. Nobody has leave booked.' : 'Everyone on your team is in.'}</p>
+    <div className="who">{rows.map((r, i) => (
+      <div className="tk" key={i}><Circ n="user" c={r.me ? 'red' : 'soft'} s={42} /><div><b>{r.name}</b><small>{r.type} · {dm(r.from)}{r.to !== r.from ? ` to ${dm(r.to)}` : ''}</small></div><span className={`pill sm ${TONE[r.status]}`}>{r.status}</span></div>))}</div>
+    <Cta c="white" onClick={close}>Close</Cta></>);
+}
+// Month calendar of the team's leave. Each date carries a dot per status.
+function TeamCal({ me, mine, typeName }) {
+  const { sheet } = useGx(); const now = new Date(); const [ym, setYm] = useState([now.getFullYear(), now.getMonth()]);
+  const [y, m] = ym; const first = (new Date(y, m, 1).getDay() + 6) % 7, len = new Date(y, m + 1, 0).getDate(); const today = iso(now);
+  const all = useMemo(() => [...me.teamLeave.map((l) => ({ ...l })), ...mine.map((l) => ({ name: 'You', me: true, type: typeName(l.key), from: l.from, to: l.to, status: l.status }))], [me, mine, typeName]);
+  const on = (k) => all.filter((l) => l.from <= k && l.to >= k);
+  const move = (n) => setYm(([yy, mm]) => { const d = new Date(yy, mm + n, 1); return [d.getFullYear(), d.getMonth()]; });
+  const offToday = on(today).filter((l) => l.status === 'Approved').length;
+  return (
+    <div className="wcard tcal"><div className="t"><div><h3>Team calendar</h3><small>{me.team} team · {offToday} off today</small></div>
+      <div className="mnav"><button type="button" className="circ soft" aria-label="Previous month" onClick={() => move(-1)}><Ic n="left" s={16} /></button><b>{new Date(y, m, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</b><button type="button" className="circ soft" aria-label="Next month" onClick={() => move(1)}><Ic n="right" s={16} /></button></div></div>
+      <div className="cgrid" key={y + '-' + m}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <em key={d}>{d}</em>)}{Array.from({ length: first }, (_, i) => <i key={'p' + i} />)}
+        {Array.from({ length: len }, (_, i) => { const k = `${y}-${pad(m + 1)}-${pad(i + 1)}`; const rows = on(k).filter((l) => l.status !== 'Cancelled' || l.me); const hol = me.holidays?.[k]; const we = (first + i) % 7 > 4;
+          const ap = rows.some((l) => l.status === 'Approved'), wt = rows.some((l) => l.status === 'Applied'), rj = rows.some((l) => l.status === 'Rejected'), mineOn = rows.some((l) => l.me && (l.status === 'Approved' || l.status === 'Applied'));
+          return (<button type="button" key={k} className={`${k === today ? 'now' : ''} ${we ? 'we' : ''} ${hol ? 'hol' : ''} ${mineOn ? 'mine' : ''}`} aria-label={`${i + 1}, ${rows.length} on leave`} onClick={() => sheet(<DaySheet day={k} rows={rows} holiday={hol} />)}>
+            <b>{i + 1}</b><span>{ap && <i className="dot" style={{ background: '#D9141A' }} />}{wt && <i className="dot" style={{ background: '#FF9F1C' }} />}{rj && !ap && !wt && <i className="dot" style={{ background: '#1A1A1A' }} />}{hol && <i className="dot" style={{ background: '#8b8b8b' }} />}</span></button>); })}</div>
+      <div className="legend"><span><i className="dot" style={{ background: '#D9141A' }} />Approved</span><span><i className="dot" style={{ background: '#FF9F1C' }} />Applied</span><span><i className="dot" style={{ background: '#8b8b8b' }} />Holiday</span><span><i className="ringdot" />Your leave</span></div>
+      <p className="muted" style={{ marginTop: 8, fontSize: 12.5 }}>Tap a date to see who is off.</p></div>);
+}
 function Leave({ v }) {
   const me = useMe(); const { sheet, close, toast } = useGx(); const [extra, setExtra] = useState([]); const [gone, setGone] = useState([]); const [f, setF] = useState('all');
   const year = new Date().getFullYear();
@@ -159,10 +188,6 @@ function Leave({ v }) {
   const types = me.leave.map((t) => { const taken = sum(t.key, 'Approved'), pending = sum(t.key, 'Applied'); return { ...t, taken, pending, balance: t.eligible - taken }; });
   const hero = types[0]; const applied = log.filter((l) => l.status === 'Applied').length;
   const name = (k) => types.find((t) => t.key === k)?.type || k;
-  const start = new Date(); start.setHours(0, 0, 0, 0); const cols = Array.from({ length: 14 }, (_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
-  const mates = [...new Set(me.teamLeave.map((l) => l.name))].filter((n) => me.teamLeave.some((l) => l.name === n && l.to >= iso(cols[0]) && l.from <= iso(cols[13]) && l.status !== 'Rejected'));
-  const cell = (n, d) => { const k = iso(d); const l = me.teamLeave.find((x) => x.name === n && x.from <= k && x.to >= k && (x.status === 'Approved' || x.status === 'Applied')); return l ? (l.status === 'Approved' ? 'a' : 'p') : [0, 6].includes(d.getDay()) ? 'we' : ''; };
-  const offToday = me.teamLeave.filter((l) => l.from <= iso(start) && l.to >= iso(start) && l.status === 'Approved').length;
   const open = (l) => sheet(<><X light /><h2>{name(l.key)}</h2><p><span className={`pill sm ${TONE[l.status]}`}>{l.status}</span></p>
     <KV rows={[['Request', l.id], ['From', dm(l.from)], ['To', dm(l.to)], ['Days', n1(l.days)], ...(l.reason ? [['Reason', l.reason]] : []), ...(l.note ? [['Manager note', l.note]] : [])]} />
     {l.status === 'Applied' ? <Cta a="ink" onClick={() => { setGone((g) => [...g, l.id]); close(); toast('Request cancelled'); }}>Cancel request</Cta> : <Cta c="white" onClick={close}>Close</Cta>}</>);
@@ -179,11 +204,7 @@ function Leave({ v }) {
         {types.slice(1).map((t) => (
           <div className="wcard" key={t.key}><div className="t"><div><h3>{t.type}</h3><small>{t.paid ? 'Paid' : 'Unpaid'} · {t.eligible} days a year</small></div><span className="pill soft sm">{n1(t.balance)} left</span></div>
             <i className="bar"><i style={{ width: Math.min(100, (t.taken / t.eligible) * 100) + '%' }} /></i><div className="t"><small>Taken {n1(t.taken)}</small><small>Applied {n1(t.pending)}</small></div></div>))}
-        <div className="wcard"><div className="t"><div><h3>Team calendar</h3><small>{me.team} team, next 14 days</small></div><span className="pill soft sm">{offToday} off today</span></div>
-          <div className="tg"><span />{cols.map((d, i) => <em key={i} className={i === 0 ? 'now' : ''}>{d.getDate()}</em>)}
-            {mates.map((n) => [<span key={n}>{n.split(' ')[0]}</span>, ...cols.map((d, i) => <i key={n + i} className={cell(n, d)} />)])}</div>
-          {!mates.length && <p className="muted" style={{ marginTop: 10 }}>Nobody on your team is off in the next two weeks.</p>}
-          <div className="legend"><span><i className="dot" style={{ background: '#D9141A' }} />Approved</span><span><i className="dot" style={{ background: '#FF9F1C' }} />Applied</span></div></div>
+        <TeamCal me={me} mine={log} typeName={name} />
         <div className="scrollx">{['all', 'Applied', 'Approved', 'Rejected', 'Cancelled'].map((s) => <button type="button" key={s} className={`pill sm ${f === s ? 'ink' : 'white'}`} aria-pressed={f === s} onClick={() => setF(s)}>{s === 'all' ? 'All requests' : s}</button>)}</div>
         {shown.map((l) => <button type="button" className="wcard tk" key={l.id} onClick={() => open(l)}><Circ n="cal" c="soft" s={44} /><div><b>{name(l.key)}</b><small>{dm(l.from)}{l.to !== l.from ? ` to ${dm(l.to)}` : ''} · {n1(l.days)} {l.days > 1 ? 'days' : 'day'}</small></div><span className={`pill sm ${TONE[l.status]}`}>{l.status}</span></button>)}
         {!shown.length && <div className="wcard empty">No requests here.</div>}
