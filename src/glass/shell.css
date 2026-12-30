@@ -159,3 +159,4 @@
 .gx .cta:hover .circ .ic, .gx .cta:active .circ .ic { transform: translate(2px, -2px); }
 .gx .sheet > * { animation: none; }
 .gx .phone.open .sheet > * { animation: gxup .4s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: .08s; }
+.gx .scr h1.one { right: 16px; white-space: nowrap; font-size: 33px; }

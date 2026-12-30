@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-CSg--O2x.js","./index-D5DTUAm8.js","./index-BPxkHCJW.css"])))=>i.map(i=>d[i]);
+import{aN as t,aO as a}from"./index-D5DTUAm8.js";var e;(function(r){r.Heavy="HEAVY",r.Medium="MEDIUM",r.Light="LIGHT"})(e||(e={}));var i;(function(r){r.Success="SUCCESS",r.Warning="WARNING",r.Error="ERROR"})(i||(i={}));const o=t("Haptics",{web:()=>a(()=>import("./web-CSg--O2x.js"),__vite__mapDeps([0,1,2]),import.meta.url).then(r=>new r.HapticsWeb)});export{o as Haptics,e as ImpactStyle,i as NotificationType};

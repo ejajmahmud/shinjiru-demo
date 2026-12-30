@@ -58,9 +58,9 @@ function Clients({ v }) {
   const total = L.reduce((n, c) => n + c.mrr, 0);
   return (
     <View v={v} light bg="light" nav="/reseller/clients">
-      <Head red cur="/reseller/clients" /><h1 style={{ top: 116 }}>Your<br />clients</h1>
-      <div className="chips" style={{ top: 212 }}><span className="pill ink sm">{rm(total)} a month</span>{off.length > 0 && <button type="button" className="pill amber sm" aria-pressed={f !== 'all'} onClick={() => setF(f === 'all' ? 'off' : 'all')}>{f === 'all' ? `${off.length} suspended` : `Show all ${L.length}`}</button>}</div>
-      <div className="flow" style={{ marginTop: 262 }}>
+      <Head red cur="/reseller/clients" /><h1 className="one" style={{ top: 116 }}>Your clients</h1>
+      <div className="chips" style={{ top: 172 }}><span className="pill ink sm">{rm(total)} a month</span>{off.length > 0 && <button type="button" className="pill amber sm" aria-pressed={f !== 'all'} onClick={() => setF(f === 'all' ? 'off' : 'all')}>{f === 'all' ? `${off.length} suspended` : `Show all ${L.length}`}</button>}</div>
+      <div className="flow" style={{ marginTop: 222 }}>
         {list && f === 'all' && !q && (
           <div className="photo edge" style={{ height: 196 }}><img src={IMG('silk.jpg')} alt="" style={{ objectPosition: '60% 60%' }} />
             <div className="panel" style={{ bottom: 10 }}><div className="rowp"><div><h3>{L.length} clients</h3><p>{L.length - off.length} active, {off.length} suspended</p></div><div className="big" style={{ fontSize: 19 }}>{rm(total)}<small>a month</small></div></div></div></div>)}
@@ -81,9 +81,9 @@ function Plans({ v }) {
   const rev = P.reduce((n, p) => n + p.price * p.accounts, 0), keep = P.reduce((n, p) => n + (p.price - p.cost) * p.accounts, 0);
   return (
     <View v={v} light bg="light" nav="/reseller/plans">
-      <Head red cur="/reseller/plans" /><h1 style={{ top: 116 }}>Your<br />plans</h1>
-      <div className="chips" style={{ top: 212 }}><span className="pill white sm">{P.length} plans</span><span className="pill ink sm">{rm(keep)} kept a month</span></div>
-      <div className="flow" style={{ marginTop: 272 }}>
+      <Head red cur="/reseller/plans" /><h1 className="one" style={{ top: 116 }}>Your plans</h1>
+      <div className="chips" style={{ top: 172 }}><span className="pill white sm">{P.length} plans</span><span className="pill ink sm">{rm(keep)} kept a month</span></div>
+      <div className="flow" style={{ marginTop: 232 }}>
         {!plans && <><div className="skel" style={{ height: 320 }} /><div className="skel" style={{ height: 150 }} /></>}
         {top && (
           <div className="photo edge" style={{ height: 344 }}><img src={IMG('clouds.jpg')} alt="" style={{ objectPosition: '50% 30%' }} /><span className="pill frost tag">{top.accounts} accounts</span>

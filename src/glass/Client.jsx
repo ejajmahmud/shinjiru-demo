@@ -58,11 +58,11 @@ function Services({ v }) {
   const monthly = svc.reduce((n, x) => n + Number(x.p) / x.m, 0);
   return (
     <View v={v} light bg="light" nav="/services">
-      <Head red cur="/services" /><h1 style={{ top: 116 }}>Your<br />services</h1>
-      <div className="chips" style={{ top: 212 }}>
+      <Head red cur="/services" /><h1 className="one" style={{ top: 116 }}>Your services</h1>
+      <div className="chips" style={{ top: 172 }}>
         <button type="button" className="pill white sm" onClick={() => { setAll(!all); toast(all ? 'Showing active services' : `Showing all ${svc.length} services`); }}>{all ? `All ${svc.length}` : 'Active'} <Ic n="chev" s={14} /></button>
         <span className="pill ink sm">MYR {money(monthly)} a month</span></div>
-      <div className="flow" style={{ marginTop: 272 }}>
+      <div className="flow" style={{ marginTop: 232 }}>
         {!ready && <><div className="skel" style={{ height: 384 }} /><div className="skel" style={{ height: 176 }} /></>}
         {big && (
           <div className="photo edge" style={{ height: 384 }}><img src={IMG('stack.jpg')} alt="" style={{ objectPosition: '50% 100%' }} /><span className="pill frost tag">{left(big.at)}</span>
@@ -131,11 +131,11 @@ function Domains({ v }) {
   const flip = (k) => setF(f === k ? 'all' : k);
   return (
     <View v={v} light bg="light" nav="/domains">
-      <Head red cur="/domains" /><h1 style={{ top: 116 }}>Your<br />domains</h1>
-      <div className="chips" style={{ top: 212 }}>
+      <Head red cur="/domains" /><h1 className="one" style={{ top: 116 }}>Your domains</h1>
+      <div className="chips" style={{ top: 172 }}>
         <button type="button" className={`pill sm ${f === 'bad' ? 'soft' : 'white'}`} aria-pressed={f === 'ok'} onClick={() => flip('ok')}>{f === 'ok' ? `Show all ${E.length}` : `${ok.length} of ${E.length} active`} <Ic n="chev" s={14} /></button>
         {bad.length > 0 && <button type="button" className="pill amber sm" aria-pressed={f === 'bad'} onClick={() => flip('bad')}>{f === 'bad' ? `Show all ${E.length}` : `${bad.length} ${bad.length > 1 ? 'need' : 'needs'} attention`}</button>}</div>
-      <div className="flow" style={{ marginTop: 262 }}>
+      <div className="flow" style={{ marginTop: 222 }}>
         {!ready && <><div className="skel" style={{ height: 184 }} /><div className="skel" style={{ height: 96 }} /></>}
         {f !== 'ok' && bad.map((x) => (
           <div className="photo rg" style={{ height: 184 }} key={x.k}><button type="button" className="hit" onClick={() => sheet(<DomSheet k={x.k} />)} aria-label={`${x.n} details`} />
@@ -168,8 +168,8 @@ export function Support({ v }) {
   const open = (t) => sheet(<><X light /><h2>{t.subject}</h2><KV rows={[['Ticket', t.tid], ['Team', t.team], ['Status', t.status]]} /><Cta c="white" onClick={close}>Close</Cta></>);
   return (
     <View v={v} light bg="light" nav="/support">
-      <Head red cur="/support" /><h1 style={{ top: 116 }}>Support<br />day and night</h1>
-      <div className="flow" style={{ marginTop: 212, gap: 8 }}>
+      <Head red cur="/support" /><h1 className="one" style={{ top: 116 }}>Support day and night</h1>
+      <div className="flow" style={{ marginTop: 172, gap: 8 }}>
         <div className="photo edge" style={{ height: 262, marginBottom: 2 }}><img src={IMG('hq.jpg')} alt="Shinjiru office building" style={{ objectPosition: '50% 0' }} />
           <div className="panel dk" style={{ bottom: 10 }}><b style={{ fontSize: 15 }}>24/7 phone, chat and tickets</b><Cta onClick={() => sheet(<NewTicket />)}>New support ticket</Cta></div></div>
         {!ready && <div className="skel" style={{ height: 68 }} />}
@@ -186,8 +186,8 @@ export function Profile({ v }) {
   const c = client || {};
   return (
     <View v={v} light bg="light">
-      <Head red cur="/profile" /><h1 style={{ top: 116 }}>Your<br />account</h1>
-      <div className="flow" style={{ marginTop: 212 }}>
+      <Head red cur="/profile" /><h1 className="one" style={{ top: 116 }}>Your account</h1>
+      <div className="flow" style={{ marginTop: 172 }}>
         <div className="wcard"><h3>{[c.firstname, c.lastname].filter(Boolean).join(' ')}</h3><small>{c.companyname}</small>
           <KV rows={[['Email', c.email || ''], ['Phone', c.phonenumber || ''], ['City', c.city || ''], ['Balance', 'MYR ' + money(c.credit)]].filter((r) => r[1])} /></div>
         {isNative && bio && <div className="wcard"><div className="t"><div><h3>App lock</h3><small>Ask for fingerprint or face to open</small></div><button type="button" className="sw" role="switch" aria-checked={lock} aria-label="App lock" onClick={flip} /></div></div>}

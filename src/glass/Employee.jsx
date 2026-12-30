@@ -154,7 +154,7 @@ function Leave({ v }) {
   const me = useMe(); const { sheet, close, toast } = useGx(); const [extra, setExtra] = useState([]); const [gone, setGone] = useState([]); const [f, setF] = useState('all');
   const year = new Date().getFullYear();
   const log = useMemo(() => (me ? [...extra, ...me.leaveLog].filter((l) => l.from.startsWith(String(year))).map((l) => (gone.includes(l.id) ? { ...l, status: 'Cancelled' } : l)) : []), [me, extra, gone, year]);
-  if (!me) return <View v={v} light bg="light" nav="/me/leave"><Head red cur="/me/leave" /><h1 style={{ top: 116 }}>Your<br />leave</h1><Skel top={262} h={190} /></View>;
+  if (!me) return <View v={v} light bg="light" nav="/me/leave"><Head red cur="/me/leave" /><h1 className="one" style={{ top: 116 }}>Your leave</h1><Skel top={222} h={190} /></View>;
   const sum = (k, st) => log.filter((l) => l.key === k && l.status === st).reduce((n, l) => n + l.days, 0);
   const types = me.leave.map((t) => { const taken = sum(t.key, 'Approved'), pending = sum(t.key, 'Applied'); return { ...t, taken, pending, balance: t.eligible - taken }; });
   const hero = types[0]; const applied = log.filter((l) => l.status === 'Applied').length;
@@ -169,9 +169,9 @@ function Leave({ v }) {
   const shown = log.filter((l) => f === 'all' || l.status === f).sort((a, b) => (a.from < b.from ? 1 : -1));
   return (
     <View v={v} light bg="light" nav="/me/leave">
-      <Head red cur="/me/leave" /><h1 style={{ top: 116 }}>Your<br />leave</h1>
-      <div className="chips" style={{ top: 212 }}><span className="pill white sm">{year}</span>{applied > 0 && <button type="button" className="pill amber sm" onClick={() => setF(f === 'Applied' ? 'all' : 'Applied')}>{applied} waiting for approval</button>}</div>
-      <div className="flow" style={{ marginTop: 262 }}>
+      <Head red cur="/me/leave" /><h1 className="one" style={{ top: 116 }}>Your leave</h1>
+      <div className="chips" style={{ top: 172 }}><span className="pill white sm">{year}</span>{applied > 0 && <button type="button" className="pill amber sm" onClick={() => setF(f === 'Applied' ? 'all' : 'Applied')}>{applied} waiting for approval</button>}</div>
+      <div className="flow" style={{ marginTop: 222 }}>
         <div className="photo edge" style={{ height: 372 }}><img src={IMG('calendar.jpg')} alt="" style={{ objectPosition: '50% 0' }} />
           <div className="panel" style={{ bottom: 10 }}><div className="row2"><Ring value={hero.balance} total={hero.eligible} size={78}><b>{n1(hero.balance)}</b><small>days left</small></Ring>
             <div><h3 style={{ position: 'static' }}>{hero.type}</h3><p style={{ position: 'static', marginTop: 4 }}>{n1(hero.taken)} taken, {n1(hero.pending)} applied, of {hero.eligible} this year.</p></div></div>
@@ -228,8 +228,8 @@ function Profile({ v }) {
   const c = client || {};
   return (
     <View v={v} light bg="light" nav="/me/profile">
-      <Head red cur="/me/profile" /><h1 style={{ top: 116 }}>Your<br />account</h1>
-      <div className="flow" style={{ marginTop: 212 }}>
+      <Head red cur="/me/profile" /><h1 className="one" style={{ top: 116 }}>Your account</h1>
+      <div className="flow" style={{ marginTop: 172 }}>
         <div className="wcard"><h3>{[c.firstname, c.lastname].filter(Boolean).join(' ')}</h3><small>{me ? `${me.team} team` : ''}</small>
           {me && <KV rows={[['Email', c.email || ''], ['Workplace', me.workplace], ['Hours', me.hours], ['Contract', `${dm(me.contract.from)} to ${new Date(me.contract.to).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`]].filter((r) => r[1])} />}</div>
         <div className="wcard tk"><Circ n="phone" c="soft" s={44} /><div><b>This phone is linked</b><small>Clock-ins are accepted from one phone only.</small></div><span className="pill soft sm">Linked</span></div>
