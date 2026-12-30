@@ -11,6 +11,7 @@ import * as biz from './demoBiz.js';
 import { salesFor } from './demoSales.js';
 import * as tickets from './tickets.js';
 import * as wadmin from './whmcsAdmin.js';
+import { securityHeaders, httpsOnly, rateLimit, isEmail, isIsoDate, isId, isNumericId, text, inRange } from './security.js';
 
 const TICKETS_LIVE = tickets.isTicketsLive();
 
@@ -32,7 +33,16 @@ const STAFF_ROLES = new Set(['support', 'sales', 'marketing', 'billing', 'hr', '
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-app.use(express.json());
+app.disable('x-powered-by');
+// Trust the proxy's client address only when told how many proxies sit in front.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+app.use(httpsOnly);
+app.use(securityHeaders);
+app.use(express.json({ limit: '20kb', strict: true, type: 'application/json' }));
+// Every API call is rate limited per address; sign-in far more tightly.
+app.use('/api/', rateLimit({ windowMs: 60_000, max: 300 }));
+const loginByIp = rateLimit({ windowMs: 15 * 60_000, max: 20, message: 'Too many sign-in attempts. Try again in a few minutes.' });
+const loginByEmail = rateLimit({ windowMs: 15 * 60_000, max: 8, key: (req) => 'e:' + String(req.body?.email || '').toLowerCase(), message: 'Too many sign-in attempts for this account. Try again in a few minutes.' });
 
 const LIVE = isLive();
 console.log(
@@ -45,7 +55,7 @@ console.log(
 function auth(req, res, next) {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   const session = verifySession(token);
-  if (!session) return res.status(401).json({ error: 'Not authenticated' });
+  if (!session || !ROLES[session.role]) return res.status(401).json({ error: 'Not authenticated' });
   req.session = session;
   next();
 }
@@ -55,6 +65,15 @@ function staffOnly(req, res, next) {
   if (!STAFF_ROLES.has(req.session.role)) return res.status(403).json({ error: 'Staff access required' });
   next();
 }
+
+// Guard that only the listed roles may pass. Access is decided here, on the
+// server; hiding a screen in the app is never the control.
+const only = (...roles) => (req, res, next) => (roles.includes(req.session.role) ? next() : res.status(403).json({ error: 'Not permitted for this role' }));
+const ACCESS = {
+  tickets: ['admin', 'clevel', 'support', 'sales', 'billing'], sales: ['admin', 'clevel', 'sales'], clients: ['admin', 'clevel', 'sales', 'billing'],
+  billing: ['admin', 'clevel', 'billing'], marketing: ['admin', 'clevel', 'marketing'], network: ['admin', 'clevel', 'support'],
+  people: ['hr', 'admin', 'clevel'], shifts: ['admin', 'clevel', 'hr', 'support'],
+};
 
 // Guard for the reseller portal (resellers, plus staff for oversight).
 function resellerOnly(req, res, next) {
@@ -75,9 +94,9 @@ app.get('/api/meta', (_req, res) => {
 });
 
 // --- login -------------------------------------------------------------------
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', loginByIp, loginByEmail, async (req, res) => {
   const { email, password } = req.body || {};
-  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+  if (!isEmail(email) || typeof password !== 'string' || !password || password.length > 256) return res.status(400).json({ error: 'Email and password required' });
 
   if (!LIVE) {
     // Demo mode: accept any credentials, return the demo client in the chosen role.
@@ -193,6 +212,7 @@ app.get('/api/invoices', auth, async (req, res) => {
 });
 
 app.get('/api/invoices/:id', auth, async (req, res) => {
+  if (!isNumericId(req.params.id)) return res.status(400).json({ error: 'Invalid invoice number' });
   const id = Number(req.params.id);
   if (req.session.demo) {
     const inv = demo.demoInvoices.find((i) => i.id === id);
@@ -250,7 +270,7 @@ app.get('/api/staff/overview', auth, staffOnly, async (req, res) => {
 });
 
 // Infrastructure / network node status.
-app.get('/api/staff/network', auth, staffOnly, (req, res) => {
+app.get('/api/staff/network', auth, only(...ACCESS.network), (req, res) => {
   res.json(staff.networkStatus);
 });
 
@@ -260,12 +280,13 @@ app.get('/api/staff/team', auth, staffOnly, (req, res) => {
 });
 
 // Support ticket queue + per-ticket stats (live desk when configured).
-app.get('/api/staff/tickets', auth, staffOnly, async (req, res) => {
+app.get('/api/staff/tickets', auth, only(...ACCESS.tickets), async (req, res) => {
   if (TICKETS_LIVE) { try { return res.json(await tickets.listTickets()); } catch { /* fall back */ } }
   res.json({ stats: staff.ticketStats, tickets: staff.ticketQueue.map(({ messages, ...t }) => t) });
 });
 
-app.get('/api/staff/tickets/:id', auth, staffOnly, async (req, res) => {
+app.get('/api/staff/tickets/:id', auth, only(...ACCESS.tickets), async (req, res) => {
+  if (!isNumericId(req.params.id)) return res.status(400).json({ error: 'Invalid ticket number' });
   if (TICKETS_LIVE) { try { return res.json(await tickets.getTicket(req.params.id)); } catch { /* fall back */ } }
   const t = staff.ticketQueue.find((x) => String(x.id) === String(req.params.id));
   if (!t) return res.status(404).json({ error: 'Not found' });
@@ -273,12 +294,14 @@ app.get('/api/staff/tickets/:id', auth, staffOnly, async (req, res) => {
 });
 
 // Sales pipeline.
-app.get('/api/staff/sales', auth, staffOnly, (req, res) => {
-  res.json(salesFor(req.query.year));
+app.get('/api/staff/sales', auth, only(...ACCESS.sales), (req, res) => {
+  const year = req.query.year;
+  if (year !== undefined && !/^20\d{2}$/.test(String(year))) return res.status(400).json({ error: 'Invalid year' });
+  res.json(salesFor(year));
 });
 
 // Clients 360 — directory (summaries) + full per-client profile.
-app.get('/api/staff/clients', auth, staffOnly, async (req, res) => {
+app.get('/api/staff/clients', auth, only(...ACCESS.clients), async (req, res) => {
   if (LIVE) { try { return res.json(await wadmin.getClientsLive()); } catch { /* fall back */ } }
   res.json(staff.clientsDirectory.map(({ services, invoices, tickets: ct, timeline, ...c }) => ({
     ...c,
@@ -288,7 +311,8 @@ app.get('/api/staff/clients', auth, staffOnly, async (req, res) => {
   })));
 });
 
-app.get('/api/staff/clients/:id', auth, staffOnly, async (req, res) => {
+app.get('/api/staff/clients/:id', auth, only(...ACCESS.clients), async (req, res) => {
+  if (!isNumericId(req.params.id)) return res.status(400).json({ error: 'Invalid client number' });
   if (LIVE) {
     try {
       const c = await wadmin.getClientLive(req.params.id);
@@ -303,14 +327,14 @@ app.get('/api/staff/clients/:id', auth, staffOnly, async (req, res) => {
 
 // Billing operations (finance view across WHMCS). Live invoices + computed
 // outstanding/aging when configured; collections/methods/dunning illustrative.
-app.get('/api/staff/billing', auth, staffOnly, async (req, res) => {
+app.get('/api/staff/billing', auth, only(...ACCESS.billing), async (req, res) => {
   const out = { ...staff.billingOps };
   if (LIVE) { try { Object.assign(out, await wadmin.getBillingLive()); } catch { /* keep demo */ } }
   res.json(out);
 });
 
 // Marketing (campaigns, funnel, channels, coupons).
-app.get('/api/staff/marketing', auth, staffOnly, (req, res) => {
+app.get('/api/staff/marketing', auth, only(...ACCESS.marketing), (req, res) => {
   res.json(staff.marketing);
 });
 
@@ -323,6 +347,7 @@ app.get('/api/reseller/clients', auth, resellerOnly, (req, res) => {
   res.json(reseller.resellerClients.map(({ services, invoices, ...c }) => ({ ...c, serviceCount: services.length })));
 });
 app.get('/api/reseller/clients/:id', auth, resellerOnly, (req, res) => {
+  if (!isNumericId(req.params.id)) return res.status(400).json({ error: 'Invalid client number' });
   const c = reseller.resellerClients.find((x) => String(x.id) === String(req.params.id));
   if (!c) return res.status(404).json({ error: 'Not found' });
   res.json(c);
@@ -348,13 +373,17 @@ function empOnly(req, res, next) {
   if (req.session.role !== 'employee' && !STAFF_ROLES.has(req.session.role)) return res.status(403).json({ error: 'Staff access required' });
   next();
 }
-app.get('/api/hr/me', auth, empOnly, (req, res) => res.json({ ...hr.myHr, office: hr.office, locations: hr.locations, today: myAttendance[req.session.email] || { in: null, out: null } }));
-app.get('/api/hr/history', auth, empOnly, (req, res) => res.json(hr.buildHistory(req.query.month)));
+app.get('/api/hr/me', auth, empOnly, (req, res) => res.json({ ...hr.myHr, office: hr.office, locations: hr.locations, today: myAttendance[String(req.session.email).toLowerCase().slice(0, 254)] || { in: null, out: null } }));
+app.get('/api/hr/history', auth, empOnly, (req, res) => {
+  const month = req.query.month;
+  if (month !== undefined && !/^20\d{2}-(0[1-9]|1[0-2])$/.test(String(month))) return res.status(400).json({ error: 'Invalid month' });
+  res.json(hr.buildHistory(month));
+});
 
-app.get('/api/hr/employees', auth, staffOnly, (req, res) => res.json(hr.employees));
+app.get('/api/hr/employees', auth, only(...ACCESS.people), (req, res) => res.json(hr.employees));
 
 app.get('/api/hr/attendance', auth, empOnly, (req, res) => {
-  res.json({ office: hr.office, locations: hr.locations, me: myAttendance[req.session.email] || { in: null, out: null }, log: hr.attendanceLog, trend: hr.attendanceTrend });
+  res.json({ office: hr.office, locations: hr.locations, me: myAttendance[String(req.session.email).toLowerCase().slice(0, 254)] || { in: null, out: null }, log: hr.attendanceLog, trend: hr.attendanceTrend });
 });
 
 // Clock in/out. The browser sends its position; the server measures the
@@ -362,23 +391,32 @@ app.get('/api/hr/attendance', auth, empOnly, (req, res) => {
 app.post('/api/hr/attendance/clock', auth, empOnly, (req, res) => {
   const { type, lat, lng, accuracy, place } = req.body || {};
   if (!['in', 'out'].includes(type)) return res.status(400).json({ error: 'type must be in or out' });
-  if (typeof lat !== 'number' || typeof lng !== 'number') return res.status(400).json({ error: 'Location is required to clock in or out' });
-  const rec = myAttendance[req.session.email] || { in: null, out: null };
+  if (!inRange(lat, -90, 90) || !inRange(lng, -180, 180)) return res.status(400).json({ error: 'Location is required to clock in or out' });
+  if (accuracy !== undefined && !inRange(accuracy, 0, 100000)) return res.status(400).json({ error: 'Invalid accuracy' });
+  if (place !== undefined && !hr.locations.some((l) => l.name === place)) return res.status(400).json({ error: 'Unknown work location' });
+  const who = String(req.session.email).toLowerCase().slice(0, 254);
+  if (!myAttendance[who] && Object.keys(myAttendance).length >= 5000) return res.status(503).json({ error: 'Attendance store is full' });
+  const rec = myAttendance[who] || { in: null, out: null };
+  if (type === 'out' && !rec.in) return res.status(409).json({ error: 'Clock in before clocking out' });
   rec[type] = hr.clockRecord({ lat, lng, accuracy, place });
-  myAttendance[req.session.email] = rec;
+  myAttendance[who] = rec;
   res.json({ me: rec, office: hr.office });
 });
 
 app.get('/api/hr/leave', auth, empOnly, (req, res) => res.json(hr.leave));
 app.post('/api/hr/leave', auth, empOnly, (req, res) => {
   const { type, from, to, reason } = req.body || {};
-  if (!type || !from || !to) return res.status(400).json({ error: 'Type and dates are required' });
+  if (!hr.myHr.leave.some((l) => l.type === type)) return res.status(400).json({ error: 'Unknown leave type' });
+  if (!isIsoDate(from) || !isIsoDate(to) || to < from) return res.status(400).json({ error: 'Type and dates are required' });
   const days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 86400000) + 1);
-  const row = { id: `L-${1045 + hr.leave.requests.length}`, name: myName(req), type, from, to, days, status: 'Applied', reason: reason || '' };
+  if (days > 90) return res.status(400).json({ error: 'A request can cover at most 90 days' });
+  if (hr.leave.requests.length >= 2000) return res.status(503).json({ error: 'Leave store is full' });
+  const row = { id: `L-${1045 + hr.leave.requests.length}`, name: myName(req), type, from, to, days, status: 'Applied', reason: text(reason, 200) };
   hr.leave.requests.unshift(row);
   res.json(row);
 });
-app.post('/api/hr/leave/:id/decision', auth, staffOnly, (req, res) => {
+app.post('/api/hr/leave/:id/decision', auth, only(...ACCESS.people), (req, res) => {
+  if (!isId(req.params.id)) return res.status(400).json({ error: 'Invalid request number' });
   const row = hr.leave.requests.find((r) => r.id === req.params.id);
   if (!row) return res.status(404).json({ error: 'Not found' });
   if (!['Approved', 'Rejected'].includes(req.body?.status)) return res.status(400).json({ error: 'Invalid status' });
@@ -386,17 +424,16 @@ app.post('/api/hr/leave/:id/decision', auth, staffOnly, (req, res) => {
   res.json(row);
 });
 
-app.get('/api/hr/shifts', auth, staffOnly, (req, res) => res.json(hr.shifts));
+app.get('/api/hr/shifts', auth, only(...ACCESS.shifts), (req, res) => res.json(hr.shifts));
 app.get('/api/hr/payroll', auth, staffOnly, (req, res) => {
   if (!['hr', 'admin', 'clevel'].includes(req.session.role)) return res.status(403).json({ error: 'Payroll is restricted' });
   res.json(hr.payroll);
 });
 app.get('/api/hr/claims', auth, staffOnly, (req, res) => res.json(hr.claims));
 app.get('/api/hr/announcements', auth, staffOnly, (req, res) => res.json(hr.announcements));
-app.get('/api/hr/assets', auth, staffOnly, (req, res) => res.json(hr.assets));
+app.get('/api/hr/assets', auth, only(...ACCESS.people), (req, res) => res.json(hr.assets));
 
 // Business modules (sample data).
-const only = (...roles) => (req, res, next) => (roles.includes(req.session.role) ? next() : res.status(403).json({ error: 'Not permitted for this role' }));
 app.get('/api/biz/recruitment', auth, only('hr', 'admin', 'clevel'), (req, res) => res.json(biz.recruitment));
 app.get('/api/biz/performance', auth, only('hr', 'admin', 'clevel'), (req, res) => res.json(biz.performance));
 app.get('/api/biz/projects', auth, staffOnly, (req, res) => res.json(biz.projects));
@@ -405,6 +442,9 @@ app.get('/api/biz/datacentre', auth, only('admin', 'clevel', 'support'), (req, r
 app.get('/api/biz/procurement', auth, only('admin', 'clevel', 'billing', 'hr'), (req, res) => res.json(biz.procurement));
 app.get('/api/biz/approvals', auth, only('admin', 'clevel', 'hr', 'billing'), (req, res) => res.json(biz.approvals));
 app.get('/api/biz/reports', auth, only('admin', 'clevel'), (req, res) => res.json(biz.reports));
+
+// Unknown API routes, and a final handler so no error ever returns a stack trace.
+app.use('/api/', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // --- serve built frontend in production --------------------------------------
 const dist = path.join(__dirname, '..', 'dist');
@@ -423,6 +463,13 @@ function publicClient(c = {}) {
     credit: c.credit, currency: c.currency_code || c.currency || 'MYR', status: c.status,
   };
 }
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err?.type === 'entity.too.large' ? 413 : err?.type === 'entity.parse.failed' || err?.status === 400 ? 400 : 500;
+  if (status === 500) console.error('[shinjiru] request failed:', err?.message);
+  res.status(status).json({ error: status === 413 ? 'Request too large' : status === 400 ? 'Malformed request' : 'Something went wrong' });
+});
 
 const PORT = process.env.PORT || 8787;
 app.listen(PORT, () => console.log(`[shinjiru] API on http://localhost:${PORT}`));

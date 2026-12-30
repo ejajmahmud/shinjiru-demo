@@ -84,7 +84,7 @@ export default function Tickets() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>Queue make-up</CardTitle><CardDescription>{data.tickets.length} tickets in the queue</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Queue make-up</CardTitle><CardDescription>The {data.tickets.length} most recent of {data.stats.waiting} waiting</CardDescription></CardHeader>
             <CardContent className="grid gap-4">
               {[['By state', byState], ['By priority', byPrio]].map(([label, parts]) => (
                 <div key={label} className="grid gap-2">

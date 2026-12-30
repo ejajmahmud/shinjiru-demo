@@ -24,23 +24,23 @@ export const resellerOverview = {
 
 export const resellerClients = [
   { id: 5001, name: 'Hafiz A.', company: 'Kopi Haus', email: 'hafiz@kopihaus.my', status: 'Active', plan: 'Starter', since: '2024-04-12', mrr: 45,
-    services: [{ name: 'Starter Hosting', status: 'Active', nextdue: '2026-01-12', amount: 45, cycle: 'Monthly' }],
-    invoices: [{ id: 'R-3012', date: '2025-12-01', total: 45, status: 'Paid' }] },
+    services: [{ name: 'Starter Hosting', status: 'Active', nextdue: '2027-01-12', amount: 45, cycle: 'Monthly' }],
+    invoices: [{ id: 'R-3012', date: '2026-12-01', total: 45, status: 'Paid' }] },
   { id: 5002, name: 'Mei Ling', company: 'Bloom Florist', email: 'mei@bloom.my', status: 'Active', plan: 'Business', since: '2023-11-02', mrr: 120,
-    services: [{ name: 'Business Hosting', status: 'Active', nextdue: '2026-02-02', amount: 90, cycle: 'Monthly' }, { name: 'SSL Wildcard', status: 'Active', nextdue: '2026-02-02', amount: 30, cycle: 'Monthly' }],
-    invoices: [{ id: 'R-3009', date: '2025-12-01', total: 120, status: 'Paid' }, { id: 'R-2990', date: '2025-11-01', total: 120, status: 'Paid' }] },
+    services: [{ name: 'Business Hosting', status: 'Active', nextdue: '2027-02-02', amount: 90, cycle: 'Monthly' }, { name: 'SSL Wildcard', status: 'Active', nextdue: '2027-02-02', amount: 30, cycle: 'Monthly' }],
+    invoices: [{ id: 'R-3009', date: '2026-12-01', total: 120, status: 'Paid' }, { id: 'R-2990', date: '2026-11-01', total: 120, status: 'Paid' }] },
   { id: 5003, name: 'Arun K.', company: 'Spice Route', email: 'arun@spiceroute.my', status: 'Suspended', plan: 'Starter', since: '2024-07-21', mrr: 0,
-    services: [{ name: 'Starter Hosting', status: 'Suspended', nextdue: '2025-12-01', amount: 45, cycle: 'Monthly' }],
-    invoices: [{ id: 'R-3001', date: '2025-11-28', total: 45, status: 'Overdue' }] },
+    services: [{ name: 'Starter Hosting', status: 'Suspended', nextdue: '2026-12-01', amount: 45, cycle: 'Monthly' }],
+    invoices: [{ id: 'R-3001', date: '2026-11-28', total: 45, status: 'Overdue' }] },
   { id: 5004, name: 'Sofia R.', company: 'Studio Lumen', email: 'sofia@lumen.studio', status: 'Active', plan: 'Business', since: '2022-09-15', mrr: 160,
-    services: [{ name: 'Business Hosting', status: 'Active', nextdue: '2026-01-15', amount: 90, cycle: 'Monthly' }, { name: 'Cloud VPS — 2GB', status: 'Active', nextdue: '2026-01-15', amount: 70, cycle: 'Monthly' }],
-    invoices: [{ id: 'R-3015', date: '2025-12-01', total: 160, status: 'Unpaid' }] },
+    services: [{ name: 'Business Hosting', status: 'Active', nextdue: '2027-01-15', amount: 90, cycle: 'Monthly' }, { name: 'Cloud VPS — 2GB', status: 'Active', nextdue: '2027-01-15', amount: 70, cycle: 'Monthly' }],
+    invoices: [{ id: 'R-3015', date: '2026-12-01', total: 160, status: 'Unpaid' }] },
   { id: 5005, name: 'Daniel W.', company: 'Trek Gear', email: 'dan@trekgear.my', status: 'Active', plan: 'Pro', since: '2023-02-08', mrr: 240,
-    services: [{ name: 'Pro Hosting', status: 'Active', nextdue: '2026-03-08', amount: 180, cycle: 'Monthly' }, { name: 'Daily Backup', status: 'Active', nextdue: '2026-03-08', amount: 60, cycle: 'Monthly' }],
-    invoices: [{ id: 'R-3018', date: '2025-12-01', total: 240, status: 'Paid' }] },
+    services: [{ name: 'Pro Hosting', status: 'Active', nextdue: '2027-03-08', amount: 180, cycle: 'Monthly' }, { name: 'Daily Backup', status: 'Active', nextdue: '2027-03-08', amount: 60, cycle: 'Monthly' }],
+    invoices: [{ id: 'R-3018', date: '2026-12-01', total: 240, status: 'Paid' }] },
   { id: 5006, name: 'Priya M.', company: 'Little Readers', email: 'priya@littlereaders.my', status: 'Active', plan: 'Starter', since: '2025-01-30', mrr: 45,
-    services: [{ name: 'Starter Hosting', status: 'Active', nextdue: '2026-01-30', amount: 45, cycle: 'Monthly' }],
-    invoices: [{ id: 'R-3020', date: '2025-12-01', total: 45, status: 'Paid' }] },
+    services: [{ name: 'Starter Hosting', status: 'Active', nextdue: '2027-01-30', amount: 45, cycle: 'Monthly' }],
+    invoices: [{ id: 'R-3020', date: '2026-12-01', total: 45, status: 'Paid' }] },
 ];
 
 export const resellerPlans = [
@@ -60,9 +60,9 @@ export const resellerEarnings = {
   // 6-month margin trend (MYR)
   series: [2120, 2250, 2190, 2380, 2480, 2610],
   payouts: [
-    { id: 'PO-241', date: '2025-12-01', amount: 2480, status: 'Paid', method: 'Bank transfer' },
-    { id: 'PO-233', date: '2025-11-01', amount: 2380, status: 'Paid', method: 'Bank transfer' },
-    { id: 'PO-225', date: '2025-10-01', amount: 2190, status: 'Paid', method: 'Bank transfer' },
+    { id: 'PO-241', date: '2026-12-01', amount: 2480, status: 'Paid', method: 'Bank transfer' },
+    { id: 'PO-233', date: '2026-11-01', amount: 2380, status: 'Paid', method: 'Bank transfer' },
+    { id: 'PO-225', date: '2026-10-01', amount: 2190, status: 'Paid', method: 'Bank transfer' },
     { id: 'PO-250', date: '2026-01-01', amount: 2610, status: 'Pending', method: 'Bank transfer' },
   ],
 };

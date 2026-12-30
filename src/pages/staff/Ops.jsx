@@ -61,7 +61,7 @@ export default function Ops() {
   const [range, setRange] = useState('14d');
 
   useEffect(() => {
-    Promise.all([api.staff.overview(), api.staff.network(), api.staff.team()])
+    Promise.all([api.staff.overview(), api.staff.network().catch(() => []), api.staff.team().catch(() => [])])
       .then(([ov, n, t]) => { setO(ov); setNet(n); setTeam(t); })
       .catch(() => {});
   }, []);
@@ -135,7 +135,7 @@ export default function Ops() {
           <CardContent className="grid gap-4">
             <div className="flex items-center gap-4">
               <Ring value={up} total={net.length || 1} color={up === net.length ? '#059669' : '#d97706'} size={88} stroke={9}><p className="text-xl leading-none font-semibold tabular-nums">{up}<span className="text-xs text-muted-foreground">/{net.length}</span></p><p className="mt-0.5 text-[10px] text-muted-foreground">up</p></Ring>
-              <p className="text-sm text-muted-foreground">{up === net.length ? 'Every node is operational.' : `${net.length - up} node${net.length - up === 1 ? ' is' : 's are'} degraded.`}{busiest && <><br />Busiest: <b className="font-semibold text-foreground">{busiest.node}</b></>}</p>
+              <p className="text-sm text-muted-foreground">{!net.length ? 'Node detail is shown to Support, Admin and C-Level.' : up === net.length ? 'Every node is operational.' : `${net.length - up} node${net.length - up === 1 ? ' is' : 's are'} degraded.`}{busiest && <><br />Busiest: <b className="font-semibold text-foreground">{busiest.node}</b></>}</p>
             </div>
             <div className="flex h-16 items-end gap-1.5" role="img" aria-label="Load per node">
               {net.map((n) => <span key={n.id} title={`${n.node}: load ${n.load.toFixed(2)}`} className="flex-1 rounded-t-md" style={{ height: `${Math.max(6, (n.load / loadMax) * 100)}%`, background: n.status === 'Operational' ? '#059669' : '#d97706' }} />)}

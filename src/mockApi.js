@@ -69,6 +69,13 @@ export async function mockRequest(fullPath, options = {}, token) {
   if (path.startsWith('/staff/')) {
     needStaff();
     if (path === '/staff/overview') return staff.opsOverview;
+    // Same access rules as the server (server/index.js ACCESS).
+    if (path.startsWith('/staff/tickets')) need('admin', 'clevel', 'support', 'sales', 'billing');
+    if (path.startsWith('/staff/sales')) need('admin', 'clevel', 'sales');
+    if (path.startsWith('/staff/clients')) need('admin', 'clevel', 'sales', 'billing');
+    if (path === '/staff/billing') need('admin', 'clevel', 'billing');
+    if (path === '/staff/marketing') need('admin', 'clevel', 'marketing');
+    if (path === '/staff/network') need('admin', 'clevel', 'support');
     if (path === '/staff/network') return staff.networkStatus;
     if (path === '/staff/team') return staff.staffOnline;
     if (path === '/staff/tickets') return { stats: staff.ticketStats, tickets: staff.ticketQueue.map(({ messages, ...t }) => t) };
@@ -87,7 +94,7 @@ export async function mockRequest(fullPath, options = {}, token) {
     if (!(emp && selfService)) needStaff();
     if (path === '/hr/me') return { ...hr.myHr, office: hr.office, locations: hr.locations, today: myAttendance[s.email] || { in: null, out: null } };
     if (path === '/hr/history') return hr.buildHistory(query.month);
-    if (path === '/hr/employees') return hr.employees;
+    if (path === '/hr/employees') { need('hr', 'admin', 'clevel'); return hr.employees; }
     if (path === '/hr/attendance') return { office: hr.office, locations: hr.locations, me: myAttendance[s.email] || { in: null, out: null }, log: hr.attendanceLog, trend: hr.attendanceTrend };
     if (path === '/hr/attendance/clock' && method === 'POST') {
       if (!['in', 'out'].includes(body.type)) fail(400, 'type must be in or out');
@@ -105,12 +112,12 @@ export async function mockRequest(fullPath, options = {}, token) {
       hr.leave.requests.unshift(row);
       return row;
     }
-    if ((x = m(/^\/hr\/leave\/(.+)\/decision$/))) { const row = hr.leave.requests.find((r) => r.id === x[1]); if (!row) fail(404, 'Not found'); row.status = body.status; return row; }
-    if (path === '/hr/shifts') return hr.shifts;
+    if ((x = m(/^\/hr\/leave\/(.+)\/decision$/))) { need('hr', 'admin', 'clevel'); if (!['Approved', 'Rejected'].includes(body.status)) fail(400, 'Invalid status'); const row = hr.leave.requests.find((r) => r.id === x[1]); if (!row) fail(404, 'Not found'); row.status = body.status; return row; }
+    if (path === '/hr/shifts') { need('admin', 'clevel', 'hr', 'support'); return hr.shifts; }
     if (path === '/hr/payroll') { need('hr', 'admin', 'clevel'); return hr.payroll; }
     if (path === '/hr/claims') return hr.claims;
     if (path === '/hr/announcements') return hr.announcements;
-    if (path === '/hr/assets') return hr.assets;
+    if (path === '/hr/assets') { need('hr', 'admin', 'clevel'); return hr.assets; }
   }
 
   // ---- business modules ----

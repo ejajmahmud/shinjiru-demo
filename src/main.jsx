@@ -12,6 +12,14 @@ import { initNativeShell } from './native.js';
 import { ROLE_HOME } from './roles.js';
 
 initTheme();
+// If the site was updated while this page was open, a screen's code may no longer
+// exist on the server. Reload once to pick up the new version instead of failing.
+window.addEventListener('vite:preloadError', (e) => {
+  e.preventDefault();
+  try { if (sessionStorage.getItem('sjr_reloaded') === '1') return; sessionStorage.setItem('sjr_reloaded', '1'); } catch { /* private mode */ }
+  window.location.reload();
+});
+window.addEventListener('load', () => setTimeout(() => { try { sessionStorage.removeItem('sjr_reloaded'); } catch { /* ignore */ } }, 5000));
 // Installed app: system back closes sheets, then goes back, then leaves the app from a home screen.
 const ROOTS = new Set([...Object.values(ROLE_HOME), '/login', '/welcome']);
 initNativeShell(() => ROOTS.has((STATIC_DEMO ? window.location.hash.slice(1) : window.location.pathname) || '/'));

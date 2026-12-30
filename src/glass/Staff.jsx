@@ -10,8 +10,8 @@ import { MORE, MORE_LIGHT } from './StaffMore.jsx';
 import MapView from '../components/MapView.jsx';
 
 const TAB = { tickets: ['/m/tickets', 'help', 'Tickets'], network: ['/m/network', 'server', 'Network'], sales: ['/m/sales', 'coins', 'Sales'], clients: ['/m/clients', 'users', 'Clients'],
-  employees: ['/m/employees', 'users', 'Employees'], billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
-const ROLE_TABS = { support: ['tickets', 'network', 'clients'], sales: ['sales', 'clients', 'tickets'], marketing: ['marketing', 'sales', 'clients'], billing: ['billing', 'clients', 'approvals'],
+  employees: ['/m/employees', 'users', 'Employees'], datacentre: ['/m/datacentre', 'server', 'Datacentre'], projects: ['/m/projects', 'tasks', 'Projects'], knowledge: ['/m/knowledge', 'mail', 'Knowledge'], billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
+const ROLE_TABS = { support: ['tickets', 'network', 'datacentre'], sales: ['sales', 'clients', 'tickets'], marketing: ['marketing', 'projects', 'knowledge'], billing: ['billing', 'clients', 'approvals'],
   hr: ['people', 'approvals', 'employees'], admin: ['tickets', 'clients', 'billing'], clevel: ['sales', 'billing', 'reports'] };
 const LIGHT = ['/m/tickets', '/m/clients', '/m/marketing', '/m/people', '/m/approvals', '/m/account', ...MORE_LIGHT];
 // Where each console module lives in the phone app.
@@ -94,6 +94,7 @@ function Tickets({ v }) {
           <div className="panel dk" style={{ bottom: 10 }}><div className="row2"><Ring value={Math.max(0, 30 - st.firstResponseMins)} total={30} size={74} color="#fff" track="rgba(255,255,255,.25)"><b style={{ fontSize: 22 }}>{st.firstResponseMins}</b><small style={{ color: '#fff' }}>min</small></Ring>
             <div><b style={{ fontSize: 15 }}>First reply today</b><p style={{ position: 'static', fontSize: 13 }}>{st.resolvedToday} resolved · {st.newUnassigned} unassigned · {st.openMine} yours</p></div></div></div></div>}
         <div className="scrollx">{[['all', 'All'], ['new', 'Unread'], ['un', 'Unassigned'], ['hi', 'Priority']].map(([k, t]) => <button type="button" key={k} className={`pill sm ${f === k ? 'ink' : 'white'}`} aria-pressed={f === k} onClick={() => setF(k)}>{t}</button>)}</div>
+        {st && L.length < st.waiting && <small style={{ padding: '0 4px' }}>Showing the {L.length} most recent of {st.waiting} waiting.</small>}
         {shown.map((t) => <button type="button" className="wcard tk" key={t.id} onClick={() => sheet(<TicketSheet id={t.id} />)}><Circ n="help" c={t.unread ? 'red' : 'soft'} s={44} /><div><b>{t.subject}</b><small>{t.ref} · {t.requester} · {t.updated} ago</small></div><span className={`pill sm ${STATE[t.state] || 'soft'}`}>{t.state}</span></button>)}
         {d && !shown.length && <div className="wcard empty">Nothing in this view.</div>}
       </div>
@@ -219,7 +220,7 @@ function Marketing({ v }) {
 
 const LTONE = { Applied: 'amber', Approved: 'green', Rejected: 'rej', Cancelled: 'soft' };
 function People({ v }) {
-  const att = useData('s.att', api.hr.attendance); const lv = useData('s.leave', api.hr.leave); const { toast } = useGx(); const [dec, setDec] = useState({}); const [f, setF] = useState('all');
+  const att = useData('s.att', api.hr.attendance); const lv = useData('s.leave', api.hr.leave); const { toast } = useGx(); const { role } = useAuth(); const canDecide = ['hr', 'admin', 'clevel'].includes(role); const [dec, setDec] = useState({}); const [f, setF] = useState('all');
   const log = att?.log || []; const inN = log.filter((r) => r.in).length; const late = log.filter((r) => r.status === 'Late').length;
   const reqs = (lv?.requests || []).map((r) => ({ ...r, status: dec[r.id] || r.status })); const waiting = reqs.filter((r) => r.status === 'Applied');
   const decide = async (r, status) => { setDec((d) => ({ ...d, [r.id]: status })); try { await api.hr.decideLeave(r.id, status); toast(`${r.name}: ${status.toLowerCase()}`); } catch { toast('Saved on this phone only'); } };
@@ -235,7 +236,7 @@ function People({ v }) {
             <div><h3 style={{ position: 'static' }}>Attendance</h3><p style={{ position: 'static', marginTop: 4 }}>{inN - late} on time, {late} late, {log.length - inN} not in.</p></div></div></div></div>}
         {waiting.map((r) => (<div className="wcard" key={r.id}><div className="t"><div><h3>{r.name}</h3><small>{r.type} · {dmy(r.from)}{r.to !== r.from ? ` to ${dmy(r.to)}` : ''} · {r.days} {r.days > 1 ? 'days' : 'day'}</small></div><span className="pill amber sm">Applied</span></div>
           {r.reason && <p className="muted" style={{ marginTop: 8 }}>{r.reason}</p>}
-          <div className="two" style={{ marginTop: 12 }}><button type="button" className="pill red" style={{ height: 44 }} onClick={() => decide(r, 'Approved')}>Approve</button><button type="button" className="pill soft" style={{ height: 44 }} onClick={() => decide(r, 'Rejected')}>Reject</button></div></div>))}
+          {canDecide && <div className="two" style={{ marginTop: 12 }}><button type="button" className="pill red" style={{ height: 44 }} onClick={() => decide(r, 'Approved')}>Approve</button><button type="button" className="pill soft" style={{ height: 44 }} onClick={() => decide(r, 'Rejected')}>Reject</button></div>}</div>))}
         {att && <div className="photo edge mapc"><div className="mapbox"><MapView sites={att.locations} height={230} points={log.filter((r) => r.in && r.lat != null).map((r) => ({ lat: r.lat, lng: r.lng, label: r.name.split(' ').map((w) => w[0]).join(''), tone: r.status === 'Late' ? 'idle' : 'me', title: `${r.name}, in at ${r.in}` }))} /></div>
           <div className="panel dk" style={{ bottom: 10, zIndex: 500 }}><b style={{ fontSize: 15 }}>Where people clocked in</b><p style={{ position: 'static', fontSize: 13 }}>{att.locations.filter((l) => l.lat != null).length} work locations, each with its own geofence.</p></div></div>}
         <div className="scrollx">{[['all', 'Everyone'], ['in', 'In'], ['late', 'Late'], ['out', 'Not in']].map(([k, t]) => <button type="button" key={k} className={`pill sm ${f === k ? 'ink' : 'white'}`} aria-pressed={f === k} onClick={() => setF(k)}>{t}</button>)}</div>

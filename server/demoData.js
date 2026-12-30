@@ -32,21 +32,21 @@ export const demoServices = [
 ];
 
 export const demoInvoices = [
-  { id: 20451, date: '2025-12-01', duedate: '2025-12-15', total: '127.00', status: 'Unpaid', currency: 'MYR' },
-  { id: 20390, date: '2025-11-01', duedate: '2025-11-15', total: '95.00', status: 'Paid', currency: 'MYR' },
-  { id: 20288, date: '2025-10-11', duedate: '2025-10-25', total: '180.00', status: 'Paid', currency: 'MYR' },
-  { id: 20150, date: '2025-09-01', duedate: '2025-09-15', total: '32.00', status: 'Cancelled', currency: 'MYR' },
+  { id: 20451, date: '2026-12-01', duedate: '2026-12-15', total: '127.00', status: 'Unpaid', currency: 'MYR' },
+  { id: 20390, date: '2026-11-01', duedate: '2026-11-15', total: '95.00', status: 'Paid', currency: 'MYR' },
+  { id: 20288, date: '2026-10-11', duedate: '2026-10-25', total: '180.00', status: 'Paid', currency: 'MYR' },
+  { id: 20150, date: '2026-09-01', duedate: '2026-09-15', total: '32.00', status: 'Cancelled', currency: 'MYR' },
 ];
 
 export const demoInvoiceItems = {
   20451: [
-    { description: 'Cloud VPS — 4GB (15/12/2025 - 14/01/2026)', amount: '95.00' },
-    { description: 'Microsoft 365 Business (01/12/2025 - 31/12/2025)', amount: '32.00' },
+    { description: 'Cloud VPS — 4GB (15/12/2026 - 14/01/2027)', amount: '95.00' },
+    { description: 'Microsoft 365 Business (01/12/2026 - 31/12/2026)', amount: '32.00' },
   ],
 };
 
 export const demoTickets = [
-  { id: 7781, tid: 'SJR-7781', subject: 'VPS reboot request', status: 'Answered', lastreply: '2025-12-20 14:32', department: 'Technical Support' },
-  { id: 7760, tid: 'SJR-7760', subject: 'Invoice #20390 clarification', status: 'Closed', lastreply: '2025-11-18 09:05', department: 'Billing' },
-  { id: 7742, tid: 'SJR-7742', subject: 'Domain transfer to Shinjiru', status: 'Open', lastreply: '2025-12-22 11:40', department: 'Domains' },
+  { id: 7781, tid: 'SJR-7781', subject: 'VPS reboot request', status: 'Answered', lastreply: '2026-12-20 14:32', department: 'Technical Support' },
+  { id: 7760, tid: 'SJR-7760', subject: 'Invoice #20390 clarification', status: 'Closed', lastreply: '2026-11-18 09:05', department: 'Billing' },
+  { id: 7742, tid: 'SJR-7742', subject: 'Domain transfer to Shinjiru', status: 'Open', lastreply: '2026-12-22 11:40', department: 'Domains' },
 ];

@@ -119,14 +119,14 @@ export const clientsDirectory = [
     phone: '+60 3-1234 5678', status: 'Active', since: '2021-03-14', country: 'MY',
     mrr: 127, ltv: 4820, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Business Web Hosting', status: 'Active', nextdue: '2026-02-11', amount: 180, cycle: 'Annually' },
-      { name: 'Cloud VPS — 4GB', status: 'Active', nextdue: '2026-01-15', amount: 95, cycle: 'Monthly' },
-      { name: 'Microsoft 365 Business', status: 'Suspended', nextdue: '2025-12-01', amount: 32, cycle: 'Monthly' },
+      { name: 'Business Web Hosting', status: 'Active', nextdue: '2027-02-11', amount: 180, cycle: 'Annually' },
+      { name: 'Cloud VPS — 4GB', status: 'Active', nextdue: '2027-01-15', amount: 95, cycle: 'Monthly' },
+      { name: 'Microsoft 365 Business', status: 'Suspended', nextdue: '2026-12-01', amount: 32, cycle: 'Monthly' },
     ],
     invoices: [
-      { id: 20451, date: '2025-12-01', total: 127, status: 'Unpaid' },
-      { id: 20390, date: '2025-11-01', total: 95, status: 'Paid' },
-      { id: 20288, date: '2025-10-11', total: 180, status: 'Paid' },
+      { id: 20451, date: '2026-12-01', total: 127, status: 'Unpaid' },
+      { id: 20390, date: '2026-11-01', total: 95, status: 'Paid' },
+      { id: 20288, date: '2026-10-11', total: 180, status: 'Paid' },
     ],
     tickets: [
       { ref: '#89090011', subject: 'Invoice #20390 — payment not reflected', status: 'Answered', updated: '3h' },
@@ -143,12 +143,12 @@ export const clientsDirectory = [
     phone: '+60 3-7788 1200', status: 'Active', since: '2019-08-02', country: 'MY',
     mrr: 2450, ltv: 98200, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Colocation — 1 Rack', status: 'Active', nextdue: '2026-06-30', amount: 2200, cycle: 'Monthly' },
-      { name: 'Dedicated Bandwidth 1Gbps', status: 'Active', nextdue: '2026-06-30', amount: 250, cycle: 'Monthly' },
+      { name: 'Colocation — 1 Rack', status: 'Active', nextdue: '2027-06-30', amount: 2200, cycle: 'Monthly' },
+      { name: 'Dedicated Bandwidth 1Gbps', status: 'Active', nextdue: '2027-06-30', amount: 250, cycle: 'Monthly' },
     ],
     invoices: [
-      { id: 20470, date: '2025-12-01', total: 2450, status: 'Paid' },
-      { id: 20361, date: '2025-11-01', total: 2450, status: 'Paid' },
+      { id: 20470, date: '2026-12-01', total: 2450, status: 'Paid' },
+      { id: 20361, date: '2026-11-01', total: 2450, status: 'Paid' },
     ],
     tickets: [
       { ref: '#89120742', subject: 'Colocation Pricing & Business Partnership', status: 'Open', updated: '2m' },
@@ -164,12 +164,12 @@ export const clientsDirectory = [
     phone: '+60 4-220 9981', status: 'Active', since: '2022-01-19', country: 'MY',
     mrr: 640, ltv: 21400, currency: 'MYR', health: 'At risk',
     services: [
-      { name: 'Microsoft 365 Business ×18', status: 'Active', nextdue: '2026-01-19', amount: 576, cycle: 'Monthly' },
-      { name: 'Email Security Add-on', status: 'Active', nextdue: '2026-01-19', amount: 64, cycle: 'Monthly' },
+      { name: 'Microsoft 365 Business ×18', status: 'Active', nextdue: '2027-01-19', amount: 576, cycle: 'Monthly' },
+      { name: 'Email Security Add-on', status: 'Active', nextdue: '2027-01-19', amount: 64, cycle: 'Monthly' },
     ],
     invoices: [
-      { id: 20455, date: '2025-12-02', total: 640, status: 'Unpaid' },
-      { id: 20340, date: '2025-11-02', total: 640, status: 'Overdue' },
+      { id: 20455, date: '2026-12-02', total: 640, status: 'Unpaid' },
+      { id: 20340, date: '2026-11-02', total: 640, status: 'Overdue' },
     ],
     tickets: [
       { ref: '#89122884', subject: 'Enquiry — Microsoft 365 seat add-on', status: 'Open', updated: '18m' },
@@ -185,12 +185,12 @@ export const clientsDirectory = [
     phone: '+60 3-5566 7788', status: 'Active', since: '2020-05-30', country: 'MY',
     mrr: 1180, ltv: 54300, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Dedicated Server — E-2388G', status: 'Active', nextdue: '2026-03-10', amount: 980, cycle: 'Monthly' },
-      { name: 'DDoS Protection — Advanced', status: 'Active', nextdue: '2026-03-10', amount: 200, cycle: 'Monthly' },
+      { name: 'Dedicated Server — E-2388G', status: 'Active', nextdue: '2027-03-10', amount: 980, cycle: 'Monthly' },
+      { name: 'DDoS Protection — Advanced', status: 'Active', nextdue: '2027-03-10', amount: 200, cycle: 'Monthly' },
     ],
     invoices: [
-      { id: 20466, date: '2025-12-01', total: 1180, status: 'Paid' },
-      { id: 20358, date: '2025-11-01', total: 1180, status: 'Paid' },
+      { id: 20466, date: '2026-12-01', total: 1180, status: 'Paid' },
+      { id: 20358, date: '2026-11-01', total: 1180, status: 'Paid' },
     ],
     tickets: [
       { ref: '#89106626', subject: 'Re: Quotation request — dedicated server', status: 'Pending', updated: '42m' },
@@ -206,11 +206,11 @@ export const clientsDirectory = [
     phone: '+60 3-9012 3344', status: 'Active', since: '2023-07-11', country: 'MY',
     mrr: 890, ltv: 15600, currency: 'MYR', health: 'Good',
     services: [
-      { name: 'Reseller Hosting — Pro', status: 'Active', nextdue: '2026-02-01', amount: 690, cycle: 'Monthly' },
-      { name: 'WHM/cPanel Licenses ×10', status: 'Active', nextdue: '2026-02-01', amount: 200, cycle: 'Monthly' },
+      { name: 'Reseller Hosting — Pro', status: 'Active', nextdue: '2027-02-01', amount: 690, cycle: 'Monthly' },
+      { name: 'WHM/cPanel Licenses ×10', status: 'Active', nextdue: '2027-02-01', amount: 200, cycle: 'Monthly' },
     ],
     invoices: [
-      { id: 20461, date: '2025-12-01', total: 890, status: 'Paid' },
+      { id: 20461, date: '2026-12-01', total: 890, status: 'Paid' },
     ],
     tickets: [],
     timeline: [
@@ -223,10 +223,10 @@ export const clientsDirectory = [
     phone: '+60 11-2345 6789', status: 'Suspended', since: '2024-02-28', country: 'MY',
     mrr: 0, ltv: 1240, currency: 'MYR', health: 'Churn risk',
     services: [
-      { name: 'Cloud VPS — 8GB', status: 'Suspended', nextdue: '2025-11-28', amount: 160, cycle: 'Monthly' },
+      { name: 'Cloud VPS — 8GB', status: 'Suspended', nextdue: '2026-11-28', amount: 160, cycle: 'Monthly' },
     ],
     invoices: [
-      { id: 20452, date: '2025-11-28', total: 160, status: 'Overdue' },
+      { id: 20452, date: '2026-11-28', total: 160, status: 'Overdue' },
     ],
     tickets: [
       { ref: '#89122052', subject: 'BERMINAT NAK LANGGAN — pakej hosting', status: 'New', updated: '6m' },
@@ -264,15 +264,15 @@ export const billingOps = {
     { label: 'Bank transfer', value: 4 },
   ],
   invoices: [
-    { id: 20455, client: 'Lim Wei', company: 'GUSSMANN Integrated', date: '2025-12-02', duedate: '2025-12-16', total: 640, status: 'Unpaid', method: 'FPX' },
-    { id: 20452, client: 'Nurul Aina', company: 'Kedai Online Sdn', date: '2025-11-28', duedate: '2025-12-12', total: 160, status: 'Overdue', method: 'Card' },
-    { id: 20451, client: 'Demo User', company: 'Demo Sdn. Bhd.', date: '2025-12-01', duedate: '2025-12-15', total: 127, status: 'Unpaid', method: 'FPX' },
-    { id: 20470, client: 'Paul Tan', company: 'Amano Malaysia', date: '2025-12-01', duedate: '2025-12-15', total: 2450, status: 'Paid', method: 'Bank transfer' },
-    { id: 20466, client: 'Siti Noor', company: 'Nexcode Sdn Bhd', date: '2025-12-01', duedate: '2025-12-15', total: 1180, status: 'Paid', method: 'Card' },
-    { id: 20461, client: 'Aaron Koh', company: 'Zeta Digital', date: '2025-12-01', duedate: '2025-12-15', total: 890, status: 'Paid', method: 'FPX' },
-    { id: 20340, client: 'Lim Wei', company: 'GUSSMANN Integrated', date: '2025-11-02', duedate: '2025-11-16', total: 640, status: 'Overdue', method: 'FPX' },
-    { id: 20358, client: 'Siti Noor', company: 'Nexcode Sdn Bhd', date: '2025-11-01', duedate: '2025-11-15', total: 1180, status: 'Paid', method: 'Card' },
-    { id: 20150, client: 'Demo User', company: 'Demo Sdn. Bhd.', date: '2025-09-01', duedate: '2025-09-15', total: 32, status: 'Cancelled', method: '—' },
+    { id: 20455, client: 'Lim Wei', company: 'GUSSMANN Integrated', date: '2026-12-02', duedate: '2026-12-16', total: 640, status: 'Unpaid', method: 'FPX' },
+    { id: 20452, client: 'Nurul Aina', company: 'Kedai Online Sdn', date: '2026-11-28', duedate: '2026-12-12', total: 160, status: 'Overdue', method: 'Card' },
+    { id: 20451, client: 'Demo User', company: 'Demo Sdn. Bhd.', date: '2026-12-01', duedate: '2026-12-15', total: 127, status: 'Unpaid', method: 'FPX' },
+    { id: 20470, client: 'Paul Tan', company: 'Amano Malaysia', date: '2026-12-01', duedate: '2026-12-15', total: 2450, status: 'Paid', method: 'Bank transfer' },
+    { id: 20466, client: 'Siti Noor', company: 'Nexcode Sdn Bhd', date: '2026-12-01', duedate: '2026-12-15', total: 1180, status: 'Paid', method: 'Card' },
+    { id: 20461, client: 'Aaron Koh', company: 'Zeta Digital', date: '2026-12-01', duedate: '2026-12-15', total: 890, status: 'Paid', method: 'FPX' },
+    { id: 20340, client: 'Lim Wei', company: 'GUSSMANN Integrated', date: '2026-11-02', duedate: '2026-11-16', total: 640, status: 'Overdue', method: 'FPX' },
+    { id: 20358, client: 'Siti Noor', company: 'Nexcode Sdn Bhd', date: '2026-11-01', duedate: '2026-11-15', total: 1180, status: 'Paid', method: 'Card' },
+    { id: 20150, client: 'Demo User', company: 'Demo Sdn. Bhd.', date: '2026-09-01', duedate: '2026-09-15', total: 32, status: 'Cancelled', method: '—' },
   ],
   // Failed payments / dunning queue
   dunning: [
