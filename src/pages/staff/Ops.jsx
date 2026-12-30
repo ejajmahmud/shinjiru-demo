@@ -1,5 +1,6 @@
 // Overview, built from shadcn/ui's dashboard block: section cards, an
 // interactive area chart, and a data table.
+import { ROLE_LABEL } from '../../roles.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Area, AreaChart, CartesianGrid, XAxis, Pie, PieChart, Label } from 'recharts';
@@ -52,7 +53,7 @@ const areaConfig = { revenue: { label: 'Revenue (k)', color: 'var(--chart-1)' },
 
 export default function Ops() {
   const nav = useNavigate();
-  const { client } = useAuth();
+  const { role } = useAuth();
   const { toast } = useToast();
   const [o, setO] = useState(null);
   const [net, setNet] = useState([]);
@@ -89,7 +90,7 @@ export default function Ops() {
       <div className="kit-hero flex flex-wrap items-end gap-6 p-7 md:p-9">
         <div>
           <p className="text-sm font-semibold text-white/80">{new Date().toLocaleDateString('en-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-          <h2 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">Welcome back, {client?.firstname || 'there'}</h2>
+          <h2 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">Welcome back, {ROLE_LABEL[role] || 'there'}</h2>
           <p className="mt-2 max-w-md text-sm text-white/85">{o.pendingOrders} orders and {o.ticketsWaiting} tickets are waiting. Revenue is {pct(o.revenueSeries) >= 0 ? 'up' : 'down'} {Math.abs(pct(o.revenueSeries))}% on yesterday.</p>
         </div>
         <div className="ml-auto flex gap-2">

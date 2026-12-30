@@ -128,3 +128,10 @@ html.cg [data-slot="sidebar-content"]::-webkit-scrollbar { display: none; }
 html.cg, html.cg body, html.cg .font-sans { font-family: In, Inter, system-ui, sans-serif; }
 html.cg :is(.font-semibold, .font-bold, .font-medium).tabular-nums:is(.text-lg, .text-xl) { font-family: PJ, In, sans-serif; font-weight: 500; }
 html.cg .font-bold { font-weight: 600; }
+
+/* The base stylesheet switches on Inter's alternate letterforms for the whole page. The design's
+   display face reads those same switches as a different set of glyphs, which is why console headings
+   looked unlike the apps. Turn them off here, and space headings the way the apps do. */
+html.cg, html.cg body, html.cg * { font-feature-settings: normal; }
+html.cg .tabular-nums { font-variant-numeric: tabular-nums; }
+html.cg :is(h1, h2, h3, [data-slot="card-title"], [data-slot="dialog-title"], [data-slot="drawer-title"], .text-2xl, .text-3xl, .text-4xl, .text-5xl) { letter-spacing: -0.02em; word-spacing: 0.06em; }
