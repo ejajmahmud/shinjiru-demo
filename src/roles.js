@@ -28,6 +28,7 @@ export const CONSOLE_NAV = [
   { to: '/staff/sales', group: 'Revenue',     label: 'Sales',       icon: 'arrowUpRight',roles: ['admin', 'clevel', 'sales'] },
   { to: '/staff/clients', group: 'Operations',   label: 'Clients',     icon: 'user',        roles: ['admin', 'clevel', 'sales', 'billing'] },
   { to: '/staff/billing', group: 'Revenue',   label: 'Billing Ops', icon: 'receipt',     roles: ['admin', 'clevel', 'billing'] },
+  { to: '/staff/web', group: 'Revenue',     label: 'Web projects', icon: 'megaphone', roles: ['admin', 'clevel', 'marketing'] },
   { to: '/staff/marketing', group: 'Revenue', label: 'Marketing',   icon: 'external',    roles: ['admin', 'clevel', 'marketing'] },
   { to: '/staff/network', group: 'Operations',   label: 'Network',     icon: 'server',      roles: ['admin', 'clevel', 'support'] },
   { to: '/staff/projects', group: 'Operations', label: 'Projects', icon: 'x', roles: ['admin', 'clevel', 'hr', 'support', 'sales', 'marketing', 'billing'] },

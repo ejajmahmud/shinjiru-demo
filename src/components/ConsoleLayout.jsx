@@ -25,7 +25,7 @@ import {
 
 const ICONS = {
   '/staff/ops': LayoutDashboard, '/staff/tickets': LifeBuoy, '/staff/clients': Users, '/staff/network': Server,
-  '/staff/sales': TrendingUp, '/staff/billing': Receipt, '/staff/marketing': Megaphone, '/staff/team': Building2,
+  '/staff/sales': TrendingUp, '/staff/billing': Receipt, '/staff/marketing': Megaphone, '/staff/web': Megaphone, '/staff/team': Building2,
   '/staff/projects': FolderKanban, '/staff/knowledge': BookOpen, '/staff/datacentre': HardDrive, '/staff/procurement': ShoppingCart,
   '/staff/hr/recruitment': UserSearch, '/staff/hr/performance': Gauge, '/staff/approvals': ClipboardCheck, '/staff/reports': FileBarChart,
   '/staff/hr/attendance': MapPin, '/staff/hr/leave': CalendarDays, '/staff/hr/shifts': CalendarClock, '/staff/hr/claims': HandCoins,
@@ -33,7 +33,7 @@ const ICONS = {
 };
 const TITLES = {
   '/staff/ops': 'Overview', '/staff/tickets': 'Support desk', '/staff/sales': 'Sales',
-  '/staff/clients': 'Clients', '/staff/billing': 'Billing operations', '/staff/marketing': 'Marketing',
+  '/staff/clients': 'Clients', '/staff/billing': 'Billing operations', '/staff/marketing': 'Marketing', '/staff/web': 'Web projects',
   '/staff/network': 'Network status', '/staff/team': 'Team', '/staff/profile': 'Profile',
   '/staff/projects': 'Projects', '/staff/knowledge': 'Knowledge base', '/staff/datacentre': 'Datacentre', '/staff/procurement': 'Procurement',
   '/staff/hr/recruitment': 'Recruitment', '/staff/hr/performance': 'Performance', '/staff/approvals': 'Approvals', '/staff/reports': 'Reports',

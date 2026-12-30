@@ -161,6 +161,36 @@ function Team({ v }) {
   </Dark>);
 }
 
-export const MORE = { '/m/projects': Projects, '/m/knowledge': Knowledge, '/m/datacentre': Datacentre, '/m/procurement': Procurement, '/m/recruitment': Recruitment, '/m/performance': Performance, '/m/shifts': Shifts,
+const OPEN = (p) => p.status === 'Active' || p.status === 'On hold';
+const PT = { Active: 'green', 'On hold': 'amber', Completed: 'soft', Dead: 'rej' };
+function DesignerSheet({ d }) {
+  const { close } = useGx(); const [f, setF] = useState('open'); const list = d.projects.filter((p) => (f === 'all' ? true : f === 'open' ? OPEN(p) : !OPEN(p)));
+  return (<><X /><h2>{d.name}</h2><p>{d.projects.filter(OPEN).length} open, {d.projects.filter((p) => !OPEN(p)).length} finished.</p>
+    <div className="opts">{[['open', 'Open'], ['done', 'Finished'], ['all', 'All']].map(([k, t]) => <button type="button" key={k} className={`pill ${f === k ? 'red' : 'glassy'}`} aria-pressed={f === k} onClick={() => setF(k)}>{t}</button>)}</div>
+    <div className="pick" style={{ maxHeight: 300 }}>{list.map((p, i) => <div className="ln" key={p.domain + i} style={{ padding: '9px 2px', borderTop: '1px solid rgba(255,255,255,.12)' }}><div><b>{p.domain}</b><small>Started {p.started || 'earlier'}{p.kind ? ' · ' + p.kind : ''}{p.note ? ' · ' + p.note : ''}</small></div><div className="r"><b>{p.amount != null ? rm(p.amount, p.amount % 1 ? 2 : 0) : '-'}</b><small>{p.status}</small></div></div>)}
+      {!list.length && <p style={{ padding: '14px 2px' }}>Nothing here.</p>}</div>
+    <Cta c="white" onClick={close}>Close</Cta></>);
+}
+function WebProjects({ v }) {
+  const d = useData('m.web', api.staff.web); const { sheet } = useGx();
+  const all = d ? d.designers.flatMap((x) => x.projects) : []; const openN = all.filter(OPEN); const P = d?.revenue.products || []; const tot = d?.revenue.collected || 1;
+  const col = ['#fff', '#ff5a5d', '#FF9F1C', 'rgba(255,255,255,.7)', 'rgba(255,255,255,.5)', 'rgba(255,255,255,.36)', 'rgba(255,255,255,.26)', 'rgba(255,255,255,.18)', 'rgba(255,255,255,.12)'];
+  return (<Dark v={v} load={!d} label="Web projects" value={<><Count value={openN.length} /> open</>} lead={<><span className="pill green sm">{all.length - openN.length} finished</span> {rm(openN.reduce((n, p) => n + (p.amount || 0), 0))} in progress</>}>
+    <div className="glass gcard"><div className="h2row"><h2>New in {d?.fresh.month.split(' ')[0]}</h2><small>target {d?.fresh.target}</small></div>
+      <div className="num" style={{ marginTop: 6 }}>{d?.fresh.total}<span style={{ fontSize: 16, opacity: 0.7 }}> of {d?.fresh.target} · +{d?.fresh.change} this week</span></div>
+      <div className="segs">{Array.from({ length: d?.fresh.target || 0 }, (_, i) => <i key={i}><b style={{ width: i < d.fresh.total ? '100%' : 0 }} /></i>)}</div>
+      {(d?.fresh.projects || []).map((p) => <div key={p.domain} style={{ marginTop: 10 }}><b style={{ fontSize: 13.5 }}>{p.domain}</b><small style={{ display: 'block' }}>Signed {dmy(p.date)} · designer {p.designer} · account manager {p.manager}</small></div>)}</div>
+    <div className="glass gcard"><div className="h2row"><h2>{d?.revenue.period} revenue</h2><small>{rm(d?.revenue.collected)}</small></div>
+      <div className="split">{P.filter((p) => p.value).map((p, i) => <i key={p.name} style={{ flex: p.value, background: col[i] }} />)}</div>
+      {P.map((p, i) => <div className="ends" key={p.name} style={{ fontSize: 13 }}><span><i className="dot" style={{ background: p.value ? col[i] : 'transparent', outline: p.value ? 'none' : '1px solid rgba(255,255,255,.4)', marginRight: 7 }} />{p.name}</span><span>{p.value ? <><b>{rm(p.value)}</b> · {pc(p.value, tot)}%</> : '-'}</span></div>)}
+      <p className="muted" style={{ marginTop: 10 }}>{rm(d?.revenue.aboveTarget, 2)} above target.</p></div>
+    {(d?.designers || []).map((x) => { const o = x.projects.filter(OPEN); return (
+      <button type="button" className="glass gcard" key={x.name} style={{ padding: '14px 16px', textAlign: 'left' }} onClick={() => sheet(<DesignerSheet d={x} />)}>
+        <div className="h2row"><b style={{ fontSize: 15 }}>{x.name}</b><span className={`pill xs ${o.length ? 'frost' : 'green'}`}>{o.length} open</span></div><small>{rm(o.reduce((n, p) => n + (p.amount || 0), 0))} in progress</small>
+        <div className="segs" style={{ marginTop: 10 }}><i><b style={{ width: pc(x.projects.length - o.length, x.projects.length) + '%' }} /></i></div><div className="ends"><span>{x.projects.length - o.length} of {x.projects.length} finished</span><span>{pc(x.projects.length - o.length, x.projects.length)}%</span></div></button>); })}
+  </Dark>);
+}
+
+export const MORE = { '/m/web': WebProjects, '/m/projects': Projects, '/m/knowledge': Knowledge, '/m/datacentre': Datacentre, '/m/procurement': Procurement, '/m/recruitment': Recruitment, '/m/performance': Performance, '/m/shifts': Shifts,
   '/m/claims': Claims, '/m/employees': Employees, '/m/payroll': Payroll, '/m/announcements': Announcements, '/m/assets': Assets, '/m/team': Team };
 export const MORE_LIGHT = ['/m/projects', '/m/knowledge', '/m/procurement', '/m/recruitment', '/m/claims', '/m/employees', '/m/announcements', '/m/assets'];

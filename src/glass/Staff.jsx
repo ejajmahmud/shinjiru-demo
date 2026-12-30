@@ -11,16 +11,16 @@ import MapView from '../components/MapView.jsx';
 import { MyDay } from './Employee.jsx';
 
 const TAB = { tickets: ['/m/tickets', 'help', 'Tickets'], network: ['/m/network', 'server', 'Network'], sales: ['/m/sales', 'coins', 'Sales'], clients: ['/m/clients', 'users', 'Clients'],
-  employees: ['/m/employees', 'users', 'Employees'], datacentre: ['/m/datacentre', 'server', 'Datacentre'], projects: ['/m/projects', 'tasks', 'Projects'], knowledge: ['/m/knowledge', 'mail', 'Knowledge'], billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
-const ROLE_TABS = { support: ['tickets', 'network', 'datacentre'], sales: ['sales', 'clients', 'tickets'], marketing: ['marketing', 'projects', 'knowledge'], billing: ['billing', 'clients', 'approvals'],
+  employees: ['/m/employees', 'users', 'Employees'], datacentre: ['/m/datacentre', 'server', 'Datacentre'], web: ['/m/web', 'globe', 'Web projects'], projects: ['/m/projects', 'tasks', 'Projects'], knowledge: ['/m/knowledge', 'mail', 'Knowledge'], billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
+const ROLE_TABS = { support: ['tickets', 'network', 'datacentre'], sales: ['sales', 'clients', 'tickets'], marketing: ['marketing', 'web', 'projects'], billing: ['billing', 'clients', 'approvals'],
   hr: ['people', 'approvals', 'employees'], admin: ['tickets', 'clients', 'billing'], clevel: ['sales', 'billing', 'reports'] };
 const LIGHT = ['/m/tickets', '/m/clients', '/m/marketing', '/m/people', '/m/approvals', '/m/account', ...MORE_LIGHT];
 // Where each console module lives in the phone app.
-const APP_PATH = { '/staff/ops': '/m', '/staff/tickets': '/m/tickets', '/staff/network': '/m/network', '/staff/sales': '/m/sales', '/staff/clients': '/m/clients', '/staff/billing': '/m/billing', '/staff/marketing': '/m/marketing',
+const APP_PATH = { '/staff/ops': '/m', '/staff/tickets': '/m/tickets', '/staff/network': '/m/network', '/staff/sales': '/m/sales', '/staff/clients': '/m/clients', '/staff/billing': '/m/billing', '/staff/marketing': '/m/marketing', '/staff/web': '/m/web',
   '/staff/hr/attendance': '/m/people', '/staff/hr/leave': '/m/people', '/staff/approvals': '/m/approvals', '/staff/reports': '/m/reports', '/staff/projects': '/m/projects', '/staff/knowledge': '/m/knowledge', '/staff/datacentre': '/m/datacentre',
   '/staff/procurement': '/m/procurement', '/staff/hr/recruitment': '/m/recruitment', '/staff/hr/performance': '/m/performance', '/staff/hr/shifts': '/m/shifts', '/staff/hr/claims': '/m/claims', '/staff/hr/employees': '/m/employees',
   '/staff/hr/payroll': '/m/payroll', '/staff/announcements': '/m/announcements', '/staff/assets': '/m/assets', '/staff/team': '/m/team' };
-const MOD_ICON = { '/m/tickets': 'help', '/m/network': 'server', '/m/sales': 'coins', '/m/clients': 'users', '/m/billing': 'bill', '/m/marketing': 'mega', '/m/people': 'cal', '/m/approvals': 'tasks', '/m/reports': 'chart', '/m/projects': 'tasks',
+const MOD_ICON = { '/m/tickets': 'help', '/m/network': 'server', '/m/sales': 'coins', '/m/clients': 'users', '/m/billing': 'bill', '/m/marketing': 'mega', '/m/web': 'globe', '/m/people': 'cal', '/m/approvals': 'tasks', '/m/reports': 'chart', '/m/projects': 'tasks',
   '/m/knowledge': 'mail', '/m/datacentre': 'server', '/m/procurement': 'box', '/m/recruitment': 'user', '/m/performance': 'chart', '/m/shifts': 'clock', '/m/claims': 'wallet', '/m/employees': 'users', '/m/payroll': 'coins',
   '/m/announcements': 'mega', '/m/assets': 'box', '/m/team': 'users', '/staff/templates': 'bill' };
 const modulesOf = (role) => { const seen = new Set(); const all = [{ label: 'Clock in', group: 'My day', to: '/m/clock', icon: 'clock' }, ...navForRole(role).map((n) => ({ label: n.to === '/staff/hr/attendance' ? 'People' : n.label, group: n.group, to: APP_PATH[n.to] || n.to }))];
@@ -123,6 +123,7 @@ function Network({ v }) {
 const SRC = [['team', 'Sales team', '#fff'], ['website', 'Website', '#ff5a5d'], ['reseller', 'Resellers', '#FF9F1C'], ['whatsapp', 'WhatsApp', 'rgba(255,255,255,.7)'], ['livechat', 'Live chat', 'rgba(255,255,255,.5)'], ['phone', 'Phone', 'rgba(255,255,255,.36)'], ['telegram', 'Telegram', 'rgba(255,255,255,.24)']];
 function Sales({ v }) {
   const [year, setYear] = useState(''); const s = useData('s.sales.' + year, () => api.staff.sales(year || undefined));
+  const daily = useData('s.daily', api.staff.salesDaily); const [mk, setMk] = useState('local'); const D = daily?.[mk];
   if (!s) return <View v={v} bg="billing" nav="/m/sales"><Head cur="/m/sales" /><Skel top={436} h={264} /></View>;
   const sum = (k) => s.monthly.reduce((n, m) => n + (m[k] || 0), 0); const src = SRC.map(([k, t, c]) => ({ k, t, c, val: sum(k) })).sort((a, b) => b.val - a.val); const tot = src.reduce((n, x) => n + x.val, 0);
   const months = s.monthly.map((m) => SRC.reduce((n, [k]) => n + (m[k] || 0), 0)); const won = s.team.reps.reduce((n, r) => n + r.won, 0);
@@ -132,6 +133,14 @@ function Sales({ v }) {
       <p className="lead" style={{ top: 254 }}><span className={`pill sm ${s.totals.growth >= 0 ? 'green' : 'amber'}`}>{s.totals.growth >= 0 ? '+' : ''}{s.totals.growth}%</span> on last year · {s.totals.orders.toLocaleString()} orders</p>
       <div className="flow" style={{ marginTop: 304 }}>
         <div className="scrollx">{s.years.map((y) => <button type="button" key={y} className={`pill sm ${y === s.year ? 'red' : 'glassy'}`} aria-pressed={y === s.year} onClick={() => setYear(String(y))}>{y}</button>)}</div>
+        {D && <div className="glass gcard"><div className="h2row"><h2>Daily report</h2><small>to end of {dmy(daily.asOf)}</small></div>
+          <div className="opts" style={{ marginTop: 10 }}>{[['local', 'Local'], ['offshore', 'Offshore']].map(([k, t]) => <button type="button" key={k} className={`pill ${mk === k ? 'red' : 'glassy'}`} aria-pressed={mk === k} onClick={() => setMk(k)}>{t}</button>)}</div>
+          <div className="tiles two" style={{ marginTop: 12 }}><div className="tile" style={{ background: 'rgba(255,255,255,.07)' }}><small>Active clients</small><strong>{D.active.toLocaleString()}</strong><small>{D.activeChange >= 0 ? '+' : ''}{D.activeChange} today · {D.gained >= 0 ? '+' : ''}{D.gained.toLocaleString()} this year</small></div>
+            <div className="tile" style={{ background: 'rgba(255,255,255,.07)' }}><small>New signups</small><strong>{D.signups}</strong><small>+{D.signupsChange} today</small></div></div>
+          {D.hosting && <div className="ends" style={{ fontSize: 13, marginTop: 12 }}><span><b>Hosting plans</b></span><span><b>{D.hosting.paid}</b> of {D.hosting.target} · +{D.hosting.change} today</span></div>}
+          {D.total && <div className="ends" style={{ fontSize: 13, marginTop: 12 }}><span><b>Month to date</b></span><span><b>{D.total.currency} {D.total.amount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}</b> · {D.total.currency} {D.total.dailyAverage.toLocaleString('en-MY', { minimumFractionDigits: 2 })} a day</span></div>}
+          {D.products.map((p) => { const hit = p.paid >= p.target; return (<div key={p.name} style={{ marginTop: 10 }}><div className="ends" style={{ marginTop: 0, fontSize: 13 }}><span>{p.name}{p.change ? <b style={{ color: '#6ee7a8', marginLeft: 6 }}>+{p.change}</b> : null}</span><span><b>{p.paid}</b> of {p.target}{hit ? ' · reached' : ''}</span></div>
+            <div className="segs" style={{ marginTop: 5 }}><i><b style={{ width: Math.min(100, pc(p.paid, p.target)) + '%', background: hit ? '#34d399' : pc(p.paid, p.target) < 40 ? 'var(--amber)' : '#fff' }} /></i></div></div>); })}</div>}
         <div className="glass gcard"><div className="h2row"><h2>Month by month</h2><small>MYR thousands</small></div><Bars data={months} hi={months.indexOf(Math.max(...months))} /><div className="ends"><span>Jan</span><span>Best: {s.months[months.indexOf(Math.max(...months))]}</span><span>Dec</span></div></div>
         <div className="glass gcard"><div className="h2row"><h2>Where sales come from</h2><small>{src[0].t} leads</small></div>
           <div className="split">{src.map((x) => <i key={x.k} style={{ flex: x.val, background: x.c }} />)}</div>
@@ -200,7 +209,7 @@ function Billing({ v }) {
 }
 
 function Marketing({ v }) {
-  const m = useData('s.mkt', api.staff.marketing); const { sheet, close } = useGx();
+  const m = useData('s.mkt', api.staff.marketing); const { sheet, close, go } = useGx();
   const top = m ? m.funnel[0].value : 1; const camps = m ? [...m.campaigns].sort((a, b) => b.revenue / b.spend - a.revenue / a.spend) : [];
   const open = (c) => sheet(<><X light /><h2>{c.name}</h2><p><span className={`pill sm ${c.status === 'Active' ? 'green' : 'soft'}`}>{c.status}</span> {c.channel}</p>
     <KV rows={[['Spend', rm(c.spend)], ['Revenue', rm(c.revenue)], ['Return', (c.revenue / c.spend).toFixed(1) + '×'], ['Impressions', c.impressions.toLocaleString()], ['Clicks', c.clicks.toLocaleString()], ['Conversions', String(c.conversions)]]} /><Cta c="white" onClick={close}>Close</Cta></>);
@@ -210,7 +219,7 @@ function Marketing({ v }) {
       <div className="chips" style={{ top: 172 }}><span className="pill ink sm">{m ? m.activeCampaigns : '…'} campaigns live</span>{m && <span className="pill white sm">{m.conversionRate}% convert</span>}</div>
       <div className="flow" style={{ marginTop: 222 }}>
         {!m && <><div className="skel" style={{ height: 230 }} /><div className="skel" style={{ height: 160 }} /></>}
-        {m && <><Hero img="clouds" pos="50% 35%" h={230} tag="Last 14 days"><div className="rowp"><div><h3>{m.visitors.toLocaleString()} visitors</h3><p>{m.signups.toLocaleString()} signed up</p></div><div className="big">{m.mqlToPaid}%<small>of leads paid</small></div></div></Hero>
+        {m && <><Cta onClick={() => go('/m/web')}>Open web projects</Cta><Hero img="clouds" pos="50% 35%" h={230} tag="Last 14 days"><div className="rowp"><div><h3>{m.visitors.toLocaleString()} visitors</h3><p>{m.signups.toLocaleString()} signed up</p></div><div className="big">{m.mqlToPaid}%<small>of leads paid</small></div></div></Hero>
           <div className="wcard"><div className="t"><h3>Acquisition funnel</h3><span className="pill soft sm">{((m.funnel.at(-1).value / top) * 100).toFixed(1)}% end to end</span></div>
             {m.funnel.map((s, i) => <div key={s.stage} style={{ marginTop: 10 }}><div className="t"><small><b>{s.stage}</b></small><small>{s.value.toLocaleString()}{i > 0 ? ` · ${((s.value / m.funnel[i - 1].value) * 100).toFixed(0)}% of previous` : ''}</small></div>
               <i className="bar" style={{ margin: '6px 0 0' }}><i style={{ width: Math.max(3, (Math.log10(s.value) / Math.log10(top)) * 100) + '%', background: i === m.funnel.length - 1 ? '#D9141A' : undefined }} /></i></div>)}

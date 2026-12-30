@@ -28,6 +28,9 @@ ok('client cannot read staff data', (await m(client, '/api/staff/overview')) ===
 ok('support cannot read sales, billing or client records', (await m(support, '/api/staff/sales')) === 403 && (await m(support, '/api/staff/billing')) === 403 && (await m(support, '/api/staff/clients')) === 403 && (await m(support, '/api/staff/clients/1024')) === 403);
 ok('support can read tickets and network', (await m(support, '/api/staff/tickets')) === 200 && (await m(support, '/api/staff/network')) === 200);
 ok('sales cannot read payroll, employees or billing', (await m(sales, '/api/hr/payroll')) === 403 && (await m(sales, '/api/hr/employees')) === 403 && (await m(sales, '/api/staff/billing')) === 403);
+const marketing = await login('marketing');
+ok('web projects: marketing yes, support and sales no', (await m(marketing, '/api/staff/web')) === 200 && (await m(support, '/api/staff/web')) === 403 && (await m(sales, '/api/staff/web')) === 403 && (await m(client, '/api/staff/web')) === 403);
+ok('daily sales report: sales yes, marketing and support no', (await m(sales, '/api/staff/sales-daily')) === 200 && (await m(marketing, '/api/staff/sales-daily')) === 403 && (await m(support, '/api/staff/sales-daily')) === 403);
 ok('employee cannot read staff or HR admin data', (await m(emp, '/api/staff/overview')) === 403 && (await m(emp, '/api/hr/payroll')) === 403 && (await m(emp, '/api/hr/employees')) === 403);
 ok('employee can read own attendance', (await m(emp, '/api/hr/me')) === 200);
 ok('hr can read payroll; admin can read everything tried', (await m(hr, '/api/hr/payroll')) === 200 && (await m(admin, '/api/staff/billing')) === 200 && (await m(admin, '/api/biz/reports')) === 200);

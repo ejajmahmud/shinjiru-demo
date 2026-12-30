@@ -7,6 +7,7 @@ import * as reseller from '../server/demoReseller.js';
 import * as hr from '../server/demoHr.js';
 import * as biz from '../server/demoBiz.js';
 import { salesFor } from '../server/demoSales.js';
+import * as web from '../server/demoWeb.js';
 
 const KIND = { client: 'portal', reseller: 'portal', employee: 'portal' };
 const STAFF = ['support', 'sales', 'marketing', 'billing', 'hr', 'admin', 'clevel'];
@@ -76,6 +77,8 @@ export async function mockRequest(fullPath, options = {}, token) {
     if (path === '/staff/billing') need('admin', 'clevel', 'billing');
     if (path === '/staff/marketing') need('admin', 'clevel', 'marketing');
     if (path === '/staff/network') need('admin', 'clevel', 'support');
+    if (path === '/staff/sales-daily') { need('admin', 'clevel', 'sales'); return web.salesDaily; }
+    if (path === '/staff/web') { need('admin', 'clevel', 'marketing'); return { revenue: web.webRevenue, fresh: web.webNew, designers: web.webDesigners }; }
     if (path === '/staff/network') return staff.networkStatus;
     if (path === '/staff/team') return staff.staffOnline;
     if (path === '/staff/tickets') return { stats: staff.ticketStats, tickets: staff.ticketQueue.map(({ messages, ...t }) => t) };

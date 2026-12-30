@@ -64,6 +64,8 @@ export const api = {
     client: (id) => request(`/staff/clients/${id}`),
     billing: () => request('/staff/billing'),
     marketing: () => request('/staff/marketing'),
+    salesDaily: () => request('/staff/sales-daily'),
+    web: () => request('/staff/web'),
   },
 
   // People (HRMS) and Company

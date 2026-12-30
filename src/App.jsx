@@ -42,6 +42,7 @@ const StaffProfile = lazy(() => import('./pages/staff/StaffProfile.jsx'));
 const Clients = lazy(() => import('./pages/staff/Clients.jsx'));
 const BillingOps = lazy(() => import('./pages/staff/BillingOps.jsx'));
 const Marketing = lazy(() => import('./pages/staff/Marketing.jsx'));
+const WebProjects = lazy(() => import('./pages/staff/WebProjects.jsx'));
 const Placeholder = lazy(() => import('./pages/staff/Placeholder.jsx'));
 // People (HRMS) and Company
 const Attendance = lazy(() => import('./pages/hr/Attendance.jsx'));
@@ -142,6 +143,7 @@ export default function App() {
       <Route path="/staff/clients" element={<Gate kind="console"><Clients /></Gate>} />
       <Route path="/staff/billing" element={<Gate kind="console"><BillingOps /></Gate>} />
       <Route path="/staff/marketing" element={<Gate kind="console"><Marketing /></Gate>} />
+      <Route path="/staff/web" element={<Gate kind="console" roles={['admin', 'clevel', 'marketing']}><WebProjects /></Gate>} />
       <Route path="/staff/hr/attendance" element={<Gate kind="console"><Attendance /></Gate>} />
       <Route path="/staff/hr/leave" element={<Gate kind="console"><Leave /></Gate>} />
       <Route path="/staff/hr/shifts" element={<Gate kind="console"><Shifts /></Gate>} />

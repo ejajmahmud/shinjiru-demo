@@ -9,6 +9,7 @@ import * as reseller from './demoReseller.js';
 import * as hr from './demoHr.js';
 import * as biz from './demoBiz.js';
 import { salesFor } from './demoSales.js';
+import * as web from './demoWeb.js';
 import * as tickets from './tickets.js';
 import * as wadmin from './whmcsAdmin.js';
 import { securityHeaders, httpsOnly, rateLimit, isEmail, isIsoDate, isId, isNumericId, text, inRange } from './security.js';
@@ -72,6 +73,7 @@ const only = (...roles) => (req, res, next) => (roles.includes(req.session.role)
 const ACCESS = {
   tickets: ['admin', 'clevel', 'support', 'sales', 'billing'], sales: ['admin', 'clevel', 'sales'], clients: ['admin', 'clevel', 'sales', 'billing'],
   billing: ['admin', 'clevel', 'billing'], marketing: ['admin', 'clevel', 'marketing'], network: ['admin', 'clevel', 'support'],
+  web: ['admin', 'clevel', 'marketing'],
   people: ['hr', 'admin', 'clevel'], shifts: ['admin', 'clevel', 'hr', 'support'],
 };
 
@@ -299,6 +301,12 @@ app.get('/api/staff/sales', auth, only(...ACCESS.sales), (req, res) => {
   if (year !== undefined && !/^20\d{2}$/.test(String(year))) return res.status(400).json({ error: 'Invalid year' });
   res.json(salesFor(year));
 });
+
+// Daily sales report (local and offshore), for the sales roles.
+app.get('/api/staff/sales-daily', auth, only(...ACCESS.sales), (req, res) => res.json(web.salesDaily));
+
+// Marketing department: web services revenue, new projects and project tracking.
+app.get('/api/staff/web', auth, only(...ACCESS.web), (req, res) => res.json({ revenue: web.webRevenue, fresh: web.webNew, designers: web.webDesigners }));
 
 // Clients 360 - directory (summaries) + full per-client profile.
 app.get('/api/staff/clients', auth, only(...ACCESS.clients), async (req, res) => {
