@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { isNative, lockEnabled, setLock, biometryAvailable } from '../native.js';
+import { ROLE_LABEL } from '../roles.js';
 import { AppShell, View, Head, Menu, Skel, Ic, Circ, CBtn, Cta, KV, X, Done, Count, NAV, IMG, useGx } from './kit.jsx';
 import { useClient, loadClient, days, fmt, left, money, renewItem, toggleAuto, payInvoice, addTicket } from './store.js';
 
 const LIGHT = ['/services', '/domains', '/support', '/profile'];
 function Home({ v }) {
-  const { ready, items, inv } = useClient(); const { client } = useAuth(); const { go } = useGx();
+  const { ready, items, inv } = useClient(); const { client, role } = useAuth(); const { go } = useGx();
   const [idx, setIdx] = useState(0);
   const hr = new Date().getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  const name = [client?.firstname, client?.lastname].filter(Boolean).join(' ') || 'there';
+  const name = ROLE_LABEL[role] || 'there';
   const L = items.filter((x) => days(x.at) >= 0 && days(x.at) < 60).sort((a, b) => a.at - b.at);
   const u = inv.find((i) => i.status === 'Unpaid');
   const T = [...(u ? [['bill', 'Invoice #' + u.id, `MYR ${u.total} unpaid`, 'Pay', '/billing']] : []),
@@ -88,14 +89,13 @@ function Renew({ v, k }) {
     : [['globe', 'Domain', x.n], ['cal', d < 0 ? 'Was due' : 'Renews', fmt(x.at)], ['renew', 'Auto-renew', x.auto ? 'On' : 'Off'], ['shield', 'New term', '1 year']];
   const renew = () => { const until = renewItem(x.k); sheet(<Done t={`${x.n} renewed`} p={`Your ${s ? 'plan' : 'domain'} now runs until ${fmt(until)}.`} b={s ? 'See services' : 'See domains'} onClick={() => go(tab)} />); };
   return (
-    <View v={v} bg="planet" nav={false}>
-      <header><div className="tabs">{NAV.map(([to, i, t]) => <button type="button" key={to} className={to === tab ? 'on' : ''} onClick={() => go(to)} aria-label={t}><Ic n={i} s={19} /></button>)}</div>
-        <CBtn n="menu" c="white" s={46} label="Open menu" onClick={() => sheet(<Menu cur={tab} />)} /></header>
-      <h1 style={{ top: 128 }}>Renew your<br />{s ? x.n : 'domain'}</h1>
-      <p className="lead" style={{ top: 214 }}>{d < 0 ? <span className="pill amber sm">{-d} days overdue</span> : `Your ${s ? 'plan' : 'domain'} renews in ${d} days.`}</p>
-      <div className="rows rise" style={{ top: 262 }}>{rows.map(([i, a, b]) => <div className="glass f row" key={a}><Ic n={i} /><span>{a}</span><b>{b}</b></div>)}</div>
-      {s && <div className="total"><small>Total</small><strong>MYR {x.p}</strong></div>}
-      <div className="foot"><Cta onClick={renew}>Renew now</Cta></div>
+    <View v={v} bg="planet" nav={tab}>
+      <Head cur={tab} />
+      <h1 style={{ top: 116 }}>Renew your<br />{s ? x.n : 'domain'}</h1>
+      <p className="lead" style={{ top: 198 }}>{d < 0 ? <span className="pill amber sm">{-d} days overdue</span> : `Your ${s ? 'plan' : 'domain'} renews in ${d} days.`}</p>
+      <div className="rows rise" style={{ top: 240 }}>{rows.map(([i, a, b]) => <div className="glass f row" key={a}><Ic n={i} /><span>{a}</span><b>{b}</b></div>)}</div>
+      {s && <div className="total" style={{ bottom: 150 }}><small>Total</small><strong>MYR {x.p}</strong></div>}
+      <div className="foot" style={{ bottom: 88 }}><Cta onClick={renew}>Renew now</Cta></div>
     </View>);
 }
 

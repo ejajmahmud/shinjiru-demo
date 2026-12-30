@@ -14,17 +14,17 @@ const dmy = (s) => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: 
 function Home({ v }) {
   const o = useData('r.overview', api.reseller.overview); const list = useData('r.clients', api.reseller.clients); const { go } = useGx();
   const hr = new Date().getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  if (!o) return <View v={v} bg="home" nav="/reseller"><Head cur="/reseller" /><h1 style={{ top: 116 }}>{hello}</h1><Skel top={212} h={78} /><Skel top={306} h={220} /></View>;
+  if (!o) return <View v={v} bg="home" nav="/reseller"><Head cur="/reseller" /><h1 style={{ top: 116 }}>{hello},<br />Reseller</h1><Skel top={212} h={78} /><Skel top={306} h={220} /></View>;
   const max = Math.max(...o.revenueSeries);
   return (
     <View v={v} bg="home" nav="/reseller">
-      <Head cur="/reseller" /><h1 style={{ top: 116 }}>{hello},<br />{o.company}</h1>
+      <Head cur="/reseller" /><h1 style={{ top: 116 }}>{hello},<br />Reseller</h1>
       <div className="flow" style={{ marginTop: 212 }}>
         <button type="button" className="glass bal" style={{ position: 'relative', left: 0, right: 0, top: 0, width: '100%' }} onClick={() => go('/reseller/earnings')}><span><small>Wallet balance</small><strong>MYR <Count value={o.walletBalance} decimals={2} /></strong></span><Circ n="wallet" c="red" s={46} /></button>
         <div className="quick" style={{ position: 'relative', left: 0, right: 0, top: 0, padding: '6px 4px' }}>
           {[['users', 'Clients', '/reseller/clients'], ['box', 'Plans', '/reseller/plans'], ['coins', 'Earnings', '/reseller/earnings'], ['help', 'Support', '/support']].map(([ic, t, to]) => (
             <button type="button" key={t} onClick={() => go(to)}><Circ n={ic} c="dark" s={56} /><small>{t}</small></button>))}</div>
-        <div className="glass gcard"><div className="h2row"><small>Monthly revenue</small><span className="pill xs frost">{o.plan}</span></div>
+        <div className="glass gcard"><div className="h2row"><small>{o.company} · monthly revenue</small><span className="pill xs frost">{o.plan}</span></div>
           <div className="num" style={{ marginTop: 8 }}>MYR <Count value={o.mrr} /></div>
           <div className="split"><i style={{ flex: o.cost, background: 'rgba(255,255,255,.3)' }} /><i style={{ flex: o.margin, background: '#fff' }} /></div>
           <div className="ends"><span>{rm(o.cost)} to Shinjiru</span><span><b>{rm(o.margin)}</b> you keep ({pc(o.margin, o.mrr)}%)</span></div></div>

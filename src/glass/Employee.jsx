@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { locate, notify, isNative, lockEnabled, setLock, biometryAvailable, remindersEnabled, setReminders } from '../native.js';
 import { downloadCsv } from '../lib/export.js';
+import { ROLE_LABEL } from '../roles.js';
 import MapView from '../components/MapView.jsx';
 import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, Count, IMG, useGx, useData, warm } from './kit.jsx';
 
@@ -77,7 +78,7 @@ function Picker({ me, type }) {
 }
 
 function Home({ v }) {
-  const me = useMe(); const { client } = useAuth(); const { go, sheet, toast } = useGx();
+  const me = useMe(); const { role } = useAuth(); const { go, sheet, toast } = useGx(); const who = ROLE_LABEL[role] || 'there';
   const [now, setNow] = useState(() => new Date()); const hist = useData('e.hist.', () => api.hr.history());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => {
@@ -85,7 +86,7 @@ function Home({ v }) {
     flush(); window.addEventListener('online', flush); return () => window.removeEventListener('online', flush);
   }, [toast]);
   const hr = now.getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  if (!me) return <View v={v} bg="home" nav="/me"><Head cur="/me" /><h1 style={{ top: 116 }}>{hello},<br />{client?.firstname || 'there'}</h1><Skel top={212} h={230} /><Skel top={452} h={64} /></View>;
+  if (!me) return <View v={v} bg="home" nav="/me"><Head cur="/me" /><h1 style={{ top: 116 }}>{hello},<br />{who}</h1><Skel top={212} h={230} /><Skel top={452} h={64} /></View>;
   const inT = me.today.in, outT = me.today.out, done = !!outT, type = inT ? 'out' : 'in';
   const [from, to] = me.hours.split(/[–-]/).map((t) => mins(t.trim())); const [h0, h1] = me.hours.split(/[–-]/).map((t) => t.trim());
   const nowM = hr * 60 + now.getMinutes(); const pct = Math.max(0, Math.min(1, (nowM - from) / (to - from)));
@@ -100,7 +101,7 @@ function Home({ v }) {
   const sites = me.locations.filter((l) => l.lat != null);
   return (
     <View v={v} bg="home" nav="/me">
-      <Head cur="/me" /><h1 style={{ top: 116 }}>{hello},<br />{client?.firstname || 'there'}</h1>
+      <Head cur="/me" /><h1 style={{ top: 116 }}>{hello},<br />{who}</h1>
       <div className="flow" style={{ marginTop: 212 }}>
         <div className="glass gcard">
           <div className="h2row"><small>{now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</small><span className={`pill xs ${inT && !done ? 'green' : done ? 'frost' : 'amber'}`}>{state}</span></div>

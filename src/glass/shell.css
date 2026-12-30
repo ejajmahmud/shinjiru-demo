@@ -287,3 +287,5 @@
 .gx .view:has(.wl-agree) .inner { min-height: max(100%, 640px); }
 .gx .wl-copy { isolation: isolate; }
 .gx .wl-copy::before { content: ""; position: absolute; z-index: -1; inset: -60px -20px -100px; background: linear-gradient(transparent, rgba(8, 3, 4, .82) 34%); pointer-events: none; }
+/* Renew keeps the bottom menu; on short phones the screen scrolls rather than crowding. */
+.gx .view:has(.rows) .inner { min-height: max(100%, 700px); }

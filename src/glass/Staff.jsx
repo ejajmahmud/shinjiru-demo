@@ -25,7 +25,7 @@ function Home({ v }) {
   const { client, role } = useAuth(); const { go } = useGx(); const nav = navOf(role); const has = (p) => nav.some((n) => n[0] === p);
   const o = useData('s.ops', api.staff.overview); const team = useData('s.team', api.staff.team); const att = useData('s.att', api.hr.attendance);
   const hr = new Date().getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
-  if (!o) return <View v={v} bg="home" nav="/m"><Head cur="/m" /><h1 style={{ top: 116 }}>{hello},<br />{client?.firstname || 'there'}</h1><Skel top={212} h={190} /><Skel top={418} h={120} /></View>;
+  if (!o) return <View v={v} bg="home" nav="/m"><Head cur="/m" /><h1 style={{ top: 116 }}>{hello},<br />{ROLE_LABEL[role]}</h1><Skel top={212} h={190} /><Skel top={418} h={120} /></View>;
   const first = nav[1]?.[0] || '/m';
   const T = [['bill', `${o.pendingOrders} pending orders`, 'Waiting to be accepted', 'Review', has('/m/billing') ? '/m/billing' : has('/m/sales') ? '/m/sales' : null],
     ['help', `${o.ticketsWaiting} tickets waiting`, 'In the support queue', 'Open', has('/m/tickets') ? '/m/tickets' : null],
@@ -38,7 +38,7 @@ function Home({ v }) {
   const lines = [...o.revenueByLine].sort((a, b) => b.value - a.value); const tot = lines.reduce((n, l) => n + l.value, 0);
   return (
     <View v={v} bg="home" nav="/m">
-      <Head cur="/m" /><h1 style={{ top: 116 }}>{hello},<br />{client?.firstname || 'there'}</h1>
+      <Head cur="/m" /><h1 style={{ top: 116 }}>{hello},<br />{ROLE_LABEL[role]}</h1>
       <div className="flow" style={{ marginTop: 212 }}>
         {T.length > 0 && <section className="warn att" style={{ position: 'relative', left: 0, right: 0, top: 0 }}><h2>{T.length} {T.length > 1 ? 'things need' : 'thing needs'} attention</h2>
           {T.map(([ic, t, s2, b, to]) => <button type="button" key={t} onClick={() => go(to)}><Circ n={ic} c="wc" s={40} /><span><b>{t}</b><small>{s2}</small></span><i className="pill go">{b}</i></button>)}</section>}
