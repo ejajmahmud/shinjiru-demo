@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
@@ -18,6 +18,13 @@ const ClientApp = lazy(() => import('./glass/Client.jsx'));
 const EmployeeApp = lazy(() => import('./glass/Employee.jsx'));
 const ResellerApp = lazy(() => import('./glass/Reseller.jsx'));
 const GLASS = { client: ClientApp, employee: EmployeeApp, reseller: ResellerApp };
+const StaffApp = lazy(() => import('./glass/Staff.jsx'));
+// Staff roles get the phone app on phones and the console on wider screens.
+function usePhone() {
+  const q = '(max-width: 767px)'; const [on, set] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q); const f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  return on;
+}
 // Client portal (earlier screens, still used by other portal roles)
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Domains = lazy(() => import('./pages/Domains.jsx'));
@@ -85,7 +92,14 @@ export default function App() {
   const home = ready && client ? (ROLE_HOME[role] || '/') : null;
   const { pathname } = useLocation();
   // Clients, employees and resellers get the concept app for every screen after sign-in.
+  const phone = usePhone();
   if (!ready) return <Splash />;
+  if (client && ROLE_KIND[role] === 'console') {
+    const inApp = pathname === '/m' || pathname.startsWith('/m/');
+    if (phone && inApp) return <Suspense fallback={<Splash />}><StaffApp /></Suspense>;
+    if (phone && pathname === ROLE_HOME[role]) return <Navigate to="/m" replace />;
+    if (!phone && inApp) return <Navigate to={ROLE_HOME[role]} replace />;
+  }
   const Glass = GLASS[role];
   if (ready && client && Glass && !['/login', '/welcome', '/register'].includes(pathname)) {
     return <Suspense fallback={<Splash />}><Glass /></Suspense>;

@@ -1,5 +1,8 @@
 /* Staff console in the concept's glass design. Everything is scoped to
    html.cg, which the console layout sets while it is on screen. */
+@font-face { font-family: In; font-weight: 400; font-display: swap; src: url(/glass/in-400.woff2) format('woff2'); }
+@font-face { font-family: In; font-weight: 500; font-display: swap; src: url(/glass/in-500.woff2) format('woff2'); }
+@font-face { font-family: In; font-weight: 600; font-display: swap; src: url(/glass/in-600.woff2) format('woff2'); }
 @font-face { font-family: PJ; font-weight: 500; font-display: swap; src: url(/glass/pj-500.woff2) format('woff2'); }
 @font-face { font-family: PJ; font-weight: 600; font-display: swap; src: url(/glass/pj-600.woff2) format('woff2'); }
 
@@ -120,3 +123,8 @@ html.cg [data-slot="card"] { transition: transform 0.3s cubic-bezier(0.2, 0.7, 0
 html.cg [data-slot="input"][class*="pl-"] { padding-left: 2.6rem; }
 html.cg [data-slot="sidebar-content"] { scrollbar-width: none; }
 html.cg [data-slot="sidebar-content"]::-webkit-scrollbar { display: none; }
+
+/* One type system everywhere: the design's text face for body copy, its display face for headings and figures. */
+html.cg, html.cg body, html.cg .font-sans { font-family: In, Inter, system-ui, sans-serif; }
+html.cg :is(.font-semibold, .font-bold, .font-medium).tabular-nums:is(.text-lg, .text-xl) { font-family: PJ, In, sans-serif; font-weight: 500; }
+html.cg .font-bold { font-weight: 600; }

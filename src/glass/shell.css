@@ -191,3 +191,11 @@
 .gx .inner { min-height: max(100%, 640px); }
 .gx .view:has(.fields) .inner { min-height: max(100%, 600px); }
 .gx .scr h1[style*="top: 304"] { top: auto !important; bottom: 330px; }
+
+/* ---- Staff app ---- */
+.gx .thread { margin: 14px 0 4px; display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; scrollbar-width: none; }
+.gx .bubble { max-width: 88%; padding: 10px 14px; border-radius: 20px 20px 20px 6px; background: rgba(120, 20, 26, .07); font-size: 13.5px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.gx .bubble small { display: block; margin-bottom: 3px; font-size: 11.5px; }
+.gx .bubble.out { align-self: flex-end; border-radius: 20px 20px 6px 20px; background: var(--ink); color: #fff; }
+.gx .sheet.l .bubble.out small { color: rgba(255, 255, 255, .7); }
+.gx nav button.on b { white-space: nowrap; }

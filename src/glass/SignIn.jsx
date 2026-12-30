@@ -6,7 +6,7 @@ import { ROLE_HOME } from '../roles.js';
 import { Frame, View, Ic, Cta, X, IMG, BgVideo, useGx, clearData } from './kit.jsx';
 
 const APPS = { client: () => import('./Client.jsx'), employee: () => import('./Employee.jsx'), reseller: () => import('./Reseller.jsx') };
-const preload = (role) => { (APPS[role] || (() => import('../components/ConsoleLayout.jsx')))().catch(() => {}); ['home.jpg', 'light.jpg', 'logor.png', 'billing.jpg', 'stack.jpg'].forEach((n) => { const i = new Image(); i.decoding = 'async'; i.src = IMG(n); }); };
+const preload = (role) => { (APPS[role] || (() => (window.matchMedia('(max-width: 767px)').matches ? import('./Staff.jsx') : import('../components/ConsoleLayout.jsx'))))().catch(() => {}); ['home.jpg', 'light.jpg', 'logor.png', 'billing.jpg', 'stack.jpg'].forEach((n) => { const i = new Image(); i.decoding = 'async'; i.src = IMG(n); }); };
 
 // Demo accounts. Sample logins for the demo only; any password works.
 const DEMO_PASSWORD = 'demo1234';

@@ -20,6 +20,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>', pin: '<path d="M12 21s7-6.2 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.600"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', down: '<path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M5 20h14"/>', users: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5.200a3.500 3.500 0 0 1 0 6.600M17.500 14.200A6.500 6.500 0 0 1 21.500 20"/>',
   box: '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/>', coins: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.700 3.100 3 7 3s7-1.300 7-3V7M5 12v5c0 1.700 3.100 3 7 3s7-1.300 7-3v-5"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 18h2"/>',
+  chart: '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>', tasks: '<rect x="4" y="4" width="16" height="17" rx="3"/><path d="m8.500 11 2 2 4.500-4.500M8.500 17h7"/>', mega: '<path d="M4 10v4l10 5V5zM14 9a3 3 0 0 1 0 6M7 15.500V19h3v-2"/>', send: '<path d="M4 12 20 4l-5 16-3.500-6.500z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.500a7.500 7.500 0 0 1 15 0"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
 };
 export const IMG = (n) => `${import.meta.env.BASE_URL}glass/${n}`;
@@ -37,7 +38,7 @@ export const useGx = () => useContext(Ctx);
 
 // The canvas is drawn 365 units wide, as in the design, and scaled to the
 // screen. On wide windows it becomes a centred phone-width column.
-export function Frame({ light, nav: items = NAV, children }) {
+export function Frame({ light, nav: items = NAV, account = '/profile', children }) {
   const nav = useNavigate(); const { pathname } = useLocation();
   const [z, setZ] = useState(1); const [h, setH] = useState(812);
   const [open, setOpen] = useState(false); const [content, setContent] = useState(null);
@@ -55,7 +56,7 @@ export function Frame({ light, nav: items = NAV, children }) {
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (open) sheetRef.current?.querySelector('input,button:not(.x)')?.focus({ preventScroll: true }); }, [open, content]);
   return (
-    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items }}>
+    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items, account }}>
       <div className="gx" style={{ '--z': z }}>
         <main className={`phone ${open ? 'open' : ''}`} style={{ zoom: z, height: h }}>
           <div className="scr">
@@ -101,8 +102,8 @@ export function View({ v = {}, light, bg, nav, extra, children }) {
 export const Skel = ({ top, h = 150 }) => <div className="skel" style={{ position: 'absolute', left: 12, right: 12, top, height: h }} />;
 
 export function Menu({ cur }) {
-  const { go, nav } = useGx(); const { logout } = useAuth();
-  const items = nav.some((n) => n[0].endsWith('/profile')) ? nav : [...nav, ['/profile', 'user', 'Account']];
+  const { go, nav, account } = useGx(); const { logout } = useAuth();
+  const items = nav.some((n) => n[0].endsWith('/profile')) ? nav : [...nav, [account, 'user', 'Account']];
   return (<><X /><h2>Menu</h2>
     <ul className="menu">
       {items.map(([to, i, t]) => <li key={to}><button type="button" className={to === cur ? 'cur' : ''} onClick={() => go(to)}><Ic n={i} s={22} />{t}</button></li>)}
@@ -126,7 +127,7 @@ export function Ring({ value, total, size = 96, color = '#ED1F24', track = 'rgba
 
 // One app per role: keeps the outgoing screen while the next slides in.
 // `render(path)` returns the screen for a path, or null when there is none.
-export function AppShell({ nav, isLight, home, render }) {
+export function AppShell({ nav, isLight, home, render, account }) {
   const { pathname } = useLocation();
   const [stack, setStack] = useState([{ path: pathname, id: 0, dx: 0 }]);
   const pos = (p) => { const i = nav.findIndex((n) => n[0] === p); return i < 0 ? nav.length : i; };
@@ -138,7 +139,7 @@ export function AppShell({ nav, isLight, home, render }) {
   }, [pathname]);
   if (!render(pathname)) return <Navigate to={home} replace />;
   return (
-    <Frame nav={nav} light={isLight(pathname)}>
+    <Frame nav={nav} account={account} light={isLight(pathname)}>
       <div id="views">{stack.map((v) => { const el = render(v.path); return el ? cloneElement(el, { key: v.id, v }) : null; })}</div>
     </Frame>);
 }
