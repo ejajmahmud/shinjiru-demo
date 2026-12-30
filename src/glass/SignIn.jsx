@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { ROLE_HOME } from '../roles.js';
-import { Frame, View, Ic, Cta, X, IMG, useGx } from './kit.jsx';
+import { Frame, View, Ic, Cta, X, IMG, BgVideo, useGx } from './kit.jsx';
 
 // Demo accounts. Sample logins for the demo only; any password works.
 const DEMO_PASSWORD = 'demo1234';
@@ -37,7 +37,7 @@ function Form() {
 export default function SignIn() {
   return (
     <Frame>
-      <View bg="signin">
+      <View bg="signin" extra={<><BgVideo name="signin" /><span className="vshade" /></>}>
         <header><img className="lg" src={IMG('logo.png')} alt="Shinjiru" /></header>
         <h1 style={{ top: 304, fontSize: 37 }}>Hosting, domains<br />and billing.<br /><em style={{ color: '#ff5a5d' }}>One place.</em></h1>
         <Form />

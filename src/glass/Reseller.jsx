@@ -1,7 +1,7 @@
 // The reseller app (home, clients, plans, earnings) in the concept's glass design.
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, IMG, useGx } from './kit.jsx';
+import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Count, IMG, useGx } from './kit.jsx';
 import { Support, Profile } from './Client.jsx';
 import { loadClient } from './store.js';
 
@@ -21,12 +21,12 @@ function Home({ v }) {
     <View v={v} bg="home" nav="/reseller">
       <Head cur="/reseller" /><h1 style={{ top: 116 }}>{hello},<br />{o.company}</h1>
       <div className="flow" style={{ marginTop: 212 }}>
-        <button type="button" className="glass bal" style={{ position: 'relative', left: 0, right: 0, top: 0, width: '100%' }} onClick={() => go('/reseller/earnings')}><span><small>Wallet balance</small><strong>{rm(o.walletBalance, 2)}</strong></span><Circ n="wallet" c="red" s={46} /></button>
+        <button type="button" className="glass bal" style={{ position: 'relative', left: 0, right: 0, top: 0, width: '100%' }} onClick={() => go('/reseller/earnings')}><span><small>Wallet balance</small><strong>MYR <Count value={o.walletBalance} decimals={2} /></strong></span><Circ n="wallet" c="red" s={46} /></button>
         <div className="quick" style={{ position: 'relative', left: 0, right: 0, top: 0, padding: '6px 4px' }}>
           {[['users', 'Clients', '/reseller/clients'], ['box', 'Plans', '/reseller/plans'], ['coins', 'Earnings', '/reseller/earnings'], ['help', 'Support', '/support']].map(([ic, t, to]) => (
             <button type="button" key={t} onClick={() => go(to)}><Circ n={ic} c="dark" s={56} /><small>{t}</small></button>))}</div>
         <div className="glass gcard"><div className="h2row"><small>Monthly revenue</small><span className="pill xs frost">{o.plan}</span></div>
-          <div className="num" style={{ marginTop: 8 }}>{rm(o.mrr)}</div>
+          <div className="num" style={{ marginTop: 8 }}>MYR <Count value={o.mrr} /></div>
           <div className="split"><i style={{ flex: o.cost, background: 'rgba(255,255,255,.3)' }} /><i style={{ flex: o.margin, background: '#fff' }} /></div>
           <div className="ends"><span>{rm(o.cost)} to Shinjiru</span><span><b>{rm(o.margin)}</b> you keep ({pc(o.margin, o.mrr)}%)</span></div></div>
         <div className="tiles two">
@@ -61,6 +61,9 @@ function Clients({ v }) {
       <Head red cur="/reseller/clients" /><h1 style={{ top: 116 }}>Your<br />clients</h1>
       <div className="chips" style={{ top: 212 }}><span className="pill ink sm">{rm(total)} a month</span>{off.length > 0 && <button type="button" className="pill amber sm" aria-pressed={f !== 'all'} onClick={() => setF(f === 'all' ? 'off' : 'all')}>{f === 'all' ? `${off.length} suspended` : `Show all ${L.length}`}</button>}</div>
       <div className="flow" style={{ marginTop: 262 }}>
+        {list && f === 'all' && !q && (
+          <div className="photo edge" style={{ height: 196 }}><img src={IMG('silk.jpg')} alt="" style={{ objectPosition: '60% 60%' }} />
+            <div className="panel" style={{ bottom: 10 }}><div className="rowp"><div><h3>{L.length} clients</h3><p>{L.length - off.length} active, {off.length} suspended</p></div><div className="big" style={{ fontSize: 19 }}>{rm(total)}<small>a month</small></div></div></div></div>)}
         <input className="inp" style={{ marginTop: 0 }} placeholder="Search clients" aria-label="Search clients" value={q} onChange={(e) => setQ(e.target.value)} />
         {!list && <><div className="skel" style={{ height: 96 }} /><div className="skel" style={{ height: 96 }} /></>}
         {shown.map((c) => (
@@ -104,7 +107,7 @@ function Earnings({ v }) {
   return (
     <View v={v} bg="billing" nav="/reseller/earnings">
       <Head cur="/reseller/earnings" />
-      <h1 style={{ top: 210, fontSize: 30 }}>Pending payout</h1><div className="huge">{rm(e.pendingPayout, 2)}</div>
+      <h1 style={{ top: 210, fontSize: 30 }}>Pending payout</h1><div className="huge">MYR <Count value={e.pendingPayout} decimals={2} /></div>
       <p className="lead" style={{ top: 308 }}><span className={`pill sm ${up >= 0 ? 'green' : 'amber'}`}>{up >= 0 ? '+' : '−'}{rm(Math.abs(up))}</span> on last month · {e.commissionRate}% commission</p>
       <div className="flow" style={{ marginTop: 362 }}>
         <div className="tiles two"><div className="glass tile"><small>This month</small><strong>{rm(e.thisMonth)}</strong><small>Last month {rm(e.lastMonth)}</small></div>

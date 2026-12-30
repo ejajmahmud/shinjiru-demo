@@ -88,10 +88,10 @@ export function Nav({ on }) {
 }
 
 // One screen. `v` carries the transition state from the app's view stack.
-export function View({ v = {}, light, bg, nav, children }) {
+export function View({ v = {}, light, bg, nav, extra, children }) {
   return (
     <div className={`view ${light ? 'light' : 'dark'} ${v.out ? 'out' : v.dx ? 'in' : ''}`} style={{ '--dx': (v.dx || 0) + 'px' }} inert={v.out || undefined}>
-      {bg && <img className="bg" src={IMG(bg + '.jpg')} alt="" />}
+      {bg && <img className="bg" src={IMG(bg + '.jpg')} alt="" />}{extra}
       <div className="page"><div className="inner">{children}</div></div>
       {nav && <Nav on={nav} />}
     </div>
@@ -116,7 +116,8 @@ export function Head({ red, cur }) {
 
 // Progress ring with something in the middle.
 export function Ring({ value, total, size = 96, color = '#ED1F24', track = 'rgba(120,20,26,.12)', children }) {
-  const r = size / 2 - 6, c = 2 * Math.PI * r, p = total > 0 ? Math.max(0, Math.min(1, value / total)) : 0;
+  const [on, setOn] = useState(false); useEffect(() => { const t = setTimeout(() => setOn(true), 120); return () => clearTimeout(t); }, []);
+  const r = size / 2 - 6, c = 2 * Math.PI * r, p = on && total > 0 ? Math.max(0, Math.min(1, value / total)) : 0;
   return (<span className="ring" style={{ width: size, height: size }}>
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true"><circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth="8" />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)' }} /></svg>
@@ -140,4 +141,25 @@ export function AppShell({ nav, isLight, home, render }) {
     <Frame nav={nav} light={isLight(pathname)}>
       <div id="views">{stack.map((v) => { const el = render(v.path); return el ? cloneElement(el, { key: v.id, v }) : null; })}</div>
     </Frame>);
+}
+
+// A number that counts up to its value when it first appears.
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function Count({ value, decimals = 0, ms = 900 }) {
+  const to = Number(value) || 0; const [n, setN] = useState(still() ? to : 0); const from = useRef(0);
+  useEffect(() => {
+    if (still()) { setN(to); return undefined; }
+    const a = from.current, t0 = performance.now(); let raf;
+    const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - (1 - k) ** 3; const val = a + (to - a) * e; from.current = val; setN(val); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return n.toLocaleString('en-MY', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+// Looping background video. Starts after the screen is up, and is skipped on
+// data-saver connections and when the system asks for less motion.
+export function BgVideo({ name }) {
+  const [src, setSrc] = useState(null); const [on, setOn] = useState(false);
+  useEffect(() => { if (still() || navigator.connection?.saveData) return undefined; const t = setTimeout(() => setSrc(IMG(name + '.mp4')), 500); return () => clearTimeout(t); }, [name]);
+  return src ? <video className={`bg vid ${on ? 'on' : ''}`} src={src} muted loop playsInline autoPlay preload="auto" aria-hidden="true" onPlaying={() => setOn(true)} /> : null;
 }

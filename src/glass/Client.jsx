@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { isNative, lockEnabled, setLock, biometryAvailable } from '../native.js';
-import { AppShell, View, Head, Menu, Skel, Ic, Circ, CBtn, Cta, KV, X, Done, NAV, IMG, useGx } from './kit.jsx';
+import { AppShell, View, Head, Menu, Skel, Ic, Circ, CBtn, Cta, KV, X, Done, Count, NAV, IMG, useGx } from './kit.jsx';
 import { useClient, loadClient, days, fmt, left, money, renewItem, toggleAuto, payInvoice, addTicket } from './store.js';
 
 const LIGHT = ['/services', '/domains', '/support', '/profile'];
@@ -21,10 +21,10 @@ function Home({ v }) {
   const next = items.filter((x) => x.t === 'svc' && days(x.at) >= 0).sort((a, b) => a.at - b.at)[0];
   let card = <div className="glass" style={{ position: 'absolute', left: 12, right: 12, top: 458, borderRadius: 30, padding: '26px 20px' }}>Nothing due in the next 60 days.</div>;
   if (e) {
-    const d = days(e.at), photo = e.img !== 'card';
+    const d = days(e.at), photo = true, pic = e.img === 'card' ? 'silk' : e.img;
     card = (
       <div className={`photo ${photo ? 'edge' : 'gd'}`} style={{ top: 458, height: 254 }}>
-        {photo ? <img src={IMG(e.img + '.jpg')} alt="" style={{ objectPosition: '50% 20%' }} /> : <span className="orb"><Ic n={e.t === 'dom' ? 'globe' : 'mail'} s={64} /></span>}
+        {photo ? <img src={IMG(pic + '.jpg')} alt="" style={{ objectPosition: pic === 'silk' ? '70% 60%' : '50% 20%' }} /> : <span className="orb"><Ic n={e.t === 'dom' ? 'globe' : 'mail'} s={64} /></span>}
         <div className={`panel ${photo ? '' : 'dk'}`} style={{ bottom: 10 }}><div className="rowp"><div><h3>{e.n}</h3><p>Renews {fmt(e.at)}</p></div><div className="big">{d}<small>days left</small></div></div></div>
         <button type="button" className="hit" onClick={() => go('/renew/' + e.k)} aria-label={`Renew ${e.n}`} />
       </div>);
@@ -38,7 +38,7 @@ function Home({ v }) {
             {T.map(([ic, t, s, b, to]) => <button type="button" key={to + t} onClick={() => go(to)}><Circ n={ic} c="wc" s={40} /><span><b>{t}</b><small>{s}</small></span><i className="pill go">{b}</i></button>)}
           </section>)}
         <div className="below" style={{ marginTop: T.length ? 80 + T.length * 54 : 0 }}>
-          <button type="button" className="glass bal" onClick={() => go('/billing')}><span><small>Account balance</small><strong>MYR {money(client?.credit)}</strong></span><Circ n="wallet" c="red" s={46} /></button>
+          <button type="button" className="glass bal" onClick={() => go('/billing')}><span><small>Account balance</small><strong>MYR <Count value={client?.credit} decimals={2} /></strong></span><Circ n="wallet" c="red" s={46} /></button>
           <div className="quick">
             {[['wallet', 'Pay', '/billing'], ['renew', 'Renew', next ? '/renew/' + next.k : '/services'], ['server', 'Services', '/services'], ['help', 'Support', '/support']].map(([ic, t, to]) => (
               <button type="button" key={t} onClick={() => go(to)}><Circ n={ic} c="dark" s={56} /><small>{t}</small></button>))}
@@ -109,7 +109,7 @@ function Billing({ v }) {
     <View v={v} bg="billing" nav="/billing">
       <Head cur="/billing" />
       {!ready ? <Skel top={436} h={264} /> : <>
-        <h1 style={{ top: 210, fontSize: 30 }}>{u ? '1 unpaid invoice' : 'All invoices paid'}</h1><div className="huge">MYR {u ? u.total : '0.00'}</div>
+        <h1 style={{ top: 210, fontSize: 30 }}>{u ? '1 unpaid invoice' : 'All invoices paid'}</h1><div className="huge">MYR <Count value={u ? u.total : 0} decimals={2} /></div>
         <p className="lead" style={{ top: u ? 308 : 314 }}>{u ? <><span className="pill amber sm">{days(u.due) < 0 ? 'Overdue' : 'Due'}</span> Invoice #{u.id}, due {fmt(u.due)}</> : 'Nothing to pay right now'}</p>
         <div className="foot" style={{ bottom: 'auto', top: 354 }}>{u ? <Cta onClick={ask}>Pay now</Cta> : <Cta c="white" onClick={() => go('/')}>Back to Home</Cta>}</div>
         <div className="glass list flowl"><h2>Past invoices</h2>
@@ -141,6 +141,9 @@ function Domains({ v }) {
           <div className="photo rg" style={{ height: 184 }} key={x.k}><button type="button" className="hit" onClick={() => sheet(<DomSheet k={x.k} />)} aria-label={`${x.n} details`} />
             <h3>{x.n}</h3><p>Was due {fmt(x.at)}</p><span className="pill glassy tag">Expired</span><div className="price" style={{ bottom: 76 }}><b>{left(x.at)}</b></div>
             <div className="bot"><Cta a="ink" onClick={() => go('/renew/' + x.k)}>Renew now</Cta></div></div>))}
+        {ready && f !== 'bad' && ok.length > 0 && (
+          <div className="photo edge" style={{ height: 196 }}><img src={IMG('silk.jpg')} alt="" style={{ objectPosition: '60% 60%' }} />
+            <div className="panel" style={{ bottom: 10 }}><div className="rowp"><div><h3>{ok.length} active {ok.length > 1 ? 'domains' : 'domain'}</h3><p>{ok.filter((x) => x.auto).length} on auto-renew</p></div><div className="big">{Math.min(...ok.map((x) => days(x.at)))}<small>days to next renewal</small></div></div></div></div>)}
         {f !== 'bad' && ok.map((x) => (
           <button type="button" className="wcard" key={x.k} onClick={() => sheet(<DomSheet k={x.k} />)}>
             <div className="t"><div><h3>{x.n}</h3><small>Registered {x.y}</small></div><span className="pill soft sm">Active</span></div>

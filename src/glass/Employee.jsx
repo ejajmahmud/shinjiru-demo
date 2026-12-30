@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { locate, notify, isNative, lockEnabled, setLock, biometryAvailable, remindersEnabled, setReminders } from '../native.js';
 import { downloadCsv } from '../lib/export.js';
 import MapView from '../components/MapView.jsx';
-import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, useGx } from './kit.jsx';
+import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, Count, IMG, useGx } from './kit.jsx';
 
 const NAV = [['/me', 'home', 'Home'], ['/me/leave', 'cal', 'Leave'], ['/me/history', 'clock', 'History'], ['/me/profile', 'user', 'Account']];
 const LIGHT = ['/me/leave', '/me/profile'];
@@ -172,10 +172,10 @@ function Leave({ v }) {
       <Head red cur="/me/leave" /><h1 style={{ top: 116 }}>Your<br />leave</h1>
       <div className="chips" style={{ top: 212 }}><span className="pill white sm">{year}</span>{applied > 0 && <button type="button" className="pill amber sm" onClick={() => setF(f === 'Applied' ? 'all' : 'Applied')}>{applied} waiting for approval</button>}</div>
       <div className="flow" style={{ marginTop: 262 }}>
-        <div className="photo g" style={{ height: 'auto', padding: '18px 16px 12px' }}>
-          <div className="row2"><Ring value={hero.balance} total={hero.eligible}><b>{n1(hero.balance)}</b><small>days left</small></Ring>
+        <div className="photo edge" style={{ height: 372 }}><img src={IMG('calendar.jpg')} alt="" style={{ objectPosition: '50% 0' }} />
+          <div className="panel" style={{ bottom: 10 }}><div className="row2"><Ring value={hero.balance} total={hero.eligible} size={78}><b>{n1(hero.balance)}</b><small>days left</small></Ring>
             <div><h3 style={{ position: 'static' }}>{hero.type}</h3><p style={{ position: 'static', marginTop: 4 }}>{n1(hero.taken)} taken, {n1(hero.pending)} applied, of {hero.eligible} this year.</p></div></div>
-          <div style={{ marginTop: 14 }}><Cta onClick={() => sheet(<Apply types={types} onDone={(r) => setExtra((x) => [r, ...x])} />)}>Apply for leave</Cta></div></div>
+          <Cta onClick={() => sheet(<Apply types={types} onDone={(r) => setExtra((x) => [r, ...x])} />)}>Apply for leave</Cta></div></div>
         {types.slice(1).map((t) => (
           <div className="wcard" key={t.key}><div className="t"><div><h3>{t.type}</h3><small>{t.paid ? 'Paid' : 'Unpaid'} · {t.eligible} days a year</small></div><span className="pill soft sm">{n1(t.balance)} left</span></div>
             <i className="bar"><i style={{ width: Math.min(100, (t.taken / t.eligible) * 100) + '%' }} /></i><div className="t"><small>Taken {n1(t.taken)}</small><small>Applied {n1(t.pending)}</small></div></div>))}
@@ -203,7 +203,7 @@ function History({ v }) {
   return (
     <View v={v} bg="billing" nav="/me/history">
       <Head cur="/me/history" />
-      <h1 style={{ top: 150, fontSize: 30 }}>{h.month}</h1><div className="huge" style={{ top: 190 }}>{h.hours} hours</div>
+      <h1 style={{ top: 150, fontSize: 30 }}>{h.month}</h1><div className="huge" style={{ top: 190 }}><Count value={h.hours} /> hours</div>
       <p className="lead" style={{ top: 254 }}>{h.onTime} on time · {h.late} late · {h.leave} leave · {h.holiday} holiday</p>
       <div className="flow" style={{ marginTop: 296 }}>
         <div className="scrollx">{h.months.map((mo) => <button type="button" key={mo.key} className={`pill sm ${mo.key === h.key ? 'red' : 'glassy'}`} aria-pressed={mo.key === h.key} onClick={() => setKey(mo.key)}>{mo.short} {mo.key.slice(0, 4)}</button>)}</div>

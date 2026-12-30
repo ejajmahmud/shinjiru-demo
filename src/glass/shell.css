@@ -119,3 +119,43 @@
 .gx .num { font: 500 40px/1.1 PJ; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .gx .wcard .bar i { background: var(--ink); }
 .gx .ring { border: 0; background: none; box-shadow: none; border-radius: 0; padding: 0; }
+
+/* ---- Motion ---- */
+.gx .view > img.bg { animation: gxdrift 32s ease-in-out infinite alternate; transform-origin: 50% 60%; will-change: transform; }
+@keyframes gxdrift { from { transform: scale(1.04); } to { transform: scale(1.14) translate(-1.5%, 1.5%); } }
+.gx .vid { opacity: 0; transition: opacity 1.4s ease; }
+.gx .vid.on { opacity: 1; }
+.gx .vshade { position: absolute; inset: 0; background: linear-gradient(rgba(8, 3, 4, .62), rgba(8, 3, 4, .18) 26%, rgba(8, 3, 4, .5) 48%, rgba(8, 3, 4, .12) 78%, rgba(8, 3, 4, .3)); }
+.gx .view.in .photo > img { animation: gxzoom 1.3s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes gxzoom { from { transform: scale(1.12); } }
+.gx .photo.edge > img { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.gx .photo.edge:hover > img { transform: scale(1.04); }
+.gx .orb { animation: gxfloat 5s ease-in-out infinite; }
+@keyframes gxfloat { 50% { transform: translateY(-6px); } }
+.gx nav button { transition: background .25s, padding .25s, transform .16s; }
+.gx nav button.on { animation: gxpill .34s cubic-bezier(.2, .8, .2, 1); }
+.gx nav button.on b { animation: gxlabel .34s ease-out backwards; }
+@keyframes gxpill { from { transform: scale(.86); } }
+@keyframes gxlabel { from { opacity: 0; transform: translateX(-6px); } }
+.gx nav button:active, .gx button.ln:active, .gx .tile:active, .gx .att button:active .go, .gx .tabs button:active { transform: scale(.95); }
+.gx .view.in .bar > i, .gx .view.in .segs b { animation: gxw .9s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: .15s; }
+@keyframes gxw { from { width: 0; } }
+.gx .view.in .split i { animation: gxsplit .8s cubic-bezier(.2, .7, .2, 1) backwards; transform-origin: left; }
+@keyframes gxsplit { from { transform: scaleX(0); } }
+.gx .view.in h1, .gx .view.in .huge, .gx .view.in .lead, .gx .view.in .chips { animation: gxup .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+.gx .view.in .huge { animation-delay: .06s; } .gx .view.in .lead, .gx .view.in .chips { animation-delay: .12s; }
+.gx .view.in .att, .gx .view.in .below > * { animation: gxup .5s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: .1s; }
+.gx .view.in .below > :nth-child(2) { animation-delay: .16s; } .gx .view.in .below > :nth-child(n+3) { animation-delay: .22s; }
+.gx .warn { position: relative; overflow: hidden; }
+.gx .warn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); transform: translateX(-100%); animation: gxsheen 1.3s ease-out .5s 1 forwards; pointer-events: none; }
+@keyframes gxsheen { to { transform: translateX(100%); } }
+.gx .skel { background: linear-gradient(100deg, rgba(255, 255, 255, .08) 30%, rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .08) 70%); background-size: 220% 100%; animation: gxshim 1.4s linear infinite; }
+.gx .light .skel { background-image: linear-gradient(100deg, rgba(120, 20, 26, .07) 30%, rgba(120, 20, 26, .16) 50%, rgba(120, 20, 26, .07) 70%); }
+@keyframes gxshim { to { background-position: -220% 0; } }
+.gx .week .on { animation: gxpill .5s cubic-bezier(.2, .8, .2, 1) .25s backwards; }
+.gx .time small { animation: gxtick 1s steps(1) infinite; }
+@keyframes gxtick { 50% { opacity: .75; } }
+.gx .cta .circ .ic { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.gx .cta:hover .circ .ic, .gx .cta:active .circ .ic { transform: translate(2px, -2px); }
+.gx .sheet > * { animation: none; }
+.gx .phone.open .sheet > * { animation: gxup .4s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: .08s; }
