@@ -6,13 +6,15 @@ import ConsoleLayout from './components/ConsoleLayout.jsx';
 import { Spinner } from './components/ui.jsx';
 import { ROLE_HOME, ROLE_KIND } from './roles.js';
 
-import Login from './pages/Login.jsx';
+import SignIn from './glass/SignIn.jsx';
 import Welcome, { WELCOME_KEY } from './pages/Welcome.jsx';
 import Register from './pages/Register.jsx';
 
 // First-time visitors see the welcome slides before sign-in.
-const entry = () => { try { return localStorage.getItem(WELCOME_KEY) ? '/login' : '/welcome'; } catch { return '/login'; } };
-// Client portal
+const entry = () => '/login';
+// Client app, built from the Shinjiru app concept
+const ClientApp = lazy(() => import('./glass/Client.jsx'));
+// Client portal (earlier screens, still used by other portal roles)
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Domains = lazy(() => import('./pages/Domains.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
@@ -77,10 +79,15 @@ function Gate({ children, kind, roles }) {
 export default function App() {
   const { ready, client, role } = useAuth();
   const home = ready && client ? (ROLE_HOME[role] || '/') : null;
+  const { pathname } = useLocation();
+  // Clients get the concept app for every screen after sign-in.
+  if (ready && client && role === 'client' && !['/login', '/welcome', '/register'].includes(pathname)) {
+    return <Suspense fallback={<Spinner />}><ClientApp /></Suspense>;
+  }
 
   return (
     <Routes>
-      <Route path="/login" element={client && ready ? <Navigate to={home} replace /> : <Login />} />
+      <Route path="/login" element={client && ready ? <Navigate to={home} replace /> : <SignIn />} />
       <Route path="/welcome" element={client && ready ? <Navigate to={home} replace /> : <Welcome />} />
       <Route path="/register" element={client && ready ? <Navigate to={home} replace /> : <Register />} />
 
