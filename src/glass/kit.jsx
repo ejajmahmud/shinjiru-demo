@@ -38,7 +38,7 @@ export const useGx = () => useContext(Ctx);
 
 // The canvas is drawn 365 units wide, as in the design, and scaled to the
 // screen. On wide windows it becomes a centred phone-width column.
-export function Frame({ light, nav: items = NAV, account = '/profile', bar = false, children }) {
+export function Frame({ light, nav: items = NAV, account = '/profile', bar = false, more = null, children }) {
   const nav = useNavigate(); const { pathname } = useLocation();
   const [z, setZ] = useState(1); const [h, setH] = useState(812); const [cw, setW] = useState(365);
   const [open, setOpen] = useState(false); const [content, setContent] = useState(null);
@@ -56,7 +56,7 @@ export function Frame({ light, nav: items = NAV, account = '/profile', bar = fal
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (open) sheetRef.current?.querySelector('input,button:not(.x)')?.focus({ preventScroll: true }); }, [open, content]);
   return (
-    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items, account, bar }}>
+    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items, account, bar, more }}>
       <div className="gx" style={{ '--z': z }}>
         <main className={`phone ${open ? 'open' : ''}`} style={{ zoom: z, height: h, width: cw }}>
           <div className="scr">
@@ -76,11 +76,14 @@ export const Done = ({ t, p, b, onClick }) => (<><span className="circ red ok"><
 
 export const NAV = [['/', 'home', 'Home'], ['/domains', 'globe', 'Domains'], ['/services', 'server', 'Services'], ['/billing', 'bill', 'Billing'], ['/support', 'help', 'Support']];
 export function Nav({ on }) {
-  const { go, nav: NAV } = useGx();
+  const { go, sheet, more, nav: NAV } = useGx();
+  // A screen that is not one of the tabs lights up "More".
+  if (on !== undefined && !NAV.some((n) => n[0] === on)) on = '#more';
+  if (on === undefined && more) on = '#more';
   return (
     <nav aria-label="Main">
       {NAV.map(([to, i, t]) => (
-        <button key={to} type="button" className={to === on ? 'on' : ''} aria-label={t} aria-current={to === on ? 'page' : undefined} onClick={() => { haptic(); go(to); }}>
+        <button key={to} type="button" className={to === on ? 'on' : ''} aria-label={t} aria-current={to === on ? 'page' : undefined} onClick={() => { haptic(); if (to[0] === '#') sheet(more); else go(to); }}>
           <Ic n={i} s={21} />{to === on && <b>{t}</b>}
         </button>
       ))}
@@ -103,11 +106,12 @@ export function View({ v = {}, light, bg, nav, extra, children }) {
 export const Skel = ({ top, h = 150 }) => <div className="skel" style={{ position: 'absolute', left: 12, right: 12, top, height: h }} />;
 
 export function Menu({ cur }) {
-  const { go, nav, account } = useGx(); const { logout } = useAuth();
+  const { go, sheet, more, nav: all, account } = useGx(); const { logout } = useAuth(); const nav = all.filter((n) => n[0][0] !== '#');
   const items = nav.some((n) => n[0].endsWith('/profile')) ? nav : [...nav, [account, 'user', 'Account']];
   return (<><X /><h2>Menu</h2>
     <ul className="menu">
       {items.map(([to, i, t]) => <li key={to}><button type="button" className={to === cur ? 'cur' : ''} onClick={() => go(to)}><Ic n={i} s={22} />{t}</button></li>)}
+      {more && <li><button type="button" onClick={() => sheet(more)}><Ic n="menu" s={22} />All modules</button></li>}
       <li><button type="button" onClick={logout}><Ic n="left" s={22} />Sign out</button></li>
     </ul></>);
 }
@@ -128,10 +132,10 @@ export function Ring({ value, total, size = 96, color = '#ED1F24', track = 'rgba
 
 // One app per role: keeps the outgoing screen while the next slides in.
 // `render(path)` returns the screen for a path, or null when there is none.
-export function AppShell({ nav, isLight, home, render, account }) {
+export function AppShell({ nav, isLight, home, render, account, more }) {
   const { pathname } = useLocation();
   const [stack, setStack] = useState([{ path: pathname, id: 0, dx: 0 }]);
-  const pos = (p) => { const i = nav.findIndex((n) => n[0] === p); return i < 0 ? nav.length : i; };
+  const pos = (p) => { const i = nav.findIndex((n) => n[0] === p); return i < 0 ? nav.length - 0.5 : i; };
   useEffect(() => {
     setStack((s) => { const last = s.at(-1); if (last.path === pathname) return s;
       return [{ ...last, out: true }, { path: pathname, id: last.id + 1, dx: pos(pathname) >= pos(last.path) ? 24 : -24 }]; });
@@ -140,7 +144,7 @@ export function AppShell({ nav, isLight, home, render, account }) {
   }, [pathname]);
   if (!render(pathname)) return <Navigate to={home} replace />;
   return (
-    <Frame nav={nav} account={account} bar light={isLight(pathname)}>
+    <Frame nav={nav} account={account} more={more} bar light={isLight(pathname)}>
       <div id="views">{stack.map((v) => { const el = render(v.path); return el ? cloneElement(el, { key: v.id, v }) : null; })}</div>
     </Frame>);
 }

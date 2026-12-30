@@ -10,23 +10,33 @@ import { MORE, MORE_LIGHT } from './StaffMore.jsx';
 import MapView from '../components/MapView.jsx';
 
 const TAB = { tickets: ['/m/tickets', 'help', 'Tickets'], network: ['/m/network', 'server', 'Network'], sales: ['/m/sales', 'coins', 'Sales'], clients: ['/m/clients', 'users', 'Clients'],
-  billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
+  employees: ['/m/employees', 'users', 'Employees'], billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
 const ROLE_TABS = { support: ['tickets', 'network', 'clients'], sales: ['sales', 'clients', 'tickets'], marketing: ['marketing', 'sales', 'clients'], billing: ['billing', 'clients', 'approvals'],
-  hr: ['people', 'approvals'], admin: ['tickets', 'clients', 'billing', 'approvals'], clevel: ['sales', 'billing', 'reports', 'approvals'] };
+  hr: ['people', 'approvals', 'employees'], admin: ['tickets', 'clients', 'billing'], clevel: ['sales', 'billing', 'reports'] };
 const LIGHT = ['/m/tickets', '/m/clients', '/m/marketing', '/m/people', '/m/approvals', '/m/account', ...MORE_LIGHT];
 // Where each console module lives in the phone app.
 const APP_PATH = { '/staff/ops': '/m', '/staff/tickets': '/m/tickets', '/staff/network': '/m/network', '/staff/sales': '/m/sales', '/staff/clients': '/m/clients', '/staff/billing': '/m/billing', '/staff/marketing': '/m/marketing',
   '/staff/hr/attendance': '/m/people', '/staff/hr/leave': '/m/people', '/staff/approvals': '/m/approvals', '/staff/reports': '/m/reports', '/staff/projects': '/m/projects', '/staff/knowledge': '/m/knowledge', '/staff/datacentre': '/m/datacentre',
   '/staff/procurement': '/m/procurement', '/staff/hr/recruitment': '/m/recruitment', '/staff/hr/performance': '/m/performance', '/staff/hr/shifts': '/m/shifts', '/staff/hr/claims': '/m/claims', '/staff/hr/employees': '/m/employees',
   '/staff/hr/payroll': '/m/payroll', '/staff/announcements': '/m/announcements', '/staff/assets': '/m/assets', '/staff/team': '/m/team' };
-const modulesOf = (role) => { const seen = new Set(); return navForRole(role).map((n) => ({ label: n.label, to: APP_PATH[n.to] || n.to })).filter((m) => m.to !== '/m' && !seen.has(m.to) && seen.add(m.to)); };
-const navOf = (role) => [['/m', 'home', 'Home'], ...(ROLE_TABS[role] || []).map((k) => TAB[k])];
+const MOD_ICON = { '/m/tickets': 'help', '/m/network': 'server', '/m/sales': 'coins', '/m/clients': 'users', '/m/billing': 'bill', '/m/marketing': 'mega', '/m/people': 'cal', '/m/approvals': 'tasks', '/m/reports': 'chart', '/m/projects': 'tasks',
+  '/m/knowledge': 'mail', '/m/datacentre': 'server', '/m/procurement': 'box', '/m/recruitment': 'user', '/m/performance': 'chart', '/m/shifts': 'clock', '/m/claims': 'wallet', '/m/employees': 'users', '/m/payroll': 'coins',
+  '/m/announcements': 'mega', '/m/assets': 'box', '/m/team': 'users', '/staff/templates': 'bill' };
+const modulesOf = (role) => { const seen = new Set(); return navForRole(role).map((n) => ({ label: n.to === '/staff/hr/attendance' ? 'People' : n.label, group: n.group, to: APP_PATH[n.to] || n.to })).filter((m) => m.to !== '/m' && !seen.has(m.to) && seen.add(m.to)).map((m) => ({ ...m, icon: MOD_ICON[m.to] || 'box' })); };
+// Every module a role can open, as a grid. Used in the More sheet and on Home.
+function Modules({ role, dark, onPick }) {
+  const { go } = useGx(); const all = modulesOf(role); const groups = [...new Set(all.map((m) => m.group))];
+  return (<div className={`mods ${dark ? 'dk' : ''}`}>{groups.map((g) => (<div key={g}><small>{g}</small><div className="mgrid">{all.filter((m) => m.group === g).map((m) => (
+    <button type="button" key={m.to} onClick={() => { onPick?.(); go(m.to); }}><span className={`circ ${dark ? 'dark' : 'soft'}`} style={{ width: 44, height: 44 }}><Ic n={m.icon} s={19} /></span><b>{m.label}</b></button>))}</div></div>))}</div>);
+}
+function MoreSheet({ role }) { const { go } = useGx(); return (<><X /><h2>All modules</h2><p>Everything your role can open.</p><Modules role={role} /><Cta c="white" onClick={() => go('/m/account')}>Account and settings</Cta></>); }
+const navOf = (role) => [['/m', 'home', 'Home'], ...(ROLE_TABS[role] || []).slice(0, 3).map((k) => TAB[k]), ['#more', 'menu', 'More']];
 function Home({ v }) {
-  const { client, role } = useAuth(); const { go } = useGx(); const nav = navOf(role); const has = (p) => nav.some((n) => n[0] === p);
+  const { client, role } = useAuth(); const { go } = useGx(); const nav = navOf(role); const mods = modulesOf(role); const has = (p) => mods.some((m) => m.to === p);
   const o = useData('s.ops', api.staff.overview); const team = useData('s.team', api.staff.team); const att = useData('s.att', api.hr.attendance);
   const hr = new Date().getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   if (!o) return <View v={v} bg="home" nav="/m"><Head cur="/m" /><h1 style={{ top: 116 }}>{hello},<br />{ROLE_LABEL[role]}</h1><Skel top={212} h={190} /><Skel top={418} h={120} /></View>;
-  const first = nav[1]?.[0] || '/m';
+  const first = nav[1] && nav[1][0][0] !== '#' ? nav[1][0] : '/m';
   const T = [['bill', `${o.pendingOrders} pending orders`, 'Waiting to be accepted', 'Review', has('/m/billing') ? '/m/billing' : has('/m/sales') ? '/m/sales' : null],
     ['help', `${o.ticketsWaiting} tickets waiting`, 'In the support queue', 'Open', has('/m/tickets') ? '/m/tickets' : null],
     ['renew', `${o.pendingCancellations} cancellations queued`, 'Clients asking to leave', 'See', has('/m/clients') ? '/m/clients' : null],
@@ -45,8 +55,7 @@ function Home({ v }) {
         <div className="glass gcard"><div className="h2row"><small>{hero[0]}</small><span className="pill xs frost">{ROLE_LABEL[role]}</span></div>
           <div className="num" style={{ marginTop: 8 }}>{hero[0].includes('revenue') ? 'MYR ' : ''}<Count value={hero[1]} />{hero[2]}</div><p className="muted" style={{ marginTop: 4 }}>{hero[3]}</p>
           <Bars data={o.revenueSeries} /><div className="ends"><span>14 days ago</span><span>Revenue, MYR thousands a day</span><span>Today</span></div></div>
-        <div className="quick" style={{ position: 'relative', left: 0, right: 0, top: 0, padding: '6px 4px', justifyContent: 'space-around' }}>
-          {[...nav.slice(1, 4), ['/m/account', 'user', 'Account']].map(([to, ic, t]) => <button type="button" key={to} onClick={() => go(to)}><Circ n={ic} c="dark" s={56} /><small>{t}</small></button>)}</div>
+        <div className="glass gcard"><div className="h2row"><h2>Your modules</h2><small>{modulesOf(role).length} available</small></div><Modules role={role} dark /></div>
         <div className="glass gcard"><div className="h2row"><h2>Revenue by product line</h2><small>{rm(tot)}</small></div>
           <div className="split">{lines.map((l, i) => <i key={l.label} style={{ flex: l.value, background: ['#fff', 'rgba(255,255,255,.72)', '#ff5a5d', '#FF9F1C', 'rgba(255,255,255,.4)', 'rgba(255,255,255,.25)'][i % 6] }} />)}</div>
           {lines.slice(0, 4).map((l, i) => <div className="ends" key={l.label} style={{ fontSize: 13 }}><span><i className="dot" style={{ background: ['#fff', 'rgba(255,255,255,.72)', '#ff5a5d', '#FF9F1C'][i], marginRight: 7 }} />{l.label}</span><span><b>{rm(l.value)}</b> · {pc(l.value, tot)}%</span></div>)}</div>
@@ -283,7 +292,7 @@ function Account({ v }) {
       <div className="flow" style={{ marginTop: 172 }}>
         <div className="wcard"><div className="t"><div><h3>{[c.firstname, c.lastname].filter(Boolean).join(' ')}</h3><small>{c.email}</small></div><span className="pill ink sm">{ROLE_LABEL[role]}</span></div></div>
         <div className="wcard"><h3>All modules</h3><small>Everything your role can open.</small>
-          <div className="opts">{modulesOf(role).map((n) => <button type="button" key={n.to} className="pill soft sm" onClick={() => go(n.to)}>{n.label}</button>)}</div></div>
+          <Modules role={role} /></div>
         {mode === 'demo' && <div className="wcard"><h3>View as another role</h3><small>Demo only.</small><div className="opts">{Object.keys(ROLE_LABEL).filter((r) => r !== role).map((r) => <button type="button" key={r} className="pill soft sm" onClick={() => swap(r)}>{ROLE_LABEL[r]}</button>)}</div></div>}
         <Cta a="ink" onClick={logout}>Sign out</Cta>
       </div>
@@ -294,6 +303,6 @@ const SCREENS = { ...MORE, '/m': Home, '/m/tickets': Tickets, '/m/network': Netw
 export default function StaffApp() {
   const { role } = useAuth(); const nav = navOf(role);
   useEffect(() => { warm('s.ops', api.staff.overview); warm('s.team', api.staff.team); }, []);
-  return <AppShell nav={nav} account="/m/account" home="/m" isLight={(p) => LIGHT.includes(p)}
+  return <AppShell nav={nav} account="/m/account" more={<MoreSheet role={role} />} home="/m" isLight={(p) => LIGHT.includes(p)}
     render={(p) => { const C = SCREENS[p]; return C && (p === '/m' || p === '/m/account' || nav.some((n) => n[0] === p) || modulesOf(role).some((n) => n.to === p)) ? <C /> : null; }} />;
 }
