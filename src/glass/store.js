@@ -13,7 +13,7 @@ export const addM = (t, m) => { const d = new Date(t); d.setUTCMonth(d.getUTCMon
 export const money = (v) => Number(v || 0).toFixed(2);
 
 const MONTHS = { monthly: 1, quarterly: 3, 'semi-annually': 6, annually: 12, biennially: 24, triennially: 36 };
-const art = (n) => (/hosting/i.test(n) ? 'stack' : /vps|server|cloud/i.test(n) ? 'chip' : 'card');
+const art = (n) => (/hosting/i.test(n) ? 'stack' : /vps|server/i.test(n) ? 'chip' : /365|mail|cloud|office|workspace/i.test(n) ? 'clouds' : 'card');
 
 let S = { ready: false, token: null, items: [], inv: [], tix: [] };
 let pending = null;

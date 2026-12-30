@@ -83,7 +83,7 @@ function Plans({ v }) {
       <div className="flow" style={{ marginTop: 272 }}>
         {!plans && <><div className="skel" style={{ height: 320 }} /><div className="skel" style={{ height: 150 }} /></>}
         {top && (
-          <div className="photo edge" style={{ height: 344 }}><img src={IMG('stack.jpg')} alt="" style={{ objectPosition: '50% 100%' }} /><span className="pill frost tag">{top.accounts} accounts</span>
+          <div className="photo edge" style={{ height: 344 }}><img src={IMG('clouds.jpg')} alt="" style={{ objectPosition: '50% 30%' }} /><span className="pill frost tag">{top.accounts} accounts</span>
             <div className="panel" style={{ bottom: 10 }}><div className="rowp"><div><h3>{top.name}</h3><p>{top.disk} · {top.bandwidth}</p></div><div className="big" style={{ fontSize: 19 }}>{rm(top.price)}<small>a month</small></div></div>
               <div className="split" style={{ margin: '12px 0 7px' }}><i style={{ flex: top.cost, background: 'rgba(26,26,26,.2)' }} /><i style={{ flex: top.price - top.cost, background: '#D9141A' }} /></div>
               <div className="t"><small>Costs you {rm(top.cost)}</small><small><b>You keep {rm(top.price - top.cost)} ({pc(top.price - top.cost, top.price)}%)</b></small></div></div></div>)}

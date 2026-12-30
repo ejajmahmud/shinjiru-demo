@@ -69,7 +69,7 @@ function Services({ v }) {
             <div className="panel" style={{ bottom: 10 }}><div className="rowp"><div><h3>{big.n}</h3><p>{big.d}</p></div><div className="big" style={{ fontSize: 19 }}>MYR {big.p}<small>billed {big.c.toLowerCase()}</small></div></div>
               <Cta c="white" onClick={() => go('/renew/' + big.k)}>Manage</Cta></div></div>)}
         {rest.map((x) => { const l = days(x.at) < 0; return (
-          <div key={x.k} className={`photo ${l ? 'rg' : 'g'}`} style={{ height: 176 }}><h3>{x.n}</h3><p>{x.d}</p>
+          <div key={x.k} className={`photo ${l ? 'rg' : 'g'}`} style={{ height: 176 }}>{!l && x.img === 'clouds' && <><img src={IMG('clouds.jpg')} alt="" style={{ objectPosition: '70% 40%' }} /><span className="shadeT" /></>}<h3>{x.n}</h3><p>{x.d}</p>
             <div className="price" style={{ bottom: 76 }}><b>MYR {x.p}</b> billed {x.c.toLowerCase()}</div>
             <span className="pill glassy tag" style={{ top: 'auto', bottom: 68, height: 34 }}>{left(x.at)}</span>
             <div className="bot"><Cta c={l ? 'pri' : 'white'} a={l ? 'ink' : 'red'} onClick={() => go('/renew/' + x.k)}>{l ? 'Renew now' : 'Manage'}</Cta></div></div>); })}
