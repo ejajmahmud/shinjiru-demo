@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { locate, notify, isNative, lockEnabled, setLock, biometryAvailable, remindersEnabled, setReminders } from '../native.js';
 import { downloadCsv } from '../lib/export.js';
 import MapView from '../components/MapView.jsx';
-import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, Count, IMG, useGx } from './kit.jsx';
+import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, Count, IMG, useGx, useData, warm } from './kit.jsx';
 
 const NAV = [['/me', 'home', 'Home'], ['/me/leave', 'cal', 'Leave'], ['/me/history', 'clock', 'History'], ['/me/profile', 'user', 'Account']];
 const LIGHT = ['/me/leave', '/me/profile'];
@@ -78,9 +78,8 @@ function Picker({ me, type }) {
 
 function Home({ v }) {
   const me = useMe(); const { client } = useAuth(); const { go, sheet, toast } = useGx();
-  const [now, setNow] = useState(() => new Date()); const [hist, setHist] = useState(null);
+  const [now, setNow] = useState(() => new Date()); const hist = useData('e.hist.', () => api.hr.history());
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
-  useEffect(() => { api.hr.history().then(setHist).catch(() => {}); }, []);
   useEffect(() => {
     const flush = () => api.hr.flushClocks().then((r) => { if (r.sent) { if (r.me) setMe((m) => (m ? { ...m, today: r.me } : m)); toast(`${r.sent} saved clock-in${r.sent > 1 ? 's' : ''} sent`); } }).catch(() => {});
     flush(); window.addEventListener('online', flush); return () => window.removeEventListener('online', flush);
@@ -213,8 +212,7 @@ function Leave({ v }) {
 }
 
 function History({ v }) {
-  const { toast } = useGx(); const [key, setKey] = useState(''); const [h, setH] = useState(null);
-  useEffect(() => { let on = true; api.hr.history(key || undefined).then((r) => on && setH(r)).catch(() => {}); return () => { on = false; }; }, [key]);
+  const { toast } = useGx(); const [key, setKey] = useState(''); const h = useData('e.hist.' + key, () => api.hr.history(key || undefined));
   if (!h) return <View v={v} bg="billing" nav="/me/history"><Head cur="/me/history" /><Skel top={436} h={264} /></View>;
   const [y, m] = h.key.split('-').map(Number); const first = (new Date(y, m - 1, 1).getDay() + 6) % 7; const len = new Date(y, m, 0).getDate();
   const by = Object.fromEntries(h.days.map((d) => [d.day, d])); const today = iso(new Date());
@@ -264,6 +262,6 @@ function Profile({ v }) {
 
 const SCREENS = { '/me': Home, '/me/leave': Leave, '/me/history': History, '/me/profile': Profile };
 export default function EmployeeApp() {
-  useEffect(() => () => { cache = null; }, []);
+  useEffect(() => { warm('e.hist.', () => api.hr.history()); return () => { cache = null; }; }, []);
   return <AppShell nav={NAV} home="/me" isLight={(p) => LIGHT.includes(p)} render={(p) => { const C = SCREENS[p]; return C ? <C /> : null; }} />;
 }

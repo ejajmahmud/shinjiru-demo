@@ -36,7 +36,6 @@ const myAttendance = {};
 export async function mockRequest(fullPath, options = {}, token) {
   const [path, qs = ''] = fullPath.split('?');
   const query = Object.fromEntries(new URLSearchParams(qs));
-  await new Promise((r) => setTimeout(r, 120)); // a beat, so loading states show
   const method = (options.method || 'GET').toUpperCase();
   const body = options.body ? JSON.parse(options.body) : {};
 

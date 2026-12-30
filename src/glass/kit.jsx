@@ -44,7 +44,7 @@ export function Frame({ light, nav: items = NAV, children }) {
   const [msg, setMsg] = useState(''); const [shown, setShown] = useState(false);
   const timer = useRef(); const sheetRef = useRef();
   useLayoutEffect(() => {
-    const fit = () => { const k = Math.min(window.innerWidth, 480) / 365; setZ(k); setH(window.innerHeight / k); };
+    const fit = () => { const w = window.innerWidth, hh = window.innerHeight; let k = Math.min(w, 480) / 365; if (w > 520) k = Math.max(0.8, Math.min(k, hh / 720)); setZ(k); setH(hh / k); };
     fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
   }, []);
   useEffect(() => { setOpen(false); setShown(false); }, [pathname]);
@@ -163,3 +163,19 @@ export function BgVideo({ name }) {
   useEffect(() => { if (still() || navigator.connection?.saveData) return undefined; const t = setTimeout(() => setSrc(IMG(name + '.mp4')), 500); return () => clearTimeout(t); }, [name]);
   return src ? <video className={`bg vid ${on ? 'on' : ''}`} src={src} muted loop playsInline autoPlay preload="auto" aria-hidden="true" onPlaying={() => setOn(true)} /> : null;
 }
+
+// Screen data, fetched once and kept: going back to a screen shows it at once,
+// then refreshes quietly. `warm` starts a fetch before the screen opens.
+const store = new Map();
+export function warm(key, fn) { const e = store.get(key) || {}; if (!e.p) { e.p = fn().then((d) => { e.d = d; e.p = null; (e.subs || []).forEach((f) => f(d)); return d; }).catch(() => { e.p = null; }); store.set(key, e); } return e.p; }
+export function useData(key, fn) {
+  const [d, set] = useState(() => store.get(key)?.d ?? null);
+  useEffect(() => {
+    const e = store.get(key) || {}; store.set(key, e); (e.subs ||= []).push(set); if (e.d != null) set(e.d);
+    warm(key, fn);
+    return () => { e.subs = e.subs.filter((f) => f !== set); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return d;
+}
+export const clearData = () => store.clear();

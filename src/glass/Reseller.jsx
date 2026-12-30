@@ -1,7 +1,7 @@
 // The reseller app (home, clients, plans, earnings) in the concept's glass design.
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Count, IMG, useGx } from './kit.jsx';
+import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Count, IMG, useGx, useData, warm } from './kit.jsx';
 import { Support, Profile } from './Client.jsx';
 import { loadClient } from './store.js';
 
@@ -10,10 +10,9 @@ const LIGHT = ['/reseller/clients', '/reseller/plans', '/support', '/profile'];
 const rm = (n, d = 0) => 'MYR ' + Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pc = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 const dmy = (s) => new Date(s + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-function useApi(fn) { const [d, set] = useState(null); useEffect(() => { let on = true; fn().then((r) => on && set(r)).catch(() => {}); return () => { on = false; }; /* eslint-disable-next-line */ }, []); return d; }
 
 function Home({ v }) {
-  const o = useApi(api.reseller.overview); const list = useApi(api.reseller.clients); const { go } = useGx();
+  const o = useData('r.overview', api.reseller.overview); const list = useData('r.clients', api.reseller.clients); const { go } = useGx();
   const hr = new Date().getHours(); const hello = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
   if (!o) return <View v={v} bg="home" nav="/reseller"><Head cur="/reseller" /><h1 style={{ top: 116 }}>{hello}</h1><Skel top={212} h={78} /><Skel top={306} h={220} /></View>;
   const max = Math.max(...o.revenueSeries);
@@ -52,7 +51,7 @@ function ClientSheet({ id }) {
     <Cta c="white" onClick={close}>Close</Cta></>);
 }
 function Clients({ v }) {
-  const list = useApi(api.reseller.clients); const { sheet } = useGx(); const [q, setQ] = useState(''); const [f, setF] = useState('all');
+  const list = useData('r.clients', api.reseller.clients); const { sheet } = useGx(); const [q, setQ] = useState(''); const [f, setF] = useState('all');
   const L = list || []; const off = L.filter((c) => c.status !== 'Active');
   const shown = L.filter((c) => (f === 'all' || c.status !== 'Active') && (c.company + c.name + c.email).toLowerCase().includes(q.toLowerCase()));
   const total = L.reduce((n, c) => n + c.mrr, 0);
@@ -77,7 +76,7 @@ function Clients({ v }) {
 }
 
 function Plans({ v }) {
-  const plans = useApi(api.reseller.plans); const P = plans || []; const top = P[0];
+  const plans = useData('r.plans', api.reseller.plans); const P = plans || []; const top = P[0];
   const rev = P.reduce((n, p) => n + p.price * p.accounts, 0), keep = P.reduce((n, p) => n + (p.price - p.cost) * p.accounts, 0);
   return (
     <View v={v} light bg="light" nav="/reseller/plans">
@@ -100,7 +99,7 @@ function Plans({ v }) {
 }
 
 function Earnings({ v }) {
-  const e = useApi(api.reseller.earnings); const { sheet, close } = useGx();
+  const e = useData('r.earnings', api.reseller.earnings); const { sheet, close } = useGx();
   if (!e) return <View v={v} bg="billing" nav="/reseller/earnings"><Head cur="/reseller/earnings" /><Skel top={436} h={264} /></View>;
   const max = Math.max(...e.series); const up = e.thisMonth - e.lastMonth; const avg = e.series.reduce((a, b) => a + b, 0) / e.series.length;
   const open = (p) => sheet(<><X /><h2>Payout {p.id}</h2><KV rows={[['Amount', rm(p.amount, 2)], ['Paid on', dmy(p.date)], ['Method', p.method], ['Status', p.status]]} /><Cta c="white" onClick={close}>Close</Cta></>);
@@ -122,6 +121,6 @@ function Earnings({ v }) {
 
 const SCREENS = { '/reseller': Home, '/reseller/clients': Clients, '/reseller/plans': Plans, '/reseller/earnings': Earnings, '/support': Support, '/profile': Profile };
 export default function ResellerApp() {
-  useEffect(() => { loadClient(); }, []);
+  useEffect(() => { loadClient(); warm('r.plans', api.reseller.plans); warm('r.earnings', api.reseller.earnings); }, []);
   return <AppShell nav={NAV} home="/reseller" isLight={(p) => LIGHT.includes(p)} render={(p) => { const C = SCREENS[p]; return C ? <C /> : null; }} />;
 }

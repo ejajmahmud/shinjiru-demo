@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#E62025" />
+    <meta name="theme-color" content="#080304" />
     <title>Shinjiru</title>
     <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -12,20 +12,33 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <!-- Fetch the first-screen artwork alongside the script, not after it. -->
-    <link rel="preload" as="image" href="/assets/bg-waves.jpg" />
-    <link rel="preload" as="image" href="/brand/logo-revert.png" />
+    <link rel="preload" as="image" href="/glass/logo.png" />
+    <link rel="preload" as="image" href="/glass/signin.jpg" />
+    <link rel="preload" as="font" type="font/woff2" href="/glass/pj-500.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/glass/in-400.woff2" crossorigin />
+    <style>.sp{position:fixed;inset:0;z-index:50;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(70% 55% at 50% 105%,#7a0b12 0,#2a060a 48%,transparent 100%),#080304;color:#fff;font:400 13px/1.4 Inter,system-ui,sans-serif}
+.sp-o{position:absolute;width:62vmax;height:62vmax;border-radius:50%;filter:blur(70px);opacity:.5;background:radial-gradient(circle,#ED1F24 0,transparent 62%)}
+.sp-o.a{left:-28vmax;top:-22vmax;animation:spo 9s ease-in-out infinite alternate}.sp-o.b{right:-30vmax;bottom:-26vmax;opacity:.38;animation:spo 11s ease-in-out infinite alternate-reverse}
+@keyframes spo{to{transform:translate(9vmax,6vmax) scale(1.18)}}
+.sp-c{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
+.sp-c img{position:relative;width:150px;height:auto;animation:spl 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes spl{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.sp-r i{position:absolute;inset:0;margin:auto;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);-webkit-mask:linear-gradient(#000 20%,transparent 68%);mask:linear-gradient(#000 20%,transparent 68%);animation:spr 3.2s cubic-bezier(.3,.6,.3,1) infinite}
+.sp-r i:nth-child(1){width:230px;height:230px}.sp-r i:nth-child(2){width:170px;height:170px;animation-delay:.35s}.sp-r i:nth-child(3){width:112px;height:112px;animation-delay:.7s;border-color:rgba(255,90,93,.7)}
+@keyframes spr{0%{transform:rotate(0) scale(.92);opacity:0}25%{opacity:1}100%{transform:rotate(360deg) scale(1.06);opacity:0}}
+.sp-t{width:132px;height:4px;border-radius:4px;margin-top:6px;background:rgba(255,255,255,.14);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.sp-t b{display:block;width:42%;height:100%;border-radius:4px;background:linear-gradient(90deg,#ff5a5d,#ED1F24);box-shadow:0 0 14px rgba(237,31,36,.9);animation:spt 1.25s cubic-bezier(.5,.1,.3,1) infinite}
+@keyframes spt{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
+.sp p{margin:18px 0 0;letter-spacing:.14em;text-transform:uppercase;font-size:10.5px;color:rgba(255,255,255,.62);animation:spl 1s .25s cubic-bezier(.2,.7,.2,1) both}
+.sp.bye{animation:spb .45s ease-out forwards}@keyframes spb{to{opacity:0;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.sp *{animation:none!important}}</style>
     <script>try{if(localStorage.getItem('sjr_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root">
-      <div id="splash" style="position:fixed;inset:0;display:grid;place-items:center;background:#140507">
-        <img src="/icons/icon-192.png" alt="Shinjiru" width="72" height="72" style="border-radius:18px;animation:splash 1.2s ease-in-out infinite alternate" />
-      </div>
-      <style>@keyframes splash{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:none}}</style>
-    </div>
+    <div id="root"><div class="sp" role="status" aria-label="Loading Shinjiru"><i class="sp-o a"></i><i class="sp-o b"></i><div class="sp-c"><span class="sp-r"><i></i><i></i><i></i></span><img src="/glass/logo.png" alt="Shinjiru" width="150" height="46" /></div><div class="sp-t"><b></b></div><p>Building Trust Online</p></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

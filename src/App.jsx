@@ -7,6 +7,7 @@ import { Spinner } from './components/ui.jsx';
 import { ROLE_HOME, ROLE_KIND } from './roles.js';
 
 import SignIn from './glass/SignIn.jsx';
+import Splash from './glass/Splash.jsx';
 import Welcome, { WELCOME_KEY } from './pages/Welcome.jsx';
 import Register from './pages/Register.jsx';
 
@@ -84,9 +85,10 @@ export default function App() {
   const home = ready && client ? (ROLE_HOME[role] || '/') : null;
   const { pathname } = useLocation();
   // Clients, employees and resellers get the concept app for every screen after sign-in.
+  if (!ready) return <Splash />;
   const Glass = GLASS[role];
   if (ready && client && Glass && !['/login', '/welcome', '/register'].includes(pathname)) {
-    return <Suspense fallback={<Spinner />}><Glass /></Suspense>;
+    return <Suspense fallback={<Splash />}><Glass /></Suspense>;
   }
 
   return (
