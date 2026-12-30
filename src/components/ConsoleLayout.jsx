@@ -1,3 +1,4 @@
+import '../glass/console.css';
 import { useEffect, useState } from 'react';
 // Staff console frame, built from shadcn/ui's stock Sidebar block.
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -69,7 +70,11 @@ function MenuButton() {
   return <button onClick={() => setOpenMobile(true)} aria-label="Open menu" className="-ml-2 grid size-10 place-content-center rounded-full active:bg-muted"><Menu className="size-5" /></button>;
 }
 
+// The console's glass theme applies while this layout is on screen.
+function useGlassTheme() { useEffect(() => { document.documentElement.classList.add('cg'); return () => document.documentElement.classList.remove('cg'); }, []); }
+
 export default function ConsoleLayout({ children }) {
+  useGlassTheme();
   const { client, role, mode, logout, login } = useAuth();
   const loc = useLocation();
   const nav = useNavigate();

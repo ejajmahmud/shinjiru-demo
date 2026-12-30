@@ -31,7 +31,7 @@ export function StatusBadge({ children }) {
 export function PageHeader({ title, description, action, onAction }) {
   const { toast } = useToast();
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="ph flex flex-wrap items-end gap-3">
       <div>
         <h2 className="text-2xl font-semibold tracking-tight max-md:hidden">{title}</h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
