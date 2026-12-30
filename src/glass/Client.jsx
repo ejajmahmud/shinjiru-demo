@@ -82,13 +82,13 @@ function Renew({ v, k }) {
   const { ready, items } = useClient(); const { go, sheet } = useGx();
   const x = items.find((i) => i.k === k);
   if (ready && !x) return <Navigate to="/services" replace />;
-  if (!x) return <View v={v} bg="planet"><Skel top={262} h={230} /></View>;
+  if (!x) return <View v={v} bg="planet" nav={false}><Skel top={262} h={230} /></View>;
   const s = x.t === 'svc', d = days(x.at), tab = s ? '/services' : '/domains';
   const rows = s ? [['server', 'Plan', x.n], ['globe', 'Domain', x.d], ['cal', d < 0 ? 'Was due' : 'Renews', fmt(x.at)], ['renew', 'Billing', x.c]]
     : [['globe', 'Domain', x.n], ['cal', d < 0 ? 'Was due' : 'Renews', fmt(x.at)], ['renew', 'Auto-renew', x.auto ? 'On' : 'Off'], ['shield', 'New term', '1 year']];
   const renew = () => { const until = renewItem(x.k); sheet(<Done t={`${x.n} renewed`} p={`Your ${s ? 'plan' : 'domain'} now runs until ${fmt(until)}.`} b={s ? 'See services' : 'See domains'} onClick={() => go(tab)} />); };
   return (
-    <View v={v} bg="planet">
+    <View v={v} bg="planet" nav={false}>
       <header><div className="tabs">{NAV.map(([to, i, t]) => <button type="button" key={to} className={to === tab ? 'on' : ''} onClick={() => go(to)} aria-label={t}><Ic n={i} s={19} /></button>)}</div>
         <CBtn n="menu" c="white" s={46} label="Open menu" onClick={() => sheet(<Menu cur={tab} />)} /></header>
       <h1 style={{ top: 128 }}>Renew your<br />{s ? x.n : 'domain'}</h1>

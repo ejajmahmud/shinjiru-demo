@@ -5,23 +5,22 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { ROLE_LABEL, ROLE_HOME, navForRole } from '../roles.js';
 import { AppShell, View, Head, Skel, Ic, Circ, Cta, KV, X, Done, Ring, Count, IMG, useGx, useData, warm } from './kit.jsx';
+import { rm, big, pc, dmy, List, Row, Bars, Hero } from './staffkit.jsx';
+import { MORE, MORE_LIGHT } from './StaffMore.jsx';
+import MapView from '../components/MapView.jsx';
 
 const TAB = { tickets: ['/m/tickets', 'help', 'Tickets'], network: ['/m/network', 'server', 'Network'], sales: ['/m/sales', 'coins', 'Sales'], clients: ['/m/clients', 'users', 'Clients'],
   billing: ['/m/billing', 'bill', 'Billing'], marketing: ['/m/marketing', 'mega', 'Marketing'], people: ['/m/people', 'cal', 'People'], approvals: ['/m/approvals', 'tasks', 'Approvals'], reports: ['/m/reports', 'chart', 'Reports'] };
 const ROLE_TABS = { support: ['tickets', 'network', 'clients'], sales: ['sales', 'clients', 'tickets'], marketing: ['marketing', 'sales', 'clients'], billing: ['billing', 'clients', 'approvals'],
   hr: ['people', 'approvals'], admin: ['tickets', 'clients', 'billing', 'approvals'], clevel: ['sales', 'billing', 'reports', 'approvals'] };
-const LIGHT = ['/m/tickets', '/m/clients', '/m/marketing', '/m/people', '/m/approvals', '/m/account'];
+const LIGHT = ['/m/tickets', '/m/clients', '/m/marketing', '/m/people', '/m/approvals', '/m/account', ...MORE_LIGHT];
+// Where each console module lives in the phone app.
+const APP_PATH = { '/staff/ops': '/m', '/staff/tickets': '/m/tickets', '/staff/network': '/m/network', '/staff/sales': '/m/sales', '/staff/clients': '/m/clients', '/staff/billing': '/m/billing', '/staff/marketing': '/m/marketing',
+  '/staff/hr/attendance': '/m/people', '/staff/hr/leave': '/m/people', '/staff/approvals': '/m/approvals', '/staff/reports': '/m/reports', '/staff/projects': '/m/projects', '/staff/knowledge': '/m/knowledge', '/staff/datacentre': '/m/datacentre',
+  '/staff/procurement': '/m/procurement', '/staff/hr/recruitment': '/m/recruitment', '/staff/hr/performance': '/m/performance', '/staff/hr/shifts': '/m/shifts', '/staff/hr/claims': '/m/claims', '/staff/hr/employees': '/m/employees',
+  '/staff/hr/payroll': '/m/payroll', '/staff/announcements': '/m/announcements', '/staff/assets': '/m/assets', '/staff/team': '/m/team' };
+const modulesOf = (role) => { const seen = new Set(); return navForRole(role).map((n) => ({ label: n.label, to: APP_PATH[n.to] || n.to })).filter((m) => m.to !== '/m' && !seen.has(m.to) && seen.add(m.to)); };
 const navOf = (role) => [['/m', 'home', 'Home'], ...(ROLE_TABS[role] || []).map((k) => TAB[k])];
-const rm = (n, d = 0) => 'MYR ' + Number(n || 0).toLocaleString('en-MY', { minimumFractionDigits: d, maximumFractionDigits: d });
-const big = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
-const pc = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const dmy = (s) => new Date(String(s).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-const List = ({ title, more, children }) => (<div className="glass list" style={{ position: 'relative', left: 0, right: 0, top: 0, height: 'auto', padding: '18px 12px 10px' }}><div className="h2row" style={{ padding: '0 4px' }}><h2>{title}</h2>{more}</div>{children}</div>);
-const Row = ({ ic, t, s, r, r2, onClick, num }) => { const C = onClick ? 'button' : 'div'; return (<C type={onClick ? 'button' : undefined} className="ln" onClick={onClick} style={{ width: '100%', marginTop: 8, padding: '7px 4px' }}>
-  {num != null ? <span className="circ dark" style={{ width: 42, height: 42, font: '500 15px PJ' }}>{num}</span> : <Circ n={ic} c="dark" s={42} />}<div><b>{t}</b><small>{s}</small></div><div className="r"><b>{r}</b><small>{r2}</small></div></C>); };
-const Bars = ({ data, hi }) => { const max = Math.max(...data, 1); return <div className="mb">{data.map((n, i) => <i key={i} className={(hi ?? data.length - 1) === i ? 'hi' : ''} style={{ height: (n / max) * 100 + '%', animationDelay: i * 25 + 'ms' }} />)}</div>; };
-const Hero = ({ img, pos = '50% 40%', h = 196, tag, children }) => (<div className="photo edge" style={{ height: h }}><img src={IMG(img + '.jpg')} alt="" style={{ objectPosition: pos }} />{tag && <span className="pill frost tag">{tag}</span>}<div className="panel" style={{ bottom: 10 }}>{children}</div></div>);
-
 function Home({ v }) {
   const { client, role } = useAuth(); const { go } = useGx(); const nav = navOf(role); const has = (p) => nav.some((n) => n[0] === p);
   const o = useData('s.ops', api.staff.overview); const team = useData('s.team', api.staff.team); const att = useData('s.att', api.hr.attendance);
@@ -228,6 +227,8 @@ function People({ v }) {
         {waiting.map((r) => (<div className="wcard" key={r.id}><div className="t"><div><h3>{r.name}</h3><small>{r.type} · {dmy(r.from)}{r.to !== r.from ? ` to ${dmy(r.to)}` : ''} · {r.days} {r.days > 1 ? 'days' : 'day'}</small></div><span className="pill amber sm">Applied</span></div>
           {r.reason && <p className="muted" style={{ marginTop: 8 }}>{r.reason}</p>}
           <div className="two" style={{ marginTop: 12 }}><button type="button" className="pill red" style={{ height: 44 }} onClick={() => decide(r, 'Approved')}>Approve</button><button type="button" className="pill soft" style={{ height: 44 }} onClick={() => decide(r, 'Rejected')}>Reject</button></div></div>))}
+        {att && <div className="photo edge mapc"><div className="mapbox"><MapView sites={att.locations} height={230} points={log.filter((r) => r.in && r.lat != null).map((r) => ({ lat: r.lat, lng: r.lng, label: r.name.split(' ').map((w) => w[0]).join(''), tone: r.status === 'Late' ? 'idle' : 'me', title: `${r.name}, in at ${r.in}` }))} /></div>
+          <div className="panel dk" style={{ bottom: 10, zIndex: 500 }}><b style={{ fontSize: 15 }}>Where people clocked in</b><p style={{ position: 'static', fontSize: 13 }}>{att.locations.filter((l) => l.lat != null).length} work locations, each with its own geofence.</p></div></div>}
         <div className="scrollx">{[['all', 'Everyone'], ['in', 'In'], ['late', 'Late'], ['out', 'Not in']].map(([k, t]) => <button type="button" key={k} className={`pill sm ${f === k ? 'ink' : 'white'}`} aria-pressed={f === k} onClick={() => setF(k)}>{t}</button>)}</div>
         {shown.map((r) => <div className="wcard tk" key={r.name}><Circ n="user" c="soft" s={44} /><div><b>{r.name}</b><small>{r.in ? `${r.in}${r.out ? ' to ' + r.out : ''} · ${r.where}` : r.dept}</small></div><span className={`pill sm ${r.status === 'On time' ? 'green' : r.status === 'Late' ? 'amber' : 'soft'}`}>{r.status}</span></div>)}
         {reqs.filter((r) => r.status !== 'Applied').slice(0, 4).map((r) => <div className="wcard tk" key={r.id}><Circ n="cal" c="soft" s={44} /><div><b>{r.name}</b><small>{r.type} · {dmy(r.from)}</small></div><span className={`pill sm ${LTONE[r.status]}`}>{r.status}</span></div>)}
@@ -281,18 +282,18 @@ function Account({ v }) {
       <Head red cur="/m/account" /><h1 className="one" style={{ top: 116 }}>Your account</h1>
       <div className="flow" style={{ marginTop: 172 }}>
         <div className="wcard"><div className="t"><div><h3>{[c.firstname, c.lastname].filter(Boolean).join(' ')}</h3><small>{c.email}</small></div><span className="pill ink sm">{ROLE_LABEL[role]}</span></div></div>
-        <div className="wcard"><h3>All modules</h3><small>These open in the full console layout.</small>
-          <div className="opts">{navForRole(role).filter((n) => n.to !== ROLE_HOME[role]).map((n) => <button type="button" key={n.to} className="pill soft sm" onClick={() => go(n.to)}>{n.label}</button>)}</div></div>
+        <div className="wcard"><h3>All modules</h3><small>Everything your role can open.</small>
+          <div className="opts">{modulesOf(role).map((n) => <button type="button" key={n.to} className="pill soft sm" onClick={() => go(n.to)}>{n.label}</button>)}</div></div>
         {mode === 'demo' && <div className="wcard"><h3>View as another role</h3><small>Demo only.</small><div className="opts">{Object.keys(ROLE_LABEL).filter((r) => r !== role).map((r) => <button type="button" key={r} className="pill soft sm" onClick={() => swap(r)}>{ROLE_LABEL[r]}</button>)}</div></div>}
         <Cta a="ink" onClick={logout}>Sign out</Cta>
       </div>
     </View>);
 }
 
-const SCREENS = { '/m': Home, '/m/tickets': Tickets, '/m/network': Network, '/m/sales': Sales, '/m/clients': Clients, '/m/billing': Billing, '/m/marketing': Marketing, '/m/people': People, '/m/approvals': Approvals, '/m/reports': Reports, '/m/account': Account };
+const SCREENS = { ...MORE, '/m': Home, '/m/tickets': Tickets, '/m/network': Network, '/m/sales': Sales, '/m/clients': Clients, '/m/billing': Billing, '/m/marketing': Marketing, '/m/people': People, '/m/approvals': Approvals, '/m/reports': Reports, '/m/account': Account };
 export default function StaffApp() {
   const { role } = useAuth(); const nav = navOf(role);
   useEffect(() => { warm('s.ops', api.staff.overview); warm('s.team', api.staff.team); }, []);
   return <AppShell nav={nav} account="/m/account" home="/m" isLight={(p) => LIGHT.includes(p)}
-    render={(p) => { const C = SCREENS[p]; return C && (p === '/m' || p === '/m/account' || nav.some((n) => n[0] === p)) ? <C /> : null; }} />;
+    render={(p) => { const C = SCREENS[p]; return C && (p === '/m' || p === '/m/account' || nav.some((n) => n[0] === p) || modulesOf(role).some((n) => n.to === p)) ? <C /> : null; }} />;
 }

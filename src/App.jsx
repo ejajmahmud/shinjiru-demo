@@ -8,11 +8,10 @@ import { ROLE_HOME, ROLE_KIND } from './roles.js';
 
 import SignIn from './glass/SignIn.jsx';
 import Splash from './glass/Splash.jsx';
-import Welcome, { WELCOME_KEY } from './pages/Welcome.jsx';
-import Register from './pages/Register.jsx';
+import Welcome, { WELCOME_KEY, Register } from './glass/Welcome.jsx';
 
 // First-time visitors see the welcome slides before sign-in.
-const entry = () => '/login';
+const entry = () => { try { return localStorage.getItem(WELCOME_KEY) ? '/login' : '/welcome'; } catch { return '/login'; } };
 // Client app, built from the Shinjiru app concept
 const ClientApp = lazy(() => import('./glass/Client.jsx'));
 const EmployeeApp = lazy(() => import('./glass/Employee.jsx'));

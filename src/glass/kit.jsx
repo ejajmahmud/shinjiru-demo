@@ -38,14 +38,14 @@ export const useGx = () => useContext(Ctx);
 
 // The canvas is drawn 365 units wide, as in the design, and scaled to the
 // screen. On wide windows it becomes a centred phone-width column.
-export function Frame({ light, nav: items = NAV, account = '/profile', children }) {
+export function Frame({ light, nav: items = NAV, account = '/profile', bar = false, children }) {
   const nav = useNavigate(); const { pathname } = useLocation();
-  const [z, setZ] = useState(1); const [h, setH] = useState(812);
+  const [z, setZ] = useState(1); const [h, setH] = useState(812); const [cw, setW] = useState(365);
   const [open, setOpen] = useState(false); const [content, setContent] = useState(null);
   const [msg, setMsg] = useState(''); const [shown, setShown] = useState(false);
   const timer = useRef(); const sheetRef = useRef();
   useLayoutEffect(() => {
-    const fit = () => { const w = window.innerWidth, hh = window.innerHeight; let k = Math.min(w, 480) / 365; if (w > 520) k = Math.max(0.8, Math.min(k, hh / 720)); setZ(k); setH(hh / k); };
+    const fit = () => { const w = window.innerWidth, hh = window.innerHeight; const col = Math.min(w, 430); let k = Math.min(1.08, col / 365); if (w > 520) k = Math.max(0.8, Math.min(k, hh / 720)); setZ(k); setH(hh / k); setW(col / k); };
     fit(); window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit);
   }, []);
   useEffect(() => { setOpen(false); setShown(false); }, [pathname]);
@@ -56,9 +56,9 @@ export function Frame({ light, nav: items = NAV, account = '/profile', children 
   useEffect(() => { const k = (e) => { if (e.key === 'Escape') setOpen(false); }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k); }, []);
   useEffect(() => { if (open) sheetRef.current?.querySelector('input,button:not(.x)')?.focus({ preventScroll: true }); }, [open, content]);
   return (
-    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items, account }}>
+    <Ctx.Provider value={{ sheet, close, toast, go, z, light: !!light, nav: items, account, bar }}>
       <div className="gx" style={{ '--z': z }}>
-        <main className={`phone ${open ? 'open' : ''}`} style={{ zoom: z, height: h }}>
+        <main className={`phone ${open ? 'open' : ''}`} style={{ zoom: z, height: h, width: cw }}>
           <div className="scr">
             <div inert={open || undefined}>{children}</div>
             <div className="back" onClick={close} />
@@ -90,11 +90,12 @@ export function Nav({ on }) {
 
 // One screen. `v` carries the transition state from the app's view stack.
 export function View({ v = {}, light, bg, nav, extra, children }) {
+  const bar = useGx()?.bar;
   return (
     <div className={`view ${light ? 'light' : 'dark'} ${v.out ? 'out' : v.dx ? 'in' : ''}`} style={{ '--dx': (v.dx || 0) + 'px' }} inert={v.out || undefined}>
       {bg && <img className="bg" src={IMG(bg + '.jpg')} alt="" />}{extra}
       <div className="page"><div className="inner">{children}</div></div>
-      {nav && <Nav on={nav} />}
+      {(nav || (bar && nav !== false)) && <Nav on={nav} />}
     </div>
   );
 }
@@ -139,7 +140,7 @@ export function AppShell({ nav, isLight, home, render, account }) {
   }, [pathname]);
   if (!render(pathname)) return <Navigate to={home} replace />;
   return (
-    <Frame nav={nav} account={account} light={isLight(pathname)}>
+    <Frame nav={nav} account={account} bar light={isLight(pathname)}>
       <div id="views">{stack.map((v) => { const el = render(v.path); return el ? cloneElement(el, { key: v.id, v }) : null; })}</div>
     </Frame>);
 }

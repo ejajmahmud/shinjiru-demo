@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { ROLE_HOME } from '../roles.js';
-import { Frame, View, Ic, Cta, X, IMG, BgVideo, useGx, clearData } from './kit.jsx';
+import { Frame, View, Ic, Cta, X, IMG, useGx, clearData } from './kit.jsx';
 
 const APPS = { client: () => import('./Client.jsx'), employee: () => import('./Employee.jsx'), reseller: () => import('./Reseller.jsx') };
 const preload = (role) => { (APPS[role] || (() => (window.matchMedia('(max-width: 767px)').matches ? import('./Staff.jsx') : import('../components/ConsoleLayout.jsx'))))().catch(() => {}); ['home.jpg', 'light.jpg', 'logor.png', 'billing.jpg', 'stack.jpg'].forEach((n) => { const i = new Image(); i.decoding = 'async'; i.src = IMG(n); }); };
@@ -41,7 +41,7 @@ function Form() {
 export default function SignIn() {
   return (
     <Frame>
-      <View bg="signin" extra={<><BgVideo name="signin" /><span className="vshade" /></>}>
+      <View bg="signin">
         <header><img className="lg" src={IMG('logo.png')} alt="Shinjiru" /></header>
         <h1 style={{ top: 304, fontSize: 37 }}>Hosting, domains<br />and billing.<br /><em style={{ color: '#ff5a5d' }}>One place.</em></h1>
         <Form />
