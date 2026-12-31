@@ -12,3 +12,8 @@ android/capacitor-cordova-android-plugins/build/
 release/
 server/private/
 ios/App/App/public/
+
+# Signing keys and their passwords never go into the repository.
+android/keystore.properties
+*.jks
+*.keystore
